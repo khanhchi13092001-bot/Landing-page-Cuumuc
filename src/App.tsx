@@ -29,7 +29,9 @@ import {
   Factory,
   Database,
   Users,
-  Play
+  Play,
+  X,
+  MessageSquare
 } from 'lucide-react';
 
 import FermentationSimulator from './components/FermentationSimulator';
@@ -48,6 +50,7 @@ export default function App() {
     fullName: '',
     phone: '',
     farmName: '',
+    province: '',
     wasteType: 'Phân heo',
     volume: 5,
     notes: ''
@@ -82,6 +85,7 @@ export default function App() {
       fullName: formData.fullName,
       phone: formData.phone,
       farmName: formData.farmName || 'Kinh doanh cá thể',
+      province: formData.province || 'Chưa cung cấp',
       wasteType: formData.wasteType,
       volume: Number(formData.volume),
       notes: formData.notes
@@ -93,6 +97,7 @@ export default function App() {
       `- Khách hàng: ${formData.fullName}\n` +
       `- Số điện thoại: ${formData.phone}\n` +
       `- Đơn vị / Trang trại: ${formData.farmName || 'Kinh doanh cá thể'}\n` +
+      `- Tỉnh/thành phố: ${formData.province || 'Chưa cung cấp'}\n` +
       `- Loại chất thải: ${formData.wasteType}\n` +
       `- Lượng phát sinh: ${formData.volume} m³/ngày\n` +
       `- Ghi chú thêm: ${formData.notes || 'Không có'}\n\n` +
@@ -114,7 +119,7 @@ export default function App() {
         farmName: formData.farmName || 'Kinh doanh cá thể',
         wasteType: formData.wasteType,
         volume: Number(formData.volume),
-        notes: formData.notes,
+        notes: `${formData.notes}${formData.province ? ` (Tỉnh/Thành phố: ${formData.province})` : ''}`,
         timestamp: new Date().toLocaleString('vi-VN'),
         status: 'new'
       };
@@ -140,6 +145,7 @@ export default function App() {
         fullName: '',
         phone: '',
         farmName: '',
+        province: '',
         wasteType: 'Phân heo',
         volume: 5,
         notes: ''
@@ -153,6 +159,7 @@ export default function App() {
       `- Khách hàng: ${lastSubmittedLead.fullName}\n` +
       `- Số điện thoại: ${lastSubmittedLead.phone}\n` +
       `- Đơn vị / Trang trại: ${lastSubmittedLead.farmName}\n` +
+      `- Tỉnh/thành phố: ${lastSubmittedLead.province || 'Chưa cung cấp'}\n` +
       `- Loại chất thải: ${lastSubmittedLead.wasteType}\n` +
       `- Lượng phát sinh: ${lastSubmittedLead.volume} m³/ngày\n` +
       `- Ghi chú thêm: ${lastSubmittedLead.notes || 'Không có'}\n\n` +
@@ -334,96 +341,225 @@ export default function App() {
               transition={{ duration: 0.3 }}
             >
               {/* SECTION 1: HERO */}
-              <section className="bg-surface-container-low py-16 md:py-24 relative overflow-hidden" id="hero-section">
-                <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none"></div>
+              <section className="bg-gradient-to-b from-[#b1f0ce]/10 via-white to-white py-16 lg:py-24 relative overflow-hidden" id="hero-section">
+                <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-emerald-500/5 to-transparent pointer-events-none"></div>
                 <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                   
-                  <div className="lg:col-span-7 space-y-6">
-                    <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary text-xs font-mono font-bold px-3 py-1 rounded-full border border-primary/20">
-                      <Flame className="w-3.5 h-3.5 text-cta-orange animate-pulse" />
-                      Công nghệ sinh học hiếu khí bồn kín đột phá 2026
+                  {/* Left Column */}
+                  <motion.div 
+                    className="lg:col-span-7 space-y-6 text-left"
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  >
+                    <span className="inline-block text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100/50">
+                      GIẢI PHÁP XỬ LÝ CHẤT THẢI HỮU CƠ B2B CHUYÊN NGHIỆP
                     </span>
                     
-                    <h1 className="text-3xl md:text-5xl font-black font-sans text-primary tracking-tight leading-tight uppercase">
-                      Xử Lý Phân Chăn Nuôi, Xác Động Vật &amp; Chất Thải Hữu Cơ <span className="text-cta-orange">Trong Hệ Thống Bồn Kín</span>
+                    <h1 className="text-3xl md:text-5xl lg:text-6xl font-black font-sans text-slate-900 tracking-tight leading-tight">
+                      Xử lý phân chăn nuôi, xác động vật và chất thải hữu cơ trong <span className="text-emerald-700 bg-emerald-50 px-2 rounded-xl border border-emerald-100/30">bồn kín</span>
                     </h1>
                     
-                    <p className="text-base md:text-lg text-on-surface-variant leading-relaxed max-w-2xl">
-                      Giải pháp tự động, tiết kiệm diện tích tối ưu, kiểm soát mùi tuyệt hảo và chuyển hóa 100% chất hữu cơ thành phân bón hữu cơ giá trị thương mại cao cho trang trại chăn nuôi công nghiệp hiện đại.
+                    <p className="text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl font-light">
+                      Tháp lên men hiếu khí Cửu Mục giúp trang trại giảm phát tán mùi, tiết kiệm diện tích, xử lý tự động và tạo đầu ra phân hữu cơ tơi ngấu có giá trị thương mại lớn.
                     </p>
 
-                    {/* Bullet stats highlights removed */}
+                    {/* Proof Point Badges */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+                      {[
+                        { text: "Xử lý 5–25 m³/ngày", desc: "Phù hợp mọi quy mô trang trại" },
+                        { text: "Lên men hoai mục 7 ngày", desc: "Đầu ra khô tơi chất lượng" },
+                        { text: "Bồn kín cách ly hoàn toàn", desc: "Giảm mùi hữu hiệu tột cùng" }
+                      ].map((badge, i) => (
+                        <motion.div 
+                          key={i} 
+                          className="p-3 bg-slate-50 border border-slate-200/80 rounded-2xl flex flex-col justify-between shadow-sm"
+                          initial={{ opacity: 0, y: 15 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.2 + i * 0.1, duration: 0.4 }}
+                        >
+                          <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 leading-normal">
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            {badge.text}
+                          </span>
+                          <span className="text-[10px] text-slate-500 mt-1 lines-1 leading-normal">{badge.desc}</span>
+                        </motion.div>
+                      ))}
+                    </div>
 
-                    <div className="flex flex-wrap gap-4 pt-2">
+                    {/* CTA Buttons */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
                       <a
                         href="https://zalo.me/0365987145"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="bg-cta-orange hover:bg-cta-orange/90 text-white px-8 py-4 rounded-xl text-sm font-bold flex items-center gap-2.5 transition-all shadow-md hover:shadow-lg active:scale-98"
+                        className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-4 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] text-center flex items-center justify-center gap-2"
                       >
                         <MessageCircle className="w-5 h-5 fill-current" />
-                        Liên Hệ Nhận Tư Vấn
+                        Liên hệ tư vấn Zalo ngay
                       </a>
-                      
                       <button
-                        onClick={() => setActiveTab('simulator')}
-                        className="bg-primary/10 text-primary hover:bg-primary/20 px-6 py-4 rounded-xl text-sm font-bold flex items-center gap-1.5 font-mono"
+                        onClick={() => scrollToId('specifications-sheet')}
+                        className="bg-white border-2 border-slate-200 hover:border-emerald-600 hover:text-emerald-700 text-slate-700 font-bold py-4 px-8 rounded-2xl transition-all hover:scale-[1.02] text-center"
                       >
-                        <Gauge className="w-4 h-4 text-cta-orange" />
-                        Chạy demo bồn chứa
+                        Xem model tháp phù hợp
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
 
-                  <div className="lg:col-span-5 relative">
-                    <div className="absolute -inset-4 bg-primary/10 rounded-full blur-3xl opacity-60"></div>
-                    <div className="relative border-4 border-white shadow-2xl rounded-2xl overflow-hidden glass-card">
-                      <img
-                        alt="Hệ thống tháp lên men Cửu Mục"
-                        className="w-full h-[400px] object-cover hover:scale-105 transition-transform duration-500"
-                        referrerPolicy="no-referrer"
+                  {/* Right Column */}
+                  <motion.div 
+                    className="lg:col-span-5 relative flex justify-center py-6"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.7, ease: "easeOut" }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/10 to-transparent rounded-full filter blur-3xl -z-10 animate-pulse"></div>
+                    
+                    {/* Centered Equipment Render */}
+                    <div className="relative max-w-[320px] md:max-w-[400px]">
+                      <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBxzAYANHUsRZdabaRw3e0g6TZHTjtxr6fzOk022VEkrwiRCSO2V8q85Uxfnr0y3wnXfs-qIyM_hL65YUUZ6gxqvfHJVAXUOu-iWtBwgD0frcSI_YXKqNqQ1mVZoDEn5h5D8Ln4cTC9hzP_15AhThdr3YJFfvG9JZu5POBB69QUTMf0FN9JJOsWxWQL_DvEtCWVhJ7H8EgNj6b3xzpzW-QkVal--iMws4nuKKmVZrnYtYrKyuZHA1CnmKmT9QPjJYDHyBqLHbIIuo"
+                        alt="Tháp lên men hiếu khí Cửu Mục"
+                        className="w-full h-auto object-contain drop-shadow-2xl rounded-3xl"
                       />
-                      {/* Image text overlay removed */}
+
+                      {/* Floating Badges */}
+                      <motion.div 
+                        className="absolute -top-4 -left-4 bg-white/95 backdrop-blur-sm border border-emerald-100 p-2.5 rounded-xl shadow-md font-bold text-[11px] text-slate-800 flex items-center gap-1.5"
+                        animate={{ y: [0, -6, 0] }}
+                        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+                      >
+                        <span className="text-xs">💨</span>
+                        Thoát lùi mùi phát tán
+                      </motion.div>
+
+                      <motion.div 
+                        className="absolute top-1/4 -right-4 bg-white/95 backdrop-blur-sm border border-emerald-100 p-2.5 rounded-xl shadow-md font-bold text-[11px] text-slate-800 flex items-center gap-1.5"
+                        animate={{ y: [0, 6, 0] }}
+                        transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut", delay: 0.5 }}
+                      >
+                        <span className="text-xs">📐</span>
+                        Sử dụng 10-30m² đất
+                      </motion.div>
+
+                      <motion.div 
+                        className="absolute bottom-1/4 -left-6 bg-white/95 backdrop-blur-sm border border-emerald-100 p-2.5 rounded-xl shadow-md font-bold text-[11px] text-slate-800 flex items-center gap-1.5"
+                        animate={{ y: [0, -5, 0] }}
+                        transition={{ repeat: Infinity, duration: 3.8, ease: "easeInOut", delay: 1 }}
+                      >
+                        <span className="text-xs">💰</span>
+                        Tự hoai thành hữu cơ
+                      </motion.div>
+
+                      <motion.div 
+                        className="absolute -bottom-2 -right-2 bg-white/95 backdrop-blur-sm border border-emerald-100 p-2.5 rounded-xl shadow-md font-bold text-[11px] text-slate-800 flex items-center gap-1.5"
+                        animate={{ y: [0, 4, 0] }}
+                        transition={{ repeat: Infinity, duration: 4.2, ease: "easeInOut", delay: 1.5 }}
+                      >
+                        <span className="text-xs">⚙️</span>
+                        Vận hành tự động PLC
+                      </motion.div>
                     </div>
-                  </div>
+                  </motion.div>
 
                 </div>
               </section>
 
               {/* SECTION 2: PAIN POINT */}
-              <section className="py-24 bg-white" id="pain-points">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
+              <section className="py-20 bg-slate-50 relative overflow-hidden" id="pain-points">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 rounded-full filter blur-3xl pointer-events-none"></div>
+                <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
                   
+                  {/* Section Title */}
                   <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-xs font-mono font-bold tracking-widest text-red-600 uppercase bg-red-100 px-4 py-1.5 rounded-full shadow-sm">
-                      Nỗi lo trang trại
+                    <span className="text-xs font-bold tracking-wider text-rose-700 bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-100 uppercase">
+                      ÁP LỰC CHĂN NUÔI
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-[#181c1e] tracking-tight mt-4 leading-normal md:leading-normal">
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
                       Những Khó Khăn Của Phương Pháp Ủ Truyền Thống
                     </h2>
-                    <p className="text-base md:text-lg text-on-surface-variant font-medium mt-3">
-                      Khi trang trại lớn dần, các cách xử lý cũ như hồ Biogas hay sân ủ mở lộ rõ nhiều khuyết điểm nghiêm trọng.
+                    <p className="text-base md:text-lg text-slate-600 font-light mt-3">
+                      Khi trang trại lớn dần, các cách xử lý cũ như hồ Biogas, sân bạt ủ mở lộ rõ khuyết điểm nghiêm trọng.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {PAIN_POINTS.map((item) => (
-                      <div
-                        key={item.id}
-                        className="p-8 bg-surface-container-low rounded-xl border border-outline-variant border-l-4 border-l-red-500 hover:shadow-xl transition-all duration-300"
+                  {/* 6 Grid Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[
+                      { 
+                        title: "Phát tán mùi hôi", 
+                        desc: "Khí thải NH₃, H₂S từ bãi ủ hở gây ô nhiễm cộng đồng xung quanh.",
+                        icon: "💨",
+                        badge: "Ô nhiễm không khí"
+                      },
+                      { 
+                        title: "Lây nhiễm dịch bệnh", 
+                        desc: "Xác heo chết, phân ướt chưa xử lý thu hút trung gian truyền bệnh nguy hiểm.",
+                        icon: "🦠",
+                        badge: "Rủi ro sinh học"
+                      },
+                      { 
+                        title: "Quá tải diện tích ủ", 
+                        desc: "Bể lắng và bãi ủ mở chiếm hàng nghìn m² không gian quý giá.",
+                        icon: "📐",
+                        badge: "Lãng phí mặt bằng"
+                      },
+                      { 
+                        title: "Chi phí nhân công cao", 
+                        desc: "Tốn nhân lực dọn xúc, đảo lật luống thủ công vất vả định kỳ.",
+                        icon: "👷",
+                        badge: "Tốn kém vận hành"
+                      },
+                      { 
+                        title: "Tồn đọng rác thải", 
+                        desc: "Tốc dộ thải phân vượt quá khả năng xử lý tự nhiên kéo theo ùn ứ.",
+                        icon: "⚠️",
+                        badge: "Áp lực quá tải"
+                      },
+                      { 
+                        title: "Lãng phí chất hữu cơ", 
+                        desc: "Mất đi hàng nghìn tấn phân bón có thể bán thương phẩm thu hồi vốn.",
+                        icon: "🌾",
+                        badge: "Mất dòng tiền phụ"
+                      }
+                    ].map((item, index) => (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        transition={{ duration: 0.4, delay: index * 0.05 }}
+                        className="group relative p-6 bg-white rounded-3xl border border-slate-200 hover:border-red-500/40 transition-all duration-300 hover:shadow-[0_20px_30px_-10px_rgba(239,68,68,0.12)] cursor-pointer overflow-hidden flex flex-col justify-between"
                       >
-                        <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-5 shadow-sm">
-                          {item.icon === 'Masks' && <AlertTriangle className="w-6 h-6" />}
-                          {item.icon === 'Skull' && <ShieldAlert className="w-6 h-6" />}
-                          {item.icon === 'Crop' && <MapPin className="w-6 h-6" />}
-                          {item.icon === 'Users' && <Users className="w-6 h-6" />}
-                          {item.icon === 'AlertTriangle' && <AlertTriangle className="w-6 h-6" />}
-                          {item.icon === 'Recycle' && <Recycle className="w-6 h-6" />}
+                        <div>
+                          {/* Floating Top Accent Bar */}
+                          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-400 to-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                          
+                          {/* Inner soft red indicator bubble */}
+                          <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100/50 flex items-center justify-center text-rose-600 mb-5 relative overflow-hidden">
+                            <span className="text-xl relative z-10">{item.icon}</span>
+                            <div className="absolute inset-0 bg-rose-200/20 scale-0 group-hover:scale-110 transition-transform duration-300 rounded-2xl"></div>
+                          </div>
+                          
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                            {item.badge}
+                          </span>
+                          
+                          <h3 className="font-extrabold text-lg text-slate-900 group-hover:text-rose-700 transition-colors mb-2 font-sans">
+                            {item.title}
+                          </h3>
+                          
+                          <p className="text-sm text-slate-500 leading-relaxed font-light mb-4">
+                            {item.desc}
+                          </p>
                         </div>
-                        <h3 className="font-extrabold text-lg text-on-surface mb-2 font-sans">{item.title}</h3>
-                        <p className="text-sm text-on-surface-variant leading-relaxed font-sans">{item.desc}</p>
-                      </div>
+                        
+                        <div className="flex items-center gap-1.5 text-xs text-rose-600/70 font-semibold group-hover:text-rose-600 transition-colors">
+                          <span>Chi tiết rủi ro</span>
+                          <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                        </div>
+                      </motion.div>
                     ))}
                   </div>
 
@@ -431,402 +567,603 @@ export default function App() {
               </section>
 
               {/* SECTION 3: PRODUCT TECHNOLOGY */}
-              <section className="py-24 bg-surface-container" id="product-features">
-                <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <section className="py-20 bg-white relative overflow-hidden" id="product-features">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
                   
-                  <div className="lg:col-span-6 space-y-8">
-                    <span className="text-xs font-mono font-bold text-primary uppercase bg-primary/10 px-4 py-1.5 rounded shadow-sm">
-                      Công nghệ sinh học bồn đứng
+                  {/* Left Column: Visual 3D Technical Blueprint of the Fermentation Tower */}
+                  <motion.div 
+                    className="lg:col-span-5 flex flex-col items-center justify-center p-6 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm relative min-h-[500px]"
+                    initial={{ opacity: 0, x: -30 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <span className="text-[10px] font-bold tracking-widest text-[#1e3a1e] bg-emerald-100/60 px-3 py-1 rounded-full border border-emerald-205 mb-4">
+                      SƠ ĐỒ CÔNG NGHỆ THÁP BỒN KÍN
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-primary leading-tight tracking-tight">
-                      Lên Men Vi Sinh Kín Tự Sinh Nhiệt
-                    </h2>
                     
-                    <p className="text-base md:text-lg text-on-surface-variant font-medium leading-relaxed">
-                      Tháp Cửu Mục sử dụng dòng khí đối lưu cưỡng bức liên tục sấy khô chất hữu cơ. Quần thể lợi khuẩn nảy nở siêu tốc, tự sinh nhiệt diệt sạch mầm bệnh mà không cần cấp điện trở tản nhiệt.
-                    </p>
-
-                    <div className="space-y-6 pt-2">
-                      <div className="flex items-start gap-4">
-                        <div className="w-6 h-6 rounded bg-primary/10 text-primary flex items-center justify-center mt-0.5 shrink-0">
-                          <Check className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-base text-on-surface">Bất chấp nắng mưa, giông bão</h4>
-                          <p className="text-sm text-on-surface-variant">Thân bồn bọc lớp bảo ôn Polyurethane siêu giữ nhiệt, vận hành ổn định quanh năm.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-4">
-                        <div className="w-6 h-6 rounded bg-primary/10 text-primary flex items-center justify-center mt-0.5 shrink-0">
-                          <Check className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-base text-on-surface">Nhiệt độ trên 65°C liên tục 72h</h4>
-                          <p className="text-sm text-on-surface-variant">Tiêu diệt hoàn toàn vi khuẩn có hại, nấm mốc, cỏ dại và bảo vệ trang trại trước dịch tả châu Phi.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-4">
-                        <div className="w-6 h-6 rounded bg-primary/10 text-primary flex items-center justify-center mt-0.5 shrink-0">
-                          <Check className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-base text-on-surface">Không mùi hôi ra môi trường</h4>
-                          <p className="text-sm text-on-surface-variant">Khí phát sinh được gom hút trực tiếp sang tháp xúc tác khử mùi dứt điểm trước khi xả thải sạch.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 flex gap-4">
-                      <button
-                        onClick={() => setActiveTab('simulator')}
-                        className="bg-primary hover:bg-primary-container text-white px-8 py-4 rounded-xl text-sm font-mono font-bold flex items-center gap-1.5 transition-all hover:scale-[1.02]"
-                      >
-                        <Gauge className="w-4.5 h-4.5" />
-                        Xem bồn cắt dọc
-                      </button>
-                      <button
-                        onClick={() => { setActiveTab('landing'); scrollToId('video-demo'); }}
-                        className="bg-white hover:bg-surface-container text-primary border border-primary px-8 py-4 rounded-xl text-sm font-mono font-bold flex items-center gap-1.5 transition-all hover:scale-[1.02]"
-                      >
-                        <Play className="w-4.5 h-4.5 text-cta-orange animate-pulse" />
-                        Xem video nguyên lý hoạt động
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-6 bg-white p-8 md:p-10 rounded-2xl border border-outline-variant space-y-8 shadow-sm">
-                    <h3 className="font-extrabold text-lg text-primary font-mono uppercase tracking-wider border-b border-outline-variant pb-4 flex items-center gap-2">
-                      <Layers className="w-5 h-5 text-cta-orange" />
-                      Thông số vận hành tháp
-                    </h3>
-                    
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="p-5 bg-surface-container rounded-lg">
-                        <span className="text-xs text-on-surface-variant font-mono font-bold block">ĐỘ ẨM KHUYÊN DÙNG</span>
-                        <span className="block text-2xl font-mono font-black text-primary mt-2">45% ~ 65%</span>
-                        <span className="text-xs text-on-surface-variant block mt-1">Đạt hiệu năng vi sinh cao nhất</span>
-                      </div>
-                      <div className="p-5 bg-surface-container rounded-lg">
-                        <span className="text-xs text-on-surface-variant font-mono font-bold block">NHIỆT ĐỘ CỰC ĐẠI</span>
-                        <span className="block text-2xl font-mono font-black text-red-600 mt-2">70°C - 75°C</span>
-                        <span className="text-xs text-on-surface-variant block mt-1">Sinh nhiệt tự hoại cực nhanh</span>
-                      </div>
-                      <div className="p-5 bg-surface-container rounded-lg">
-                        <span className="text-xs text-on-surface-variant font-mono font-bold block">CHU KỲ THU HOẠCH</span>
-                        <span className="block text-2xl font-mono font-black text-primary mt-2">Liên tục 24 Giờ</span>
-                        <span className="text-xs text-on-surface-variant block mt-1">Nạp liệu và thu hoạch mỗi ngày</span>
-                      </div>
-                      <div className="p-5 bg-surface-container rounded-lg">
-                        <span className="text-xs text-on-surface-variant font-mono font-bold block">KIỂM SOÁT OXY</span>
-                        <span className="block text-2xl font-mono font-black text-primary mt-2">Tự động PLC</span>
-                        <span className="text-xs text-on-surface-variant block mt-1">Điều biến quạt cấp chuẩn xác</span>
-                      </div>
-                    </div>
-
-                    <div className="p-4 bg-[#b1f0ce]/20 border border-[#b1f0ce]/40 rounded-xl text-xs text-primary flex items-start gap-3.5 leading-relaxed">
-                      <Info className="w-5 h-5 shrink-0 mt-0.5" />
-                      <span>
-                        <strong>Mẹo vận hành:</strong> Tháp chạy liên hoàn gối đầu hàng ngày nên phân được xả tháo ra đáy chính là phân hữu cơ đã hoai ngấu 100%, tơi xốp không còn dính ướt.
-                      </span>
-                    </div>
-                  </div>
-
-                </div>
-              </section>
-
-
-
-              {/* SECTION 5: APP APPLICATIONS */}
-              <section className="py-24 bg-surface-container-low" id="applications-section">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
-                  
-                  <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-sm font-mono font-bold tracking-widest text-primary uppercase bg-primary/10 px-4 py-1.5 rounded-full shadow-sm">
-                      Ứng dụng đa dạng
-                    </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-[#181c1e] tracking-tight mt-4">
-                      Xử Lý Đa Dạng Mọi Chất Thải Hữu Cơ
-                    </h2>
-                    <p className="text-base md:text-lg text-on-surface-variant font-medium mt-3">
-                      Hệ thống tự động thích ứng hoàn hảo cho từng loại phân đặc trưng của trang trại.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-                    {WASTE_TYPES.map((w) => (
-                      <div
-                        key={w.id}
-                        onClick={() => {
-                          setFormData(prev => ({ ...prev, wasteType: w.name }));
-                          scrollToId('contact-form');
-                        }}
-                        className="bg-white p-6 rounded-2xl border border-outline-variant hover:border-primary hover:shadow-lg transition-all text-center cursor-pointer flex flex-col justify-between group h-52 hover:scale-[1.03]"
-                      >
-                        <div className="w-14 h-14 rounded-full bg-primary/5 text-primary flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
-                          <CheckCircle className="w-6 h-6 font-bold" />
-                        </div>
-                        <h4 className="font-extrabold text-base text-on-surface font-sans mb-1">{w.name}</h4>
-                        <p className="text-xs text-on-surface-variant leading-tight block">
-                          Tỷ lệ ra phân ~{Math.round(w.conversionRate * 100)}%
-                        </p>
-                        <span className="text-xs text-primary group-hover:underline font-mono font-bold mt-3 block">
-                          Nhận báo giá &gt;
+                    {/* Visual Tower Container */}
+                    <div className="w-56 h-80 relative bg-gradient-to-b from-slate-200 to-slate-300 rounded-3xl border-4 border-slate-400/80 shadow-inner flex flex-col justify-between p-2 overflow-hidden">
+                      {/* Insulation outer layer line indicators */}
+                      <div className="absolute inset-y-0 left-0 w-2.5 bg-amber-500/80 border-r border-slate-400"></div>
+                      <div className="absolute inset-y-0 right-0 w-2.5 bg-amber-500/80 border-l border-slate-400"></div>
+                      
+                      {/* 1. Feed Inlet (Top) */}
+                      <div className="relative z-10 w-full bg-slate-400/25 p-2 rounded-xl text-center">
+                        <span className="inline-block text-[10px] font-bold text-slate-800 bg-white/90 px-2 py-0.5 rounded shadow-sm border border-slate-200">
+                          📥 Nạp liệu đỉnh tháp
                         </span>
+                        <div className="w-4 h-1 bg-slate-500 mx-auto mt-1 animate-bounce"></div>
                       </div>
-                    ))}
-                  </div>
 
-                </div>
-              </section>
-
-              {/* SECTION 6: BENTO GRID - KEY BENEFITS */}
-              <section className="py-24 bg-white" id="key-benefits">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
-                  
-                  <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-sm font-mono font-bold tracking-widest text-primary uppercase bg-primary/10 px-4 py-1.5 rounded-full shadow-sm">
-                      Thương hiệu khẳng định
-                    </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-[#181c1e] tracking-tight mt-4">
-                      Lợi Thế Vượt Trội So Với Bể Ủ Truyền Thống
-                    </h2>
-                  </div>
-
-                  {/* Bento Layout */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    
-                    {/* Big Accent Card */}
-                    <div className="md:col-span-1 bg-primary text-white p-10 rounded-3xl flex flex-col justify-between relative overflow-hidden shadow-md">
-                      <div className="absolute -bottom-10 -right-10 opacity-10">
-                        <Factory className="w-56 h-56" />
+                      {/* 2. Core Fermentation Zone (Center) */}
+                      <div className="relative z-10 text-center py-4 my-2 flex-grow flex flex-col justify-center items-center">
+                        {/* Agitator blades drawing */}
+                        <div className="w-40 h-0.5 bg-slate-500 relative flex justify-between">
+                          <div className="w-4 h-3 bg-slate-600 -mt-1 rounded-md transform -rotate-12 animate-pulse"></div>
+                          <div className="w-4 h-3 bg-slate-600 -mt-1 rounded-md transform rotate-12 animate-pulse"></div>
+                          <div className="w-4 h-3 bg-slate-600 -mt-1 rounded-md transform -rotate-45 animate-pulse"></div>
+                        </div>
+                        <span className="inline-block text-[10px] font-bold text-[#ba1a1a] bg-rose-50 px-2 py-1 rounded-md shadow-sm border border-rose-100 mt-3 animate-pulse">
+                          🔥 Nhiệt độ tự hoại 65°C - 75°C
+                        </span>
+                        <span className="text-[9px] text-slate-500 font-mono mt-1">Vi sinh hiếu khí hoạt động liên tục</span>
                       </div>
-                      <div className="z-10 space-y-4">
-                        <span className="text-xs font-mono uppercase bg-white/10 px-3 py-1.5 rounded-full">Chất lượng cao</span>
-                        <h3 className="text-3xl font-extrabold leading-snug mt-4">Giải Pháp Kiến Tạo Trang Trại Không Mùi</h3>
-                        <p className="text-sm opacity-90 leading-relaxed mt-2 font-sans">
-                          Cửu Mục cam kết bàn giao hệ thống đạt chuẩn môi trường khắt khe bậc nhất Việt Nam.
-                        </p>
-                      </div>
-                      <div className="mt-12 z-10 pt-4 border-t border-white/10">
-                        <p className="text-xs font-mono opacity-80">Hotline tư vấn thiết kế miễn phí:</p>
-                        <p className="text-2xl font-black font-mono text-cta-orange mt-1">0365.987.145</p>
+
+                      {/* 3. Aeration Air Inlet & Discharge (Bottom) */}
+                      <div className="relative z-10 w-full bg-slate-400/25 p-2 rounded-xl text-center">
+                        <div className="flex justify-between items-center px-1">
+                          <span className="text-[9px] font-bold text-sky-800 bg-sky-50 px-1 py-0.5 rounded border border-sky-100">
+                            🌬️ Cấp khí Oxy
+                          </span>
+                          <span className="text-[9px] font-bold text-[#2c694e] bg-emerald-50 px-1 py-0.5 rounded border border-emerald-100 animate-pulse">
+                            📦 Phân hữu cơ tơi ngấu
+                          </span>
+                        </div>
+                        <div className="w-full bg-emerald-800 h-1.5 rounded-full mt-1.5"></div>
                       </div>
                     </div>
 
-                    {/* Small Benefits Cards */}
-                    <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                      {KEY_BENEFITS.map((b, idx) => (
-                        <div key={idx} className="p-6 rounded-2xl border border-outline-variant bg-surface-container-low hover:bg-white hover:shadow-lg transition-all duration-300 flex gap-4 items-start">
-                          <div className="w-12 h-12 rounded-xl bg-primary/5 text-primary flex items-center justify-center shrink-0 shadow-sm">
-                            <CheckCircle className="w-6 h-6 text-cta-orange" />
-                          </div>
+                    {/* Left blueprint tags pointing to tower */}
+                    <div className="mt-4 w-full grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600">
+                      <div className="flex items-center gap-1"><span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>Bọc bảo ôn giữ nhiệt</div>
+                      <div className="flex items-center gap-1"><span className="w-1.5 h-1.5 bg-slate-500 rounded-full"></span>Cánh đảo khuấy cơ học</div>
+                      <div className="flex items-center gap-1"><span className="w-1.5 h-1.5 bg-sky-500 rounded-full"></span>Mầm khí sấy cưỡng bức</div>
+                      <div className="flex items-center gap-1"><span className="w-1.5 h-1.5 bg-emerald-600 rounded-full"></span>Khử mùi bằng bồn tách khí</div>
+                    </div>
+                  </motion.div>
+
+                  {/* Right Column: Key details with B2B value & Gold Equation Box */}
+                  <motion.div 
+                    className="lg:col-span-7 space-y-6 text-left"
+                    initial={{ opacity: 0, x: 30 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100">
+                      GIẢI PHÁP TƯƠNG LAI CHO CHỦ TRANG TRẠI
+                    </span>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                      Lên men hiếu khí bồn kín sấy khô tự nhiên
+                    </h2>
+                    
+                    <p className="text-sm md:text-base text-slate-500 font-light leading-relaxed">
+                      Sử dụng hệ thống thông gió đối lưu tự động kết kích hoạt chuỗi sấy khử trùng của nhóm lợi khuẩn, giúp bồn đạt mức 70°C bất kể điều kiện thời tiết ngoài trời lạnh giá.
+                    </p>
+
+                    <div className="space-y-4 pt-1">
+                      {[
+                        { 
+                          title: "Ủ kín tuyệt đối chống ô nhiễm", 
+                          desc: "Thân bồn trang bị lớp cách nhiệt bọc Polyurethane 3 dòng dày vững, kháng tuyệt hảo thời tiết mười dở, ngăn hoàn toàn nước mưa thấm thấu gây loãng phân." 
+                        },
+                        { 
+                          title: "Cấp khí thông gió tối ưu PLC", 
+                          desc: "Lượng khí oxy chuẩn được tính toán dồi dào, cấp nạp liên hoàn kích thích sinh khối cực lớn, tăng mạnh tốc độ mục hoai mà ít tiêu tốn điện năng." 
+                        },
+                        { 
+                          title: "Khử sạch mầm bệnh ASF, nấm cỏ", 
+                          desc: "Nhiệt tự phát sinh duy trì ổn định trên 65°C trong 72 giờ sấy, tiêu diệt trọn trứng giun sán, các bào tử vi rút có hại khơi thông luồng chăn nuôi an toàn." 
+                        },
+                        { 
+                          title: "Phân hữu cơ khô tơi ra lò liên tục", 
+                          desc: "Nạp phân thô đầu vào mỗi ngày, tháo xả đáy thu hồi phân bón khô tơi đã mục ngấu hoàn nguyên độ ẩm tốt nhất chỉ sau 7 ngày vận hành gối đầu." 
+                        }
+                      ].map((tech, idx) => (
+                        <div key={idx} className="flex gap-3">
+                          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                           <div>
-                            <h4 className="font-extrabold text-base text-on-surface mb-2 font-sans">{b.title}</h4>
-                            <p className="text-sm text-on-surface-variant leading-relaxed font-sans">{b.desc}</p>
+                            <h4 className="font-bold text-sm md:text-base text-slate-900">{tech.title}</h4>
+                            <p className="text-xs md:text-sm text-slate-500 leading-normal">{tech.desc}</p>
                           </div>
                         </div>
                       ))}
                     </div>
 
-                  </div>
+                    {/* Equation Box (Vàng đất / hổ phách rounded card) */}
+                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                      <div className="text-slate-800">
+                        <span className="block text-xs font-bold text-amber-800 uppercase tracking-wider mb-1">💸 Sức mạnh quy đổi B2B</span>
+                        <p className="text-xs md:text-sm font-light">
+                          <strong className="text-amber-950 font-extrabold text-sm font-sans">1 Tháp Cửu Mục (12m² đất)</strong> 
+                          {" "}tương đương hiệu năng xử lý của{" "} 
+                          <strong className="text-amber-950 font-extrabold text-sm font-sans">sân ủ mở truyền thống (500m²)</strong>
+                        </p>
+                      </div>
+                      <div className="shrink-0 bg-amber-600 text-white text-[11px] font-black px-3.5 py-2 rounded-xl text-center shadow-inner tracking-wide uppercase">
+                        ⚡ Tiết kiệm 90% nhân lực
+                      </div>
+                    </div>
 
-                </div>
-              </section>
-
-              {/* SECTION 7: YOUTUBE VIDEO DEMO */}
-              <section className="py-24 bg-surface-container" id="video-demo">
-                <div className="max-w-5xl mx-auto px-4 md:px-8">
-                  <div className="text-center max-w-3xl mx-auto mb-12">
-                    <span className="text-sm font-mono font-bold tracking-widest text-[#2c694e] uppercase bg-[#b1f0ce] px-4 py-1.5 rounded-full shadow-sm">
-                      Video Giới Thiệu Thực Tế
-                    </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-primary mt-4 tracking-tight leading-tight">
-                      Mục Sở Thị Tháp Cửu Mục Vận Hành
-                    </h2>
-                    <p className="text-base md:text-lg text-on-surface-variant font-medium mt-3">
-                      Xem cận cảnh quy trình nạp thải khép kín và chất lượng phân bón hữu cơ thành phẩm khô tơi tinh ngấu tuyệt đối.
-                    </p>
-                  </div>
-
-                  <div className="aspect-video w-full rounded-2xl shadow-2xl overflow-hidden border border-outline-variant bg-black">
-                    <iframe
-                      className="w-full h-full"
-                      src="https://www.youtube.com/embed/Ky2qF98U7P8"
-                      title="Video giới thiệu hoạt động Tháp sấy lên men phân hữu cơ bồn kín"
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    ></iframe>
-                  </div>
-                </div>
-              </section>
-
-
-
-
-              {/* SECTION 9: TECHNICAL SPECIFICATIONS MODEL COMPACT TABLE - REMOVED */}
-              <section className="hidden" id="industrial-models">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
-                  
-                  <div className="text-center max-w-3xl mx-auto mb-12">
-                    <span className="text-xs font-mono font-bold text-primary uppercase bg-primary/10 px-3 py-1 rounded">
-                      Danh mục Model 2026
-                    </span>
-                    <h2 className="text-3xl font-black text-on-surface mt-2">
-                      Thông Số Kỹ Thuật Các Model Tháp Cửu Mục
-                    </h2>
-                    <p className="text-sm text-on-surface-variant mt-2">
-                      Bấm chọn model phù hợp nhất với quỹ lượng xả thải hàng ngày của trang trại để xem cận cảnh:
-                    </p>
-                  </div>
-
-                  {/* Active highlight controls */}
-                  <div className="flex flex-wrap justify-center gap-2 mb-8">
-                    {MODELS_DATA.map((model) => (
-                      <button
-                        key={model.id}
-                        onClick={() => setHighlightedModel(model.id)}
-                        className={`px-4 py-2 text-xs font-bold font-mono rounded-lg transition-all border ${
-                          highlightedModel === model.id
-                            ? 'bg-primary text-white border-primary shadow-md scale-105'
-                            : 'bg-white hover:bg-surface-container text-on-surface-variant border-outline-variant'
-                        }`}
+                    {/* Inline small CTA Zalo */}
+                    <div className="pt-2">
+                      <a
+                        href="https://zalo.me/0365987145"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-3 px-6 rounded-xl shadow transition-all hover:scale-[1.02]"
                       >
-                        Model {model.name} ({model.volume} m³)
-                      </button>
+                        <MessageCircle className="w-4 h-4 fill-current" />
+                        Nhận báo giá model chi tiết qua Zalo
+                      </a>
+                    </div>
+                  </motion.div>
+
+                </div>
+              </section>
+
+
+
+              {/* SECTION 4: TRƯỚC VÀ SAU (SPLIT COMPARISON) */}
+              <section className="py-20 bg-slate-100 border-y border-slate-200 relative overflow-hidden" id="before-after">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+                  
+                  {/* Section header */}
+                  <div className="text-center max-w-3xl mx-auto mb-16">
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      ĐÁNH GIÁ CHUYỂN ĐỔI
+                    </span>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      Cải Tiến Vượt Bực: Trước vs Sau Chuyển Đổi
+                    </h2>
+                    <p className="text-base md:text-lg text-slate-600 font-light mt-3">
+                      Sự khác biệt thực tế giữa quy trình xử lý thủ công thô sơ dời rạc và hệ thống bồn khép kín thông minh.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    {/* Before: Traditional */}
+                    <motion.div 
+                      className="p-8 bg-rose-50/50 rounded-3xl border border-rose-150/80 hover:shadow-md transition-all duration-300 text-left"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                    >
+                      <span className="text-xs font-bold tracking-wide text-rose-800 bg-rose-100/80 px-3 py-1 rounded-full uppercase">
+                        Ủ bạt hở & Biogas truyền thống
+                      </span>
+                      <h3 className="text-2xl font-black text-rose-950 mt-4 mb-6 flex items-center gap-2">
+                        ❌ Ô nhiễm & Tốn kém vận hành
+                      </h3>
+                      
+                      <div className="space-y-4 font-light text-slate-700 text-sm">
+                        {[
+                          "Hồ Biogas bốc mùi nồng nặc khi tới chu kỳ nạo vét phân bùn lắng đọng.",
+                          "Phân rỉ thấm sâu xuống đất đe dọa trực tiếp mạch nước sinh hoạt khu vực.",
+                          "Quỹ đất hoang hóa dời rạc chiếm dụng tới 500m² - 1000m² không sinh lợi.",
+                          "Ủ phân thủ công tốn thời gian 2 - 3 tháng, ẩm ướt khó đóng bao đóng gói bán.",
+                          "Mầm bệnh, ấu trùng trùng hại tiếp tục sinh trưởng gây hại vật nuôi."
+                        ].map((point, idx) => (
+                          <div key={idx} className="flex items-start gap-3">
+                            <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-600 font-bold flex items-center justify-center shrink-0 mt-0.5 text-xs">✕</span>
+                            <p>{point}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    {/* After: Cuu Muc Tower */}
+                    <motion.div 
+                      className="p-8 bg-emerald-50/50 rounded-3xl border border-emerald-150/80 hover:shadow-md transition-all duration-300 text-left"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                    >
+                      <span className="text-xs font-bold tracking-wide text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-full uppercase">
+                        Tháp sinh học khép kín Cửu Mục
+                      </span>
+                      <h3 className="text-2xl font-black text-emerald-950 mt-4 mb-6 flex items-center gap-2">
+                        ✅ Sạch sẽ, Hiện đại & Gia tăng tài sản
+                      </h3>
+                      
+                      <div className="space-y-4 font-light text-slate-700 text-sm">
+                        {[
+                          "Bồn thép khép kín dứt điểm rò rỉ khí độc, gom xử lý bồn lọc than hoạt tính.",
+                          "Giải phóng 90% diện tích trang trại, chỉ cần đúng 12m² thi công móng đứng vững chãi.",
+                          "Ủ sấy khô nhanh liên tục chỉ sau 7 ngày thu phân mục hoai xốp tơi ráo sạch.",
+                          "Tiết kiệm tối đa chi phí quản lý vận hành chỉ với 1 thao tác nhấn PLC điều khiển.",
+                          "Nhiệt sinh tự nhiên trên 70°C, sấy chín dứt điểm nguồn bệnh và hạt cỏ dại bám phân."
+                        ].map((point, idx) => (
+                          <div key={idx} className="flex items-start gap-3">
+                            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center shrink-0 mt-0.5 text-xs">✓</span>
+                            <p>{point}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 5: QUY TRÌNH HOẠT ĐỘNG 5 BƯỚC */}
+              <section className="py-20 bg-white relative overflow-hidden" id="process-steps">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+                  
+                  {/* Section Title */}
+                  <div className="text-center max-w-3xl mx-auto mb-16">
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      HÀNH TRÌNH TỐI ƯU HÓA
+                    </span>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      Quy Trình Hoạt Động 5 Bước Tự Động
+                    </h2>
+                    <p className="text-base text-slate-600 font-light mt-3">
+                      Quá trình khép kín tự vận hành tối giản hoá từ nạp thô tới đóng bao thành phẩm thương mại.
+                    </p>
+                  </div>
+
+                  {/* Steps Layout */}
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-6 relative text-left">
+                    
+                    {[
+                      {
+                        step: "01",
+                        title: "Thu gom phối trộn",
+                        desc: "Kiểm soát độ ẩm ban đầu đạt mức lý tưởng 50-60% giúp kích sinh vi sinh tốt nhất."
+                      },
+                      {
+                        step: "02",
+                        title: "Tải liệu tự động",
+                        desc: "Nâng chuyển bằng hệ gàu nâng cấp cấp liệu đỉnh thẳng bồn bốc xếp cách ly hoàn toàn."
+                      },
+                      {
+                        step: "03",
+                        title: "Lên men phân rã",
+                        desc: "Lợi khuẩn tiến sấy chín vi trùng gây bệnh, nâng cao nhiệt tản tự nhiên không tốn điện bồn bảo ôn."
+                      },
+                      {
+                        step: "04",
+                        title: "Đảo trộn tự động",
+                        desc: "Hệ cánh trục xoay cơ khí xoay chậm rải thông dòng cung cấp oxy khí cho mẻ mùn hoai muội đều đặn."
+                      },
+                      {
+                        step: "05",
+                        title: "Tháo thu phân mục",
+                        desc: "Phân khô tơi sấy trượt đáy rơi tháo xuống để đưa vào dây chuyền đóng bao ngay tức thì."
+                      }
+                    ].map((step, idx) => (
+                      <motion.div 
+                        key={idx}
+                        className="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between group hover:bg-emerald-50/20 hover:border-emerald-500/30 transition-all duration-300"
+                        initial={{ opacity: 0, y: 15 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: idx * 0.1 }}
+                      >
+                        <div>
+                          <span className="text-3xl font-black font-mono text-emerald-600 block mb-4 group-hover:scale-110 transition-transform origin-left">
+                            {step.step}
+                          </span>
+                          <h4 className="font-extrabold text-base text-slate-900 group-hover:text-emerald-800 transition-colors mb-2 font-sans">
+                            {step.title}
+                          </h4>
+                          <p className="text-xs text-slate-500 leading-relaxed font-light">
+                            {step.desc}
+                          </p>
+                        </div>
+                        
+                        <div className="w-full h-1 bg-slate-200 rounded-full mt-6 overflow-hidden">
+                          <div className="w-1/3 h-full bg-emerald-600 transition-all group-hover:w-full duration-500"></div>
+                        </div>
+                      </motion.div>
+                    ))}
+
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 6: LỢI ÍCH NỔI BẬT B2B */}
+              <section className="py-20 bg-slate-50 relative overflow-hidden" id="key-benefits">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+                  
+                  {/* Section Title */}
+                  <div className="text-center max-w-3xl mx-auto mb-16">
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      GIÁ TRỊ DOANH NGHIỆP
+                    </span>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      7 Lợi Thế Vượt Trội Cho Doanh Nghiệp & Trang Trại
+                    </h2>
+                    <p className="text-base text-slate-600 font-light mt-3">
+                      Lý do Tháp Cửu Mục là giải pháp hàng đầu trong xu thế phát triển nông nghiệp tuần hoàn bền vững tại Việt Nam.
+                    </p>
+                  </div>
+
+                  {/* 7 Benefits Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                    {[
+                      {
+                        title: "Bồn kín hoàn toàn 100%",
+                        desc: "Không phát tán mùi, không rỉ nước thải gây nứt bề mặt sinh hoạt.",
+                        icon: "🛡️"
+                      },
+                      {
+                        title: "Triệt mùi & sấy khô hữu hiệu",
+                        desc: "Tiêu diệt tức thì khí ô nhiễm nhờ trang bị khối lọc các van xúc tác.",
+                        icon: "💨"
+                      },
+                      {
+                        title: "Kháng dịch chuồng hữu ích",
+                        desc: "Sát trùng diệt khuẩn ở mức nhiệt cao giữ trang trại khỏe vô ưu lo dột bệnh.",
+                        icon: "🦠"
+                      },
+                      {
+                        title: "Tiết kiệm 90% quỹ đất",
+                        desc: "Giải phóng mặt rộng để mở dài quy hoạch tăng lồng chăn nuôi.",
+                        icon: "📏"
+                      },
+                      {
+                        title: "Vận hành nhàn chỉ 15 phút",
+                        desc: "Hệ thống tự xoay, tự tiếp phân liên lục, không cần động mỏi cơ thể.",
+                        icon: "⚙️"
+                      },
+                      {
+                        title: "Chất lượng phân tơi thương hiệu",
+                        desc: "Phân ngấu khô tơi đóng được can nạp cho thị trường tiêu dùng cao giá.",
+                        icon: "🌾"
+                      },
+                      {
+                        title: "Thu hồi vốn cực nhanh",
+                        desc: "Doanh thu phân đóng bao trả lùi nợ sắm lắp đặt cực kỳ yên tâm.",
+                        icon: "💰"
+                      }
+                    ].map((benefit, idx) => (
+                      <motion.div
+                        key={idx}
+                        className={`p-6 bg-white rounded-3xl border border-slate-200 flex flex-col justify-between hover:border-emerald-500/40 hover:shadow-lg transition-all duration-300 ${
+                          idx === 6 ? "lg:col-span-2" : ""
+                        }`}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: idx * 0.05 }}
+                      >
+                        <div className="space-y-4">
+                          <span className="text-2xl">{benefit.icon}</span>
+                          <h4 className="font-extrabold text-base text-slate-900 font-sans">
+                            {benefit.title}
+                          </h4>
+                          <p className="text-xs text-slate-500 leading-relaxed font-light">
+                            {benefit.desc}
+                          </p>
+                        </div>
+                        
+                        <div className="mt-4 flex items-center justify-between text-[11px] font-bold text-emerald-800">
+                          <span>Đáp ứng tiêu chuẩn B2B</span>
+                          <span>✓</span>
+                        </div>
+                      </motion.div>
                     ))}
                   </div>
 
-                  {/* Comparison Technical Board */}
-                  <div className="overflow-x-auto rounded-xl border border-outline-variant shadow-lg bg-white">
+                </div>
+              </section>
+
+              {/* SECTION 7: CHỌN MODEL THÁP PHÙ HỢP (COMPREHENSIVE CATALOG & SPECS) */}
+              <section className="py-20 bg-slate-50 border-t border-slate-205" id="specifications-sheet">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+                  
+                  {/* Section Title */}
+                  <div className="text-center max-w-3xl mx-auto mb-16">
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      BẢNG DỰ TOÁN QUY MÔ
+                    </span>
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      Lựa Chọn Model Tháp Cửu Mục Phù Hợp
+                    </h2>
+                    <p className="text-base text-slate-600 font-light mt-3">
+                      Bấm chọn model tương ứng với quy mô xả thải của trang trại để xem cấu trúc dự toán hoạt động tương tác thời gian thực bên dưới.
+                    </p>
+                  </div>
+
+                  {/* 4 Interactive Model Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    {MODELS_DATA.map((model) => {
+                      const isActive = highlightedModel === model.id;
+                      return (
+                        <motion.div
+                          key={model.id}
+                          onClick={() => setHighlightedModel(model.id)}
+                          className={`cursor-pointer p-6 rounded-3xl border-2 text-left transition-all duration-300 relative flex flex-col justify-between ${
+                            isActive 
+                              ? "bg-emerald-805 text-white bg-emerald-950 border-emerald-700 shadow-xl scale-[1.03]" 
+                              : "bg-white text-slate-800 border-slate-200 hover:border-emerald-600/30 hover:shadow-md"
+                          }`}
+                          whileHover={{ y: -4 }}
+                        >
+                          <div>
+                            <div className="flex justify-between items-start mb-4">
+                              <span className={`text-xs font-black font-mono px-3 py-1 rounded-full ${
+                                isActive ? "bg-white/10 text-emerald-100" : "bg-emerald-50 text-emerald-800"
+                              }`}>
+                                Model {model.name}
+                              </span>
+                              {isActive && (
+                                <div className="w-5 h-5 bg-white text-emerald-800 rounded-full flex items-center justify-center font-bold text-xs">✓</div>
+                              )}
+                            </div>
+                            
+                            <h3 className="text-2xl font-black font-sans tracking-tight mb-2">
+                              {model.volume} <span className="text-sm font-light">m³ bồn chứa</span>
+                            </h3>
+                            
+                            <p className={`text-xs leading-relaxed mb-6 font-light ${
+                              isActive ? "text-emerald-155 text-slate-200" : "text-slate-500"
+                            }`}>
+                              Phù hợp tuyệt đối trang trại có công suất xả thải phân hằng ngày khoảng {model.capacityMin} - {model.capacityMax} m³.
+                            </p>
+                          </div>
+
+                          <div className={`border-t pt-4 text-xs font-bold ${isActive ? "border-white/15" : "border-slate-100"}`}>
+                            Chạm chọn thiết lập model
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Live B2B Estimator Dashboard */}
+                  {highlightedModel && (
+                    <motion.div 
+                      className="p-8 bg-emerald-900 text-white rounded-3xl mb-12 text-left shadow-xl shadow-emerald-950/20 grid grid-cols-1 md:grid-cols-3 gap-8 items-center"
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      key={highlightedModel}
+                    >
+                      <div>
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-300 block mb-1">📝 Dự toán tạm thời</span>
+                        <h4 className="text-3xl font-black font-sans">
+                          Model {MODELS_DATA.find(m => m.id === highlightedModel)?.name}
+                        </h4>
+                        <p className="text-xs text-emerald-100 font-light mt-1.5 leading-relaxed">
+                          Hệ thống vận hành liên tục 24/7 gối đầu thu hồi bùn phân hoai mục hiệu quả cao bất kể nắng mưa.
+                        </p>
+                        <button
+                          onClick={() => {
+                            const modelName = MODELS_DATA.find(m => m.id === highlightedModel)?.name;
+                            if (modelName) {
+                              setFormData(prev => ({ ...prev, wasteType: `Dòng tháp ${modelName}` }));
+                            }
+                            scrollToId('contact-form');
+                          }}
+                          className="mt-6 bg-white hover:bg-slate-50 text-emerald-900 font-bold py-3 px-6 rounded-2xl text-xs shadow transition-all hover:scale-102 flex items-center gap-1.5 animate-bounce-subtle"
+                        >
+                          Nhận báo giá model này ngay
+                        </button>
+                      </div>
+
+                      {/* ROI Numbers Display */}
+                      <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t md:border-t-0 md:border-l border-emerald-800 pt-6 md:pt-0 md:pl-8">
+                        <div>
+                          <span className="text-[10px] text-emerald-300 uppercase tracking-widest block font-bold">TẢI TRỌNG CẤP</span>
+                          <span className="block text-2xl font-black font-mono mt-2 text-emerald-50">
+                            {MODELS_DATA.find(m => m.id === highlightedModel)?.capacityMin} ~ {MODELS_DATA.find(m => m.id === highlightedModel)?.capacityMax} m³/ngày
+                          </span>
+                          <span className="text-[10px] text-emerald-250 block mt-1">Lượng chất thải hữu cơ thô</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-emerald-300 uppercase tracking-widest block font-bold">Ý NGHĨA SẢN LƯỢNG</span>
+                          <span className="block text-2xl font-black font-mono mt-2 text-emerald-50">
+                            {MODELS_DATA.find(m => m.id === highlightedModel)?.outputMin} ~ {MODELS_DATA.find(m => m.id === highlightedModel)?.outputMax} tấn/ngày
+                          </span>
+                          <span className="text-[10px] text-emerald-250 block mt-1">Phân hoai ngấu khô ráo</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-emerald-300 uppercase tracking-widest block font-bold">ƯỚC TÍNH DÒNG TIỀN</span>
+                          <span className="block text-2xl font-black font-mono mt-2 text-amber-300">
+                            {((MODELS_DATA.find(m => m.id === highlightedModel)?.outputMin || 1) * 350000).toLocaleString('vi-VN')} ~ {((MODELS_DATA.find(m => m.id === highlightedModel)?.outputMax || 1) * 350000).toLocaleString('vi-VN')} đ/ngày
+                          </span>
+                          <span className="text-[10px] text-emerald-250 block mt-1">Tiết kiệm & Doanh thu quy đổi</span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Comprehensive Detailed Parameters Table (Visible) */}
+                  <div className="overflow-x-auto rounded-3xl border border-slate-200 shadow-md bg-white">
                     <table className="w-full text-left border-collapse text-sm">
-                      <thead className="bg-[#0f5238] text-white font-mono uppercase text-xs">
+                      <thead className="bg-slate-900 text-white font-mono uppercase text-xs">
                         <tr>
-                          <th className="p-4 border-r border-white/10">Thông số kỹ thuật / Model</th>
+                          <th className="p-4 border-r border-slate-800">Thông số kỹ thuật so sánh</th>
                           {MODELS_DATA.map((m) => (
                             <th
                               key={m.id}
                               onClick={() => setHighlightedModel(m.id)}
-                              className={`p-4 text-center cursor-pointer border-r border-white/10 transition-colors ${
-                                highlightedModel === m.id ? 'bg-[#2d6a4f]' : ''
+                              className={`p-4 text-center cursor-pointer border-r border-slate-800 transition-colors ${
+                                highlightedModel === m.id ? 'bg-emerald-800' : ''
                               }`}
                             >
-                              {m.name}
+                              Model {m.name}
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-outline-variant text-[13px]">
-                        <tr className={highlightedModel ? 'bg-amber-50/20' : ''}>
-                          <td className="p-4 font-bold text-on-surface">Dung tích tháp bồn thực tế (m³)</td>
-                          {MODELS_DATA.map((m) => (
-                            <td
-                              key={m.id}
-                              className={`p-4 text-center font-mono font-bold ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-primary text-base font-extrabold' : 'text-on-surface-variant'
-                              }`}
-                            >
-                              {m.volume}
-                            </td>
-                          ))}
-                        </tr>
-
-                        <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Công suất xử lý ước tính (m³/ngày)</td>
+                      <tbody className="divide-y divide-slate-150 text-[13px] text-slate-700">
+                        <tr className={highlightedModel ? 'bg-slate-50' : ''}>
+                          <td className="p-4 font-bold text-slate-900 border-r border-slate-150">Dung tích bồn chứa thực tế (m³)</td>
                           {MODELS_DATA.map((m) => (
                             <td
                               key={m.id}
                               className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-primary font-bold' : 'text-on-surface-variant'
+                                highlightedModel === m.id ? 'bg-emerald-50 text-emerald-990 font-bold' : ''
                               }`}
                             >
-                              {m.capacityMin} ~ {m.capacityMax}
+                              {m.volume} m³
                             </td>
                           ))}
                         </tr>
-
                         <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Lượng khô cất đáy sản xuất (m³/ngày)</td>
+                          <td className="p-4 font-bold text-slate-900 border-r border-slate-150">Lượng nạp chất thải hằng ngày (m³)</td>
                           {MODELS_DATA.map((m) => (
                             <td
                               key={m.id}
                               className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-primary font-bold' : 'text-on-surface-variant'
+                                highlightedModel === m.id ? 'bg-emerald-50 text-emerald-990 font-bold' : ''
                               }`}
                             >
-                              {m.outputMin} ~ {m.outputMax}
+                              {m.capacityMin} ~ {m.capacityMax} m³/ngày
                             </td>
                           ))}
                         </tr>
-
-                        <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Công suất lắp đặt thiết kế (kW)</td>
+                        <tr className={highlightedModel ? 'bg-slate-50' : ''}>
+                          <td className="p-4 font-bold text-slate-900 border-r border-slate-150">Dòng phân khô thu về hằng ngày (tấn)</td>
                           {MODELS_DATA.map((m) => (
                             <td
                               key={m.id}
                               className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-[#ba1a1a] font-bold' : 'text-on-surface-variant'
+                                highlightedModel === m.id ? 'bg-emerald-50 text-emerald-950 font-bold' : ''
                               }`}
                             >
-                              {m.powerInstalled}
+                              {m.outputMin} ~ {m.outputMax} tấn/ngày
                             </td>
                           ))}
                         </tr>
-
                         <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Công suất vận hành thực tiêu (kW)</td>
+                          <td className="p-4 font-bold text-slate-900 border-r border-slate-150">Tổng chiều cao bồn tháp vững trụ (m)</td>
                           {MODELS_DATA.map((m) => (
                             <td
                               key={m.id}
                               className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-primary font-bold' : 'text-on-surface-variant'
+                                highlightedModel === m.id ? 'bg-emerald-50 text-emerald-990 font-bold' : ''
                               }`}
                             >
-                              {m.powerOperating}
+                              {m.height} m
                             </td>
                           ))}
                         </tr>
-
-                        <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Đường kính phủ ngoài tháp (m)</td>
+                        <tr className={highlightedModel ? 'bg-slate-50' : ''}>
+                          <td className="p-4 font-bold text-slate-900 border-r border-slate-150">Diện tích phần móng trụ cần thiết (m²)</td>
                           {MODELS_DATA.map((m) => (
                             <td
                               key={m.id}
                               className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-[#111c2c] font-bold' : 'text-on-surface-variant'
+                                highlightedModel === m.id ? 'bg-emerald-50 text-rose-800 font-bold' : ''
                               }`}
                             >
-                              {m.diameter}
-                            </td>
-                          ))}
-                        </tr>
-
-                        <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Tổng chiều cao bồn vững trụ (m)</td>
-                          {MODELS_DATA.map((m) => (
-                            <td
-                              key={m.id}
-                              className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-[#111c2c] font-bold' : 'text-on-surface-variant'
-                              }`}
-                            >
-                              {m.height}
-                            </td>
-                          ))}
-                        </tr>
-
-                        <tr>
-                          <td className="p-4 font-bold text-on-surface text-xs">Diện tích phần móng trụ cần thiết (m²)</td>
-                          {MODELS_DATA.map((m) => (
-                            <td
-                              key={m.id}
-                              className={`p-4 text-center font-mono ${
-                                highlightedModel === m.id ? 'bg-primary/5 text-[#ba1a1a] font-bold' : 'text-on-surface-variant'
-                              }`}
-                            >
-                              {m.footprint}
+                              {m.footprint} m²
                             </td>
                           ))}
                         </tr>
@@ -864,105 +1201,58 @@ export default function App() {
                 </div>
               </section>
 
-              {/* SECTION 10: BEFORE - AFTER ACCURATE COMPARISON CHASSIS */}
-              <section className="py-24 bg-white">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
-                  <h2 className="text-center font-sans text-3xl md:text-5xl font-extrabold text-on-surface tracking-tight mb-16">
-                    So Sánh Trực Quan Với Cách Làm Cũ
-                  </h2>
-
-                  <div className="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden shadow-2xl border border-outline-variant">
-                    
-                    {/* Old approach */}
-                    <div className="bg-surface-dim p-8 md:p-14 space-y-8">
-                      <h3 className="text-xl font-extrabold text-red-700 flex items-center gap-2">
-                        <AlertTriangle className="w-6 h-6 animate-pulse" />
-                        Trang trại ủ bãi đất mở truyền thống
-                      </h3>
-                      
-                      <ul className="space-y-5">
-                        <li className="flex gap-4 text-sm leading-relaxed text-on-surface-variant">
-                          <span className="w-6 h-6 rounded-full bg-red-100 text-red-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">X</span>
-                          <span><strong>Mùi hôi nồng nặc:</strong> Gây ô nhiễm không khí xung quanh, dễ bị dân cư phản đối và cơ quan chức năng phạt.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed text-on-surface-variant">
-                          <span className="w-6 h-6 rounded-full bg-red-100 text-red-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">X</span>
-                          <span><strong>Mất nhiều đất bãi:</strong> Chiếm dụng diện tích lớn của mặt bằng, khiến nông trại chật hẹp, mất mỹ quan.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed text-on-surface-variant">
-                          <span className="w-6 h-6 rounded-full bg-red-100 text-red-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">X</span>
-                          <span><strong>Thất thoát nước rỉ:</strong> Phân ướt dầm mưa gây úng bốc mùi thối, trôi chảy ô nhiễm nguồn nước ngầm.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed text-on-surface-variant">
-                          <span className="w-6 h-6 rounded-full bg-red-100 text-red-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">X</span>
-                          <span><strong>Ủ lâu, mầm bệnh tồn tại:</strong> Quá trình hoai tự nhiên cực kỳ chậm (3 - 6 tháng), ruồi muỗi mang dịch bệnh truyền nhiễm.</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    {/* Jiumu solution */}
-                    <div className="bg-primary text-white p-8 md:p-14 space-y-8">
-                      <h3 className="text-xl font-extrabold text-cta-orange flex items-center gap-2">
-                        <CheckCircle className="w-6 h-6 text-white" />
-                        Sinh thái tháp ủ Cửu Mục khép kín
-                      </h3>
-
-                      <ul className="space-y-5">
-                        <li className="flex gap-4 text-sm leading-relaxed opacity-95">
-                          <span className="w-6 h-6 rounded-full bg-white/20 text-[#a8e7c5] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-                          <span><strong>Sạch 99% mùi hôi:</strong> Hệ thống bồn áp suất kín hút gom toàn bộ khí phát sinh dẫn sang tháp xử lý triệt để.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed opacity-95">
-                          <span className="w-6 h-6 rounded-full bg-white/20 text-[#a8e7c5] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-                          <span><strong>Siêu tiết kiệm đất (48-72m²):</strong> Trụ đứng nhỏ gọn, giải phóng 90% diện tích trang trại cho các công năng khác.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed opacity-95">
-                          <span className="w-6 h-6 rounded-full bg-white/20 text-[#a8e7c5] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-                          <span><strong>Bất chấp mọi thời tiết:</strong> Ủ bọc bảo ôn giữ nhiệt ổn định tuyệt hảo ngay cả khi ngập giông hay mưa lạnh.</span>
-                        </li>
-                        <li className="flex gap-4 text-sm leading-relaxed opacity-95">
-                          <span className="w-6 h-6 rounded-full bg-white/20 text-[#a8e7c5] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-                          <span><strong>Lợi khuẩn diệt trùng 24h:</strong> Nhiệt độ tự sinh 70°C diệt tuyệt đối 100% dịch tả heo châu Phi và nấm cỏ dại.</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                  </div>
-                </div>
-              </section>
-
-              {/* SECTION 11: 6-STEP COOPERATION TIMELINE */}
-              <section className="py-24 bg-surface-container" id="cooperation-process">
-                <div className="max-w-7xl mx-auto px-4 md:px-8">
+              {/* SECTION 10: PROCESS COOPERATION TIMELINE (4 BASIC STEPS) */}
+              <section className="py-20 bg-slate-100 border-y border-slate-200" id="cooperation-process">
+                <div className="max-w-5xl mx-auto px-4 md:px-8">
                   
+                  {/* Section Title */}
                   <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-sm font-mono font-bold tracking-widest text-primary uppercase bg-primary/10 px-4 py-1.5 rounded-full shadow-sm">
-                      Chuyển giao chuyên nghiệp
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      ĐỒNG HÀNH CHUYÊN NGHIỆP
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-on-surface tracking-tight mt-4">
-                      Quy Trình Hợp Tác Gọn Nhẹ 6 Bước
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      Quy Trình Triển Khai Gọn Nhẹ 4 Bước
                     </h2>
+                    <p className="text-base text-slate-600 font-light mt-3">
+                      Từ khảo sát ban đầu đến khi bàn giao vận hành tự động, kỹ sư Cửu Mục trực tiếp hỗ trợ trọn gói kỹ thuật.
+                    </p>
                   </div>
 
-                  <div className="space-y-5 max-w-3xl mx-auto">
+                  {/* 4 Steps timeline cards */}
+                  <div className="space-y-6 max-w-3xl mx-auto text-left">
                     {[
-                      { step: '01', title: 'Khảo sát & Tư vấn giải pháp', desc: 'Lắng nghe nhu cầu trang trại, phân tích lượng phân thô phát sinh hàng ngày để chọn đúng cấu hình tháp.' },
-                      { step: '02', title: 'Kiểm nghiệm mẫu phân thô', desc: 'Đo lường độ ẩm và sinh khối thực tế, thiết kế kế hoạch mồi vi sinh tối ưu nhất.' },
-                      { step: '03', title: 'Thiết kế chi tiết & Tính ROI', desc: 'Cung cấp bản vẽ móng tháp 3D và lập bảng tính toán tỷ suất hoàn vốn tài chính ROI rõ ràng.' },
-                      { step: '04', title: 'Vận chuyển & Lắp đặt tốc hành', desc: 'Đội ngũ kỹ sư tiến hành vận chuyển cấu kiện, lắp dựng hoàn chỉnh tháp 2 lớp bảo ôn trong 15-20 ngày.' },
-                      { step: '05', title: 'Cấy men vi sinh & Chạy thử', desc: 'Cấp giống vi sinh hiếu khí chịu nhiệt cường độ cao, chạy liên động sấy nạp đạt chuẩn an toàn sinh học.' },
-                      { step: '06', title: 'Bàn giao chuyển giao & Bảo hành', desc: 'Chỉ dẫn công nhân vận hành tự động bằng PLC và đồng hành bảo trì định kỳ trọn đời tháp.' }
-                    ].map((step, idx) => (
-                      <div
-                        key={idx}
-                        className="p-6 rounded-2xl border border-outline-variant bg-white flex items-start sm:items-center gap-6 hover:shadow-lg transition-all duration-300"
-                      >
-                        <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 text-xl font-mono font-black shrink-0 shadow-sm">
-                          {step.step}
+                      {
+                        step: "01",
+                        title: "Khảo sát thực địa & Phân tích ROI định lượng",
+                        desc: "Kỹ sư Cửu Mục trực tiếp đo đạc diện tích nông trại, phân tích mẫu chất thải và cung cấp bản hạch toán hiệu quả kinh tế số liệu thực tế."
+                      },
+                      {
+                        step: "02",
+                        title: "Sản xuất tháp & Thi công hố móng AutoCAD",
+                        desc: "Gia công bồn tháp lên men theo cấu hình thích hợp tại xí nghiệp. Đồng thời cung cấp bản vẽ hố móng 3D chi tiết để chuẩn bệ vững trụ."
+                      },
+                      {
+                        step: "03",
+                        title: "Vận chuyển lắp đặt & Phân phối mẻ men vi sinh",
+                        desc: "Cẩu cắm tháp thô lên bệ móng cố định, liên kết ống dẫn khí. Kỹ thuật viên hướng dẫn cấy chủng men hiếu khí nhiệt cao cường độ mạnh."
+                      },
+                      {
+                        step: "04",
+                        title: "Bàn giao khóa trục & Hỗ trợ kỹ thuật hậu mãi",
+                        desc: "Kiểm tra hệ thống khuấy tự động, bàn giao quy trình điều khiển PLC thông minh và đồng hành bảo trì sản phẩm lâu bền."
+                      }
+                    ].map((item, idx) => (
+                      <div key={idx} className="flex gap-6 p-6 bg-white rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group hover:shadow-md transition-all">
+                        <div className="text-4xl font-black font-mono text-emerald-500/20 group-hover:text-emerald-500 shrink-0 transition-colors">
+                          {item.step}
                         </div>
-                        <div className="flex-1">
-                          <h4 className="font-extrabold text-base text-primary font-sans">{step.title}</h4>
-                          <p className="text-sm text-on-surface-variant mt-1.5 leading-relaxed font-sans">{step.desc}</p>
+                        <div className="space-y-1">
+                          <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-800 transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-slate-500 leading-relaxed font-light">
+                            {item.desc}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -972,117 +1262,130 @@ export default function App() {
               </section>
 
               {/* SECTION 12: FAQS */}
-              <section className="py-24 bg-white" id="faqs-sections">
-                <div className="max-w-5xl mx-auto px-4 md:px-8">
+              <section className="py-20 bg-white" id="faqs-sections">
+                <div className="max-w-4xl mx-auto px-4 md:px-8 text-left">
                   
+                  {/* Section Title */}
                   <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-sm font-mono font-bold tracking-widest text-[#2c694e] uppercase bg-[#b1f0ce] px-4 py-1.5 rounded-full shadow-sm">
-                      Hỏi và trả lời
+                    <span className="text-xs font-bold tracking-wider text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-100 uppercase">
+                      HỎI VÀ ĐÁP KHÁCH HÀNG B2B
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-on-surface mt-4 font-sans tracking-tight leading-tight">
-                      Giải Đáp Thắc Mắc Về Tháp Cửu Mục
+                    <h2 className="text-3xl md:text-5xl font-black text-slate-950 tracking-tight mt-4 leading-tight">
+                      Giải Đáp Thắc Mắc Kỹ Thuật
                     </h2>
+                    <p className="text-base text-slate-600 font-light mt-3">
+                      Những câu hỏi thường gặp nhất từ chủ đầu tư, chủ nông trại và đơn vị quản lý xử lý chất thải.
+                    </p>
                   </div>
 
+                  {/* FAQ Accordions with Modern Styling */}
                   <div className="space-y-4">
-                    {FAQ_DATA.map((faq, idx) => (
-                      <div key={idx} className="border border-outline-variant rounded-2xl overflow-hidden bg-surface-container-low shadow-sm">
-                        <button
-                          onClick={() => setExpandedFaq(expandedFaq === idx ? null : idx)}
-                          className="w-full p-6 text-left font-extrabold text-base text-primary flex justify-between items-center bg-white hover:bg-surface-container-low transition-colors outline-none cursor-pointer"
+                    {FAQ_DATA.map((faq, idx) => {
+                      const isExpanded = expandedFaq === idx;
+                      return (
+                        <div 
+                          key={idx} 
+                          className={`border rounded-2xl overflow-hidden transition-all duration-300 ${
+                            isExpanded ? "border-emerald-500 shadow-md bg-emerald-50/10" : "border-slate-200 hover:border-slate-300 bg-white"
+                          }`}
                         >
-                          <span className="font-sans leading-relaxed">{faq.q}</span>
-                          <ChevronDown className={`w-5 h-5 text-cta-orange transition-transform duration-300 shrink-0 ${expandedFaq === idx ? 'transform rotate-180' : ''}`} />
-                        </button>
-                        
-                        <AnimatePresence initial={false}>
-                          {expandedFaq === idx && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.25 }}
-                            >
-                              <div className="p-6 bg-surface-container-low border-t border-outline-variant text-sm text-on-surface-variant leading-relaxed font-sans">
-                                {faq.a}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    ))}
+                          <button
+                            onClick={() => setExpandedFaq(isExpanded ? null : idx)}
+                            className="w-full p-6 text-left font-black text-base text-slate-900 flex justify-between items-center bg-transparent transition-colors outline-none cursor-pointer"
+                          >
+                            <span className="font-sans leading-relaxed text-slate-900">{faq.q}</span>
+                            <ChevronDown className={`w-5 h-5 text-emerald-600 transition-transform duration-300 shrink-0 ${isExpanded ? 'transform rotate-180' : ''}`} />
+                          </button>
+                          
+                          <AnimatePresence initial={false}>
+                            {isExpanded && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <div className="p-6 bg-slate-50/50 border-t border-slate-100 text-xs text-slate-600 leading-relaxed font-light font-sans">
+                                  {faq.a}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    })}
                   </div>
 
                 </div>
               </section>
 
               {/* SECTION 13: LEAD FORM & CTA */}
-              <section className="py-24 bg-gradient-to-b from-surface-container-low to-surface-container-highest" id="contact-form">
+              <section className="py-20 bg-slate-50 border-t border-slate-200" id="contact-form">
                 <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
                   
                   {/* Left Column: Stitch Premium Information & Benefits */}
-                  <div className="lg:col-span-5 flex flex-col justify-between space-y-8 bg-[#0f5238] text-white p-8 md:p-12 rounded-3xl shadow-xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
-                    <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-cta-orange/10 rounded-full blur-2xl pointer-events-none"></div>
+                  <div className="lg:col-span-5 flex flex-col justify-between space-y-8 bg-slate-950 text-white p-8 md:p-12 rounded-3xl shadow-xl relative overflow-hidden text-left">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-emerald-400/5 rounded-full blur-2xl pointer-events-none"></div>
                     
                     <div className="space-y-6 z-10">
-                      <span className="inline-block text-xs font-mono font-bold text-[#b1f0ce] uppercase bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/5">
+                      <span className="inline-block text-xs font-bold text-emerald-300 uppercase bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-500/20">
                         Dịch vụ kỹ thuật chuyên sâu
                       </span>
-                      <h2 className="text-3xl md:text-5xl font-extrabold font-sans leading-tight tracking-tight">
-                        Kiến Tạo Trang Trại <span className="text-[#b1f0ce]">Xanh - Bền Vững</span>
+                      <h2 className="text-3xl md:text-5xl font-black font-sans leading-tight tracking-tight text-white mt-2">
+                        Kiến Tạo Trang Trại <span className="text-emerald-400">Xanh &amp; Bền Vững</span>
                       </h2>
                       
-                      <p className="text-sm md:text-base text-emerald-100/95 leading-relaxed font-sans">
-                        Gửi yêu cầu ngay hôm nay! Đội ngũ kỹ sư trưởng Cửu Mục sẽ lập toán đồ tài chính hoàn vốn ROI, cung cấp bản vẽ móng AutoCAD 3D tiêu chuẩn và cấy men mồi sinh học miễn phí lúc khởi đầu.
+                      <p className="text-xs text-slate-400 leading-relaxed font-light">
+                        Gửi yêu cầu ngay hôm nay! Đội ngũ kỹ sư trưởng Cửu Mục sẽ lập phác đồ toán điện tử ROI, hỗ trợ thiết kế hố móng tháp 3D AutoCAD và hỗ trợ cấy mẻ men khởi tạo đầu miễn phí hằng quy mô.
                       </p>
-
-                      <div className="space-y-5 pt-6 border-t border-white/10">
+ 
+                      <div className="space-y-5 pt-6 border-t border-slate-800">
                         <div className="flex items-center gap-4 group">
-                          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#b1f0ce] shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
+                          <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-emerald-400 shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
                             <MapPin className="w-5 h-5" />
                           </div>
                           <div>
-                            <span className="block text-xs text-emerald-200/80 font-mono uppercase font-bold">Văn phòng &amp; Trạm lắp ráp</span>
+                            <span className="block text-[10px] text-slate-500 font-mono uppercase font-bold">Trạm dịch vụ kỹ thuật</span>
                             <span className="text-sm font-semibold text-white">Toàn quốc Việt Nam</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-4 group">
-                          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#b1f0ce] shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
+                          <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-emerald-400 shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
                             <Phone className="w-5 h-5" />
                           </div>
                           <div>
-                            <span className="block text-xs text-emerald-200/80 font-mono uppercase font-bold">Hotline hỗ trợ 24/7</span>
+                            <span className="block text-[10px] text-slate-500 font-mono uppercase font-bold">Hotline kỹ thuật 24/7</span>
                             <span className="text-sm font-semibold text-white">0365.987.145</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-4 group">
-                          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#b1f0ce] shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
-                            <Mail className="w-5 h-5" />
+                          <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-emerald-400 shrink-0 border border-white/5 group-hover:scale-105 transition-transform">
+                            <MessageSquare className="w-5 h-5" />
                           </div>
                           <div>
-                            <span className="block text-xs text-emerald-200/80 font-mono uppercase font-bold">Zalo tư vấn trực diện</span>
+                            <span className="block text-[10px] text-slate-500 font-mono uppercase font-bold">Zalo tư vấn trực tuyến</span>
                             <span className="text-sm font-semibold text-white">Zalo: 0365.987.145</span>
                           </div>
                         </div>
                       </div>
                     </div>
-
+ 
                     {/* Gifts inclusion */}
-                    <div className="p-5 bg-white/5 rounded-2xl border border-white/15 backdrop-blur-sm space-y-3 z-10">
-                      <h4 className="text-sm font-extrabold text-[#b1f0ce] flex items-center gap-1.5 uppercase font-mono">
-                        <CheckCircle className="w-4 h-4" /> Quà tặng đính kèm miễn phí:
+                    <div className="p-5 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm space-y-3 z-10 text-left">
+                      <h4 className="text-xs font-black text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
+                        <Check className="w-4 h-4" /> Bản Đính Kèm Tặng Miễn Phí:
                       </h4>
-                      <ul className="text-xs text-emerald-100/90 space-y-1.5 italic list-disc list-inside">
-                        <li>Bản toán đồ tính toán kinh tế hoàn vốn.</li>
-                        <li>File thiết kế móng tháp AutoCAD 3D hoàn mỹ.</li>
-                        <li>Trọn bộ dòng men vi sinh hảo khí khởi đầu.</li>
+                      <ul className="text-xs text-slate-300 space-y-1.5 list-disc list-inside font-light">
+                        <li>Bản toán đồ tính toán tài chính ROI định lượng</li>
+                        <li>File thiết kế AutoCAD móng tháp 3D vững chắc</li>
+                        <li>Gói men giống vi sinh hiếu khí chịu nhiệt cường độ cao</li>
                       </ul>
                     </div>
                   </div>
-
+ 
                   {/* Right Column: Stitch Premium Input Form */}
-                  <div className="lg:col-span-7 bg-white p-8 md:p-10 rounded-3xl border border-outline-variant shadow-2xl relative overflow-hidden flex flex-col justify-center">
+                  <div className="lg:col-span-7 bg-white p-8 md:p-10 rounded-3xl border border-slate-200 shadow-xl relative overflow-hidden flex flex-col justify-center text-left">
                     
                     {/* Success Screen Overlay inside form card */}
                     {isSubmitSuccess ? (
@@ -1091,49 +1394,53 @@ export default function App() {
                         animate={{ opacity: 1, scale: 1 }}
                         className="text-center py-10 flex flex-col items-center justify-center space-y-5"
                       >
-                        <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shadow-inner animate-bounce">
-                          <CheckCircle className="w-10 h-10" />
+                        <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shadow-inner animate-pulse">
+                          <Check className="w-10 h-10" />
                         </div>
                         <div className="space-y-2">
                           <h3 className="text-2xl font-black text-[#0f5238] font-sans">Đăng Ký Thành Công!</h3>
-                          <p className="text-xs text-on-surface-variant max-w-md mx-auto leading-relaxed">
-                            Yêu cầu tư vấn kỹ thuật tháp Cửu Mục của quý trang trại đã được gửi và lưu trữ thành công trên hệ thống.
+                          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed font-light">
+                            Yêu cầu tư vấn định lượng kỹ thuật tháp Cửu Mục đã được ghi nhận thành công trên hệ thống. 
                           </p>
                         </div>
                         
                         {/* Receipt ticket style for Stitch */}
-                        <div className="bg-surface-container-low p-5 rounded-2xl border border-outline-variant text-left w-full max-w-md text-xs space-y-2 font-mono shadow-sm divide-y divide-outline-variant/50">
-                          <div className="text-[11px] text-primary font-bold text-center uppercase tracking-widest pb-3 flex items-center justify-center gap-1.5">
-                            <span>PHIẾU TƯ VẤN CỬU MỤC B2B</span>
+                        <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 text-left w-full max-w-md text-xs space-y-2 font-mono divide-y divide-slate-100 shadow-inner">
+                          <div className="text-[11px] text-slate-900 font-bold text-center uppercase tracking-widest pb-3">
+                            <span>PHIẾU TƯ VẤN CỬU MỤC</span>
                           </div>
-                          <div className="pt-3 space-y-1.5">
+                          <div className="pt-3 space-y-1.5 font-light">
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Mã số hồ sơ:</span>
-                              <span className="text-primary font-bold">#CM-{Date.now().toString().slice(-6)}</span>
+                              <span className="text-slate-500">Mã Số Hồ Sơ:</span>
+                              <span className="text-slate-950 font-bold">#CM-{Date.now().toString().slice(-6)}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Chủ trang trại:</span>
-                              <span className="font-bold text-on-surface">{lastSubmittedLead?.fullName || 'Quý khách'}</span>
+                              <span className="text-slate-500">Người Liên Hệ:</span>
+                              <span className="font-bold text-slate-950">{lastSubmittedLead?.fullName || 'Quý khách'}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Số điện thoại:</span>
-                              <span className="font-bold text-on-surface">{lastSubmittedLead?.phone}</span>
+                              <span className="text-slate-500">Số Điện Thoại:</span>
+                              <span className="font-bold text-slate-950">{lastSubmittedLead?.phone}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Sinh khối ủ:</span>
-                              <span className="font-bold text-primary">{lastSubmittedLead?.wasteType}</span>
+                              <span className="text-slate-500">Tỉnh Thành:</span>
+                              <span className="font-bold text-emerald-800">{lastSubmittedLead?.province || "Chưa xác định"}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Lượng xả:</span>
-                              <span className="font-bold text-cta-orange font-mono">{lastSubmittedLead?.volume} m³/ngày</span>
+                              <span className="text-slate-500">Sinh Khối Ủ:</span>
+                              <span className="font-bold text-emerald-800">{lastSubmittedLead?.wasteType}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-on-surface-variant">Trạng thái:</span>
-                              <span className="text-emerald-600 font-bold flex items-center gap-1">✅ Đã ghi nhận</span>
+                              <span className="text-slate-500">Lượng Xả Thải:</span>
+                              <span className="font-bold text-emerald-800 font-mono">{lastSubmittedLead?.volume} m³/ngày</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-slate-500">Trạng Thái:</span>
+                              <span className="text-emerald-600 font-bold flex items-center gap-1">✓ Đã lập hồ sơ</span>
                             </div>
                           </div>
                         </div>
-
+ 
                         {/* Zalo Direct dispatch */}
                         <div className="w-full max-w-md bg-emerald-50 border border-emerald-100 rounded-2xl p-5 text-center space-y-3 shadow-inner">
                           <p className="text-xs text-emerald-800 font-bold leading-normal">
@@ -1144,9 +1451,9 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleOpenZaloDirectly}
-                            className="w-full bg-[#03a550] hover:bg-[#028a42] text-white py-3.5 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-md hover:shadow-lg active:scale-98 animate-pulse"
+                            className="w-full bg-[#03a550] hover:bg-[#028a42] text-white py-3.5 px-6 rounded-xl text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-md hover:shadow-lg active:scale-98"
                           >
-                            <MessageCircle className="w-5 h-5 fill-current shrink-0" />
+                            <MessageSquare className="w-5 h-5 fill-current shrink-0" />
                             Gửi Trực Tiếp Qua Zalo Ngay
                           </button>
                           <div className="text-[10px] text-emerald-600/85 font-mono flex items-center justify-center gap-1">
@@ -1154,17 +1461,17 @@ export default function App() {
                             <span className="font-bold text-emerald-700">0365.987.145</span>
                           </div>
                         </div>
-
+ 
                         <div className="flex gap-3 pt-2 w-full max-w-md justify-center">
                           <button
                             onClick={() => setIsSubmitSuccess(false)}
-                            className="text-xs bg-surface-container font-semibold px-4 py-2.5 rounded-xl text-on-surface hover:bg-surface-container-high transition-transform active:scale-95 border border-outline-variant flex-1"
+                            className="text-xs bg-slate-100 font-bold px-4 py-3 rounded-2xl text-slate-800 hover:bg-slate-200 transition-transform active:scale-95 border border-slate-200 flex-1 cursor-pointer"
                           >
-                            Gửi lại form khác
+                            Gửi form khác
                           </button>
                           <button
                             onClick={() => setActiveTab('leads')}
-                            className="text-xs bg-primary text-white font-bold px-4 py-2.5 rounded-xl hover:bg-primary-container transition-transform active:scale-95 shadow-md flex-1"
+                            className="text-xs bg-slate-900 border border-slate-950 text-white font-bold px-4 py-3 rounded-2xl hover:bg-slate-850 transition-transform active:scale-95 shadow-md flex-1 cursor-pointer"
                           >
                             Xem Leads của tôi
                           </button>
@@ -1174,95 +1481,115 @@ export default function App() {
                       <form onSubmit={handleFormSubmit} className="space-y-6">
                         
                         {/* Title of Form */}
-                        <div className="pb-4 border-b border-outline-variant">
+                        <div className="pb-4 border-b border-slate-100">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-3 h-7 bg-primary rounded-full"></div>
-                            <h3 className="text-2xl font-extrabold text-primary font-sans">
-                              Đăng Ký Tư Vấn &amp; Nhận Lập Định ROI
+                            <div className="w-2 h-7 bg-emerald-600 rounded-full"></div>
+                            <h3 className="text-2xl font-black text-slate-900 font-sans tracking-tight">
+                              Đăng Ký Khảo Sát &amp; Đo ROI
                             </h3>
                           </div>
-                          <p className="text-sm text-on-surface-variant mt-1.5 font-medium">
-                            Cung cấp thông tin cơ bản để đội ngũ chuyên gia Cửu Mục liên hệ chuẩn xác nhất.
+                          <p className="text-xs text-slate-500 mt-1.5 font-light leading-relaxed">
+                            Cung cấp thông tin cơ sở để đội ngũ chuyên gia Cửu Mục liên hệ gửi phương án tối ưu nhất.
                           </p>
                         </div>
-
+ 
                         {/* Customer Information split groups */}
-                        <div className="space-y-5">
+                        <div className="space-y-4">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                                 Họ tên của bạn *
                               </label>
-                              <div className="relative">
-                                <input
-                                  type="text"
-                                  name="fullName"
-                                  required
-                                  value={formData.fullName}
-                                  onChange={handleInputChange}
-                                  placeholder="Ví dụ: Nguyễn Văn A"
-                                  className="w-full text-sm px-5 py-4 border border-outline-variant rounded-2xl focus:ring-1 focus:ring-primary focus:border-primary bg-slate-50/50 hover:bg-slate-50 text-on-surface transition-all outline-none"
-                                />
-                              </div>
+                              <input
+                                type="text"
+                                name="fullName"
+                                required
+                                value={formData.fullName}
+                                onChange={handleInputChange}
+                                placeholder="Ví dụ: Nguyễn Văn A"
+                                className="w-full text-sm px-4 py-3.5 border border-slate-200 rounded-2xl focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600 bg-slate-50 hover:bg-slate-100/50 text-slate-950 transition-all outline-none"
+                              />
                             </div>
                             <div className="space-y-2">
-                              <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                                 Số điện thoại liên hệ *
                               </label>
-                              <div className="relative">
-                                <input
-                                  type="tel"
-                                  name="phone"
-                                  required
-                                  value={formData.phone}
-                                  onChange={handleInputChange}
-                                  placeholder="Ví dụ: 0365987145"
-                                  className="w-full text-sm px-5 py-4 border border-outline-variant rounded-2xl focus:ring-1 focus:ring-primary focus:border-primary bg-slate-50/50 hover:bg-slate-50 text-on-surface font-mono transition-all outline-none"
-                                />
-                              </div>
+                              <input
+                                type="tel"
+                                name="phone"
+                                required
+                                value={formData.phone}
+                                onChange={handleInputChange}
+                                placeholder="Ví dụ: 0365987145"
+                                className="w-full text-sm px-4 py-3.5 border border-slate-200 rounded-2xl focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600 bg-slate-50 hover:bg-slate-100/50 text-slate-950 font-mono transition-all outline-none"
+                              />
                             </div>
                           </div>
-
-                          <div className="space-y-2">
-                            <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">
-                              Tên trang trại / Cơ sở chăn nuôi
-                            </label>
-                            <input
-                              type="text"
-                              name="farmName"
-                              value={formData.farmName}
-                              onChange={handleInputChange}
-                              placeholder="Ví dụ: Hợp tác xã Bình Dương CP"
-                              className="w-full text-sm px-5 py-4 border border-outline-variant rounded-2xl focus:ring-1 focus:ring-primary focus:border-primary bg-slate-50/50 hover:bg-slate-50 text-on-surface transition-all outline-none"
-                            />
+ 
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                Tên trang trại / Cơ sở
+                              </label>
+                              <input
+                                type="text"
+                                name="farmName"
+                                value={formData.farmName}
+                                onChange={handleInputChange}
+                                placeholder="Ví dụ: Trang trại heo CP Đồng Nai"
+                                className="w-full text-sm px-4 py-3.5 border border-slate-200 rounded-2xl focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600 bg-slate-50 hover:bg-slate-100/50 text-slate-950 transition-all outline-none"
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                Tỉnh Thành Trang Trại *
+                              </label>
+                              <select
+                                name="province"
+                                required
+                                value={formData.province}
+                                onChange={handleInputChange}
+                                className="w-full text-sm px-4 py-3.5 border border-slate-200 rounded-2xl focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600 bg-slate-50 hover:bg-slate-100/50 text-slate-950 transition-all outline-none"
+                              >
+                                <option value="">-- Chọn tỉnh thành --</option>
+                                <option value="Bình Dương">Bình Dương</option>
+                                <option value="Đồng Nai">Đồng Nai</option>
+                                <option value="Đắk Lắk">Đắk Lắk</option>
+                                <option value="Lâm Đồng">Lâm Đồng</option>
+                                <option value="Gia Lai">Gia Lai</option>
+                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="TP. HCM">TP. HCM</option>
+                                <option value="Khác">Khác (Tỉnh khác)</option>
+                              </select>
+                            </div>
                           </div>
-
+ 
                           {/* Premium Segmented Pills Selection of Waste Type */}
                           <div className="space-y-2">
-                            <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                               Loại chất thải chính cần xử lý
                             </label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                               {[
-                                { label: 'Phân heo', icon: '🐖', desc: 'heo thịt, nái' },
+                                { label: 'Phân heo', icon: '🐖', desc: 'heo nái, thịt' },
                                 { label: 'Phân bò', icon: '🐄', desc: 'bò sữa, thịt' },
                                 { label: 'Phân gà', icon: '🐓', desc: 'gà đẻ, thịt' },
-                                { label: 'Xác động vật', icon: '💀', desc: 'lò mổ' },
-                                { label: 'Bùn thải', icon: '💩', desc: 'bùn biogas' },
+                                { label: 'Xác động vật', icon: '💀', desc: 'phụ phẩm chết' },
+                                { label: 'Bùn thải', icon: '💩', desc: 'bùn ao, biogas' },
                                 { label: 'Khác', icon: '📦', desc: 'hữu cơ khác' }
                               ].map((option) => (
                                 <button
                                   key={option.label}
                                   type="button"
                                   onClick={() => setFormData(prev => ({ ...prev, wasteType: option.label }))}
-                                  className={`p-3.5 text-left rounded-2xl border text-sm font-bold flex flex-col justify-between transition-all duration-200 cursor-pointer ${
+                                  className={`p-3 text-left rounded-2xl border text-sm font-bold flex flex-col justify-between transition-all duration-200 cursor-pointer ${
                                     formData.wasteType === option.label
-                                      ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary shadow-sm'
-                                      : 'border-outline-variant bg-white hover:bg-slate-50 text-on-surface-variant'
+                                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600 shadow-sm'
+                                      : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600'
                                   }`}
                                 >
                                   <div className="flex items-center gap-1.5">
-                                    <span className="text-lg shrink-0">{option.icon}</span>
+                                    <span className="text-base shrink-0">{option.icon}</span>
                                     <span className="truncate">{option.label}</span>
                                   </div>
                                   <span className="text-[10px] opacity-75 font-normal truncate block mt-1">{option.desc}</span>
@@ -1270,14 +1597,14 @@ export default function App() {
                               ))}
                             </div>
                           </div>
-
+ 
                           {/* Volume Input group combined with Premium Range Slider */}
-                          <div className="space-y-3.5 p-5 bg-slate-50 rounded-2xl border border-outline-variant/60">
+                          <div className="space-y-3.5 p-5 bg-slate-50 rounded-2xl border border-slate-200">
                             <div className="flex justify-between items-center">
-                              <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                                 Lượng chất thải phát sinh hàng ngày
                               </label>
-                              <div className="flex items-center gap-1 bg-white border border-outline-variant/80 rounded-xl px-3 py-1.5 shadow-sm">
+                              <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
                                 <input
                                   type="number"
                                   name="volume"
@@ -1285,13 +1612,13 @@ export default function App() {
                                   onChange={handleInputChange}
                                   min={1}
                                   max={100}
-                                  className="w-12 text-sm font-mono font-bold text-primary text-center bg-transparent border-none outline-none focus:ring-0 p-0"
+                                  className="w-12 text-sm font-mono font-bold text-slate-900 text-center bg-transparent border-none outline-none focus:ring-0 p-0"
                                 />
-                                <span className="text-xs text-on-surface-variant font-mono font-bold">m³/ngày</span>
+                                <span className="text-xs text-slate-500 font-mono font-bold">m³/ngày</span>
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
-                              <span className="text-xs text-on-surface-variant font-mono font-bold">1 m³</span>
+                              <span className="text-xs text-slate-500 font-mono font-brand">1 m³</span>
                               <input
                                 type="range"
                                 min={1}
@@ -1299,24 +1626,24 @@ export default function App() {
                                 name="volume"
                                 value={formData.volume}
                                 onChange={handleInputChange}
-                                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
+                                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-700 focus:outline-none"
                               />
-                              <span className="text-xs text-on-surface-variant font-mono font-bold">100 m³</span>
+                              <span className="text-xs text-slate-500 font-mono font-brand">100 m³</span>
                             </div>
                           </div>
-
+ 
                           {/* Notes Textarea */}
                           <div className="space-y-2">
-                            <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                               Yêu cầu đặt ra hoặc các thắc mắc riêng biệt
                             </label>
                             <textarea
                               name="notes"
                               value={formData.notes}
                               onChange={handleInputChange}
-                              rows={3}
-                              placeholder="Ví dụ: Trang trại gần khu dân cư cần khử mùi tuyệt đối, giải phóng hố Biogas cũ..."
-                              className="w-full text-sm p-4 border border-outline-variant rounded-2xl focus:ring-1 focus:ring-primary focus:border-primary bg-slate-50/50 hover:bg-slate-50 text-on-surface transition-all outline-none"
+                              rows={2}
+                              placeholder="Ví dụ: Trang trại gần khu dân cư cần khử mùi triệt để, giải phóng hố Biogas cũ..."
+                              className="w-full text-sm p-4 border border-slate-200 rounded-2xl focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600 bg-slate-50/50 hover:bg-slate-50 text-slate-950 transition-all outline-none"
                             ></textarea>
                           </div>
                         </div>
@@ -1326,7 +1653,7 @@ export default function App() {
                           <button
                             type="submit"
                             disabled={submitting}
-                            className="w-full bg-cta-orange hover:bg-cta-orange/95 text-white font-black py-4.5 px-6 rounded-2xl text-sm sm:text-base shadow-lg hover:shadow-xl transition-all hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer border border-transparent"
+                            className="w-full bg-slate-950 hover:bg-slate-900 text-white font-black py-4 px-6 rounded-2xl text-sm sm:text-base shadow-lg hover:shadow-xl transition-all hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer border border-transparent"
                           >
                             {submitting ? (
                               <span className="flex items-center gap-2 font-mono">
@@ -1338,14 +1665,14 @@ export default function App() {
                               </span>
                             ) : (
                               <>
-                                Gửi Đăng Ký Tư Vấn Khảo Sát Miễn Phí
-                                <ArrowRight className="w-5 h-5 text-white shrink-0 animate-pulse" />
+                                Gửi Yêu Cầu Tìm Hiểu Phương Án & ROI
+                                <ArrowRight className="w-5 h-5 text-white shrink-0" />
                               </>
                             )}
                           </button>
 
-                          <p className="text-[11px] text-on-surface-variant/80 text-center leading-normal italic">
-                            * Bằng việc gửi yêu cầu, thông tin sẽ được lưu trữ cục bộ để bảo đảm sự riêng tư tuyệt đối cho nông trại của bạn theo chuẩn ISO/B2B.
+                          <p className="text-[10px] text-slate-400 text-center leading-normal italic">
+                            * Bản ghi thông tin được bảo mật nội bộ và lưu trữ cục bộ để đảm bảo an toàn tuyệt đối theo chuẩn bảo mật thông tin doanh nghiệp.
                           </p>
                         </div>
                       </form>
