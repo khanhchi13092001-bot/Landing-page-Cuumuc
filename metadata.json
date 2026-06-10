@@ -1,0 +1,6 @@
+{
+  "name": "Cửu Mục - Tháp Lên Men Công Nghiệp",
+  "description": "Ứng dụng giới thiệu, tính toán ROI và mô phỏng tháp lên men hiếu khí công nghiệp Cửu Mục.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
