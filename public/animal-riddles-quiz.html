@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is it? — Animal Riddles (Learning Lands 2)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --purple: #7c4dff;
+    --pink: #ff6ea9;
+    --yellow: #ffd93d;
+    --green: #4cd964;
+    --red: #ff5252;
+    --blue: #40c4ff;
+    --ink: #3a2d6b;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #a18fff 0%, #7cc6ff 45%, #a8f0c8 100%);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  .floaty {
+    position: fixed;
+    font-size: 42px;
+    opacity: .35;
+    pointer-events: none;
+    animation: floaty 6s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50%      { transform: translateY(-22px) rotate(6deg); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    background: #fffdf6;
+    border: 6px solid #fff;
+    border-radius: 32px;
+    box-shadow: 0 18px 40px rgba(58, 45, 107, .28);
+    padding: 28px 26px 30px;
+    text-align: center;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: pop .35s ease; }
+  @keyframes pop {
+    from { transform: scale(.94); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  /* ---------- start screen ---------- */
+  .big-emojis { font-size: 56px; letter-spacing: 6px; margin-bottom: 8px; }
+
+  h1 {
+    font-size: 30px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    color: var(--purple);
+    text-shadow: 2px 2px 0 #ffe9a8;
+  }
+  .subtitle { font-size: 18px; color: #6b5fa8; margin-bottom: 18px; }
+
+  .howto {
+    background: #f1ecff;
+    border: 3px dashed #b9a7ff;
+    border-radius: 20px;
+    padding: 14px 18px;
+    font-size: 17px;
+    text-align: left;
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  .timer-pick { margin-bottom: 20px; font-size: 17px; }
+  .timer-pick .pills { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: middle; }
+  .pill {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    border: 3px solid var(--purple);
+    background: #fff;
+    color: var(--purple);
+    border-radius: 999px;
+    padding: 6px 16px;
+    cursor: pointer;
+  }
+  .pill.selected { background: var(--purple); color: #fff; }
+
+  .btn-big {
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(180deg, #ff8fbe, #ff5e9d);
+    border: none;
+    border-radius: 999px;
+    padding: 16px 52px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #d63f7c;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn-big:active { transform: translateY(6px); box-shadow: 0 2px 0 #d63f7c; }
+
+  /* ---------- quiz screen ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 17px;
+    font-weight: bold;
+  }
+  .qcount { color: #6b5fa8; }
+  .score-chip {
+    background: var(--yellow);
+    border-radius: 999px;
+    padding: 4px 14px;
+    box-shadow: 0 3px 0 #d9b217;
+  }
+
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .timer-num {
+    min-width: 52px;
+    font-size: 22px;
+    font-weight: bold;
+    background: #fff;
+    border: 3px solid var(--blue);
+    border-radius: 14px;
+    padding: 4px 0;
+  }
+  .timer-track {
+    flex: 1;
+    height: 18px;
+    background: #e6e0ff;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 1s linear, background-color .5s;
+  }
+
+  .riddle-box {
+    position: relative;
+    background: #fff;
+    border: 4px solid var(--purple);
+    border-radius: 22px;
+    padding: 18px 18px 16px;
+    font-size: 21px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    min-height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .riddle-box::after {
+    content: "";
+    position: absolute;
+    bottom: -16px;
+    left: 46px;
+    border: 10px solid transparent;
+    border-top-color: var(--purple);
+  }
+
+  .listen-row { margin-bottom: 14px; }
+  .btn-listen {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(180deg, #62c9ff, #2fa8f0);
+    border: none;
+    border-radius: 999px;
+    padding: 10px 26px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #1c7fbd;
+  }
+  .btn-listen:active { transform: translateY(4px); box-shadow: 0 2px 0 #1c7fbd; }
+
+  .mystery {
+    font-size: 74px;
+    line-height: 1;
+    margin: 4px 0 16px;
+    min-height: 84px;
+  }
+  .mystery.reveal { animation: bounceIn .55s ease; }
+  @keyframes bounceIn {
+    0%   { transform: scale(.2); opacity: 0; }
+    60%  { transform: scale(1.25); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .mystery .qmark {
+    display: inline-block;
+    animation: wiggle 1.4s ease-in-out infinite;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-8deg); }
+    50%      { transform: rotate(8deg); }
+  }
+
+  .options { display: grid; gap: 12px; }
+  .opt {
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--ink);
+    background: #fff;
+    border: 4px solid #c9bdfa;
+    border-radius: 18px;
+    padding: 13px 10px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c9bdfa;
+    transition: transform .08s;
+  }
+  .opt:not(:disabled):hover { transform: translateY(-2px); border-color: var(--purple); }
+  .opt:disabled { cursor: default; }
+  .opt.correct {
+    background: var(--green);
+    border-color: #2ba149;
+    box-shadow: 0 5px 0 #2ba149;
+    color: #fff;
+    animation: cheer .4s ease;
+  }
+  .opt.wrong {
+    background: var(--red);
+    border-color: #c62f2f;
+    box-shadow: 0 5px 0 #c62f2f;
+    color: #fff;
+    animation: shake .4s ease;
+  }
+  .opt.faded { opacity: .45; }
+  @keyframes cheer {
+    0% { transform: scale(1); } 50% { transform: scale(1.07); } 100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+
+  .feedback {
+    min-height: 34px;
+    font-size: 21px;
+    font-weight: bold;
+    margin-top: 14px;
+  }
+  .feedback.good { color: #2ba149; }
+  .feedback.bad  { color: #c62f2f; }
+
+  .btn-next {
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(180deg, #9b7bff, #7c4dff);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 42px;
+    margin-top: 10px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #5a2fd0;
+    visibility: hidden;
+  }
+  .btn-next.show { visibility: visible; animation: pop .3s ease; }
+  .btn-next:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a2fd0; }
+
+  /* ---------- end screen ---------- */
+  .trophy { font-size: 72px; margin-bottom: 6px; }
+  .final-score { font-size: 26px; margin: 10px 0 4px; }
+  .final-score b { color: var(--purple); font-size: 34px; }
+  .stars { font-size: 40px; letter-spacing: 6px; margin: 8px 0 14px; }
+  .final-msg { font-size: 21px; margin-bottom: 20px; }
+
+  .confetti {
+    position: fixed;
+    top: -50px;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 5;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 24px; }
+    .riddle-box { font-size: 18px; }
+    .opt { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<span class="floaty" style="top:8%;  left:6%;  animation-delay:0s">🦊</span>
+<span class="floaty" style="top:15%; right:7%; animation-delay:1.2s">🦝</span>
+<span class="floaty" style="bottom:12%; left:8%; animation-delay:.6s">🦢</span>
+<span class="floaty" style="bottom:8%; right:6%; animation-delay:1.8s">🦅</span>
+<span class="floaty" style="top:55%; left:2%;  animation-delay:2.4s">🐻</span>
+<span class="floaty" style="top:60%; right:2%; animation-delay:3s">🫏</span>
+
+<div class="card">
+
+  <!-- START -->
+  <section id="screen-start" class="screen active">
+    <div class="big-emojis">🦝 🐻 🦊 🦢 🦅</div>
+    <h1>What is it?<br>Animal Riddles</h1>
+    <p class="subtitle">Learning Lands 2 · Listen and guess!</p>
+    <div class="howto">
+      👂 <b>Listen</b> to the riddle (or read it).<br>
+      🤔 <b>Guess</b> the word — tap one answer.<br>
+      ⏰ Be quick! The clock is ticking.<br>
+      ⭐ 17 riddles. Good luck!
+    </div>
+    <div class="timer-pick">
+      ⏱️ Time for each riddle:
+      <span class="pills">
+        <button class="pill" data-secs="20">20s</button>
+        <button class="pill selected" data-secs="25">25s</button>
+        <button class="pill" data-secs="30">30s</button>
+      </span>
+    </div>
+    <button id="btn-start" class="btn-big">▶ Play!</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screen-quiz" class="screen">
+    <div class="topbar">
+      <span class="qcount" id="qcount">Riddle 1 of 17</span>
+      <span class="score-chip">⭐ <span id="score">0</span></span>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-num" id="timer-num">25</div>
+      <div class="timer-track"><div class="timer-bar" id="timer-bar"></div></div>
+    </div>
+    <div class="riddle-box" id="riddle"></div>
+    <div class="listen-row">
+      <button id="btn-listen" class="btn-listen">🔊 Listen</button>
+    </div>
+    <div class="mystery" id="mystery"><span class="qmark">❓</span></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button id="btn-next" class="btn-next">Next ▶</button>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen">
+    <div class="trophy" id="trophy">🏆</div>
+    <h1>Well done!</h1>
+    <p class="final-score">Your score: <b id="final-score">0</b> / 17</p>
+    <div class="stars" id="stars"></div>
+    <p class="final-msg" id="final-msg"></p>
+    <button id="btn-again" class="btn-big">🔁 Play again</button>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var QUESTIONS = [
+    { r: "It's got a long tail, black eyes and a long nose. It's got a mask face.", a: "raccoon", opts: ["raccoon", "fox", "bear"], img: "🦝" },
+    { r: "It's a big brown animal. It's strong. It sleeps in winter.",              a: "bear",    opts: ["bear", "donkey", "fox"],  img: "🐻" },
+    { r: "It's grey. It's got long ears. It says ee-aw!",                           a: "donkey",  opts: ["donkey", "swan", "bear"], img: "🫏" },
+    { r: "It's a big bird. It's got big wings and yellow eyes. It flies very high.", a: "eagle",  opts: ["eagle", "swan", "duck"],  img: "🦅" },
+    { r: "It's got orange fur and a big tail. It's very clever.",                   a: "fox",     opts: ["fox", "raccoon", "bear"], img: "🦊" },
+    { r: "It's a white bird. It's got a long neck. It can swim.",                   a: "swan",    opts: ["swan", "eagle", "duck"],  img: "🦢" },
+    { r: "It is a bird's mouth.",                                                   a: "beak",    opts: ["beak", "tail", "wing"],   img: "🐤" },
+    { r: "It is soft hair on an animal's body.",                                    a: "fur",     opts: ["fur", "neck", "beak"],    img: "🐑" },
+    { r: "It is between the head and the body. A swan has a long one.",             a: "neck",    opts: ["neck", "tail", "wing"],   img: "🦒" },
+    { r: "It is at the back of an animal. A fox has a big one.",                    a: "tail",    opts: ["tail", "beak", "fur"],    img: "🐒" },
+    { r: "Birds fly with these.",                                                   a: "wings",   opts: ["wings", "legs", "beaks"], img: "🪽" },
+    { r: "It is a home for lost animals.",                                          a: "shelter", opts: ["shelter", "guide", "box"], img: "🏠" },
+    { r: "It tells you about animals.",                                             a: "guide",   opts: ["guide", "shelter", "phone"], img: "📖" },
+    { r: "It means weird, not normal.",                                             a: "strange", opts: ["strange", "cute", "happy"], img: "👽" },
+    { r: "It is the opposite of outside.",                                          a: "inside",  opts: ["inside", "under", "on"],  img: "📦" },
+    { r: "It means something is wrong.",                                            a: "problem", opts: ["problem", "present", "picture"], img: "⚠️" },
+    { r: "You feel bad and you need a doctor.",                                     a: "sick",    opts: ["sick", "happy", "strong"], img: "🤒" }
+  ];
+
+  var CHEERS = ["Great job! 🎉", "Super! 🌟", "Yes! Well done! 👏", "Fantastic! 🥳", "You got it! 💫"];
+
+  var secsPerQuestion = 25;
+  var current = 0;
+  var score = 0;
+  var timeLeft = 0;
+  var timerId = null;
+  var answered = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = {
+    start: $("screen-start"),
+    quiz: $("screen-quiz"),
+    end: $("screen-end")
+  };
+
+  function show(name) {
+    for (var k in screens) screens[k].classList.remove("active");
+    screens[name].classList.add("active");
+  }
+
+  /* ----- sounds (WebAudio, no files needed) ----- */
+  var audioCtx = null;
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    return audioCtx;
+  }
+  function tone(freq, start, dur, type, vol) {
+    var c = ctx();
+    if (!c) return;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.18, c.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + dur);
+    o.connect(g).connect(c.destination);
+    o.start(c.currentTime + start);
+    o.stop(c.currentTime + start + dur);
+  }
+  function soundCorrect() { tone(660, 0, .15); tone(880, .12, .2); tone(1100, .26, .3); }
+  function soundWrong()   { tone(220, 0, .25, "square", .1); tone(160, .2, .35, "square", .1); }
+  function soundTimeUp()  { tone(440, 0, .15, "triangle"); tone(330, .18, .3, "triangle"); }
+
+  /* ----- speech ----- */
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.rate = 0.82;
+    u.pitch = 1.1;
+    var voices = window.speechSynthesis.getVoices();
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.indexOf("en") === 0) { u.voice = voices[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ----- timer ----- */
+  function startTimer() {
+    stopTimer();
+    timeLeft = secsPerQuestion;
+    paintTimer();
+    timerId = setInterval(function () {
+      timeLeft--;
+      paintTimer();
+      if (timeLeft <= 0) { stopTimer(); timeUp(); }
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+  function paintTimer() {
+    $("timer-num").textContent = timeLeft;
+    var bar = $("timer-bar");
+    bar.style.width = (timeLeft / secsPerQuestion * 100) + "%";
+    bar.style.backgroundColor =
+      timeLeft <= 5 ? "#ff5252" : timeLeft <= 10 ? "#ffb340" : "#4cd964";
+  }
+
+  /* ----- quiz flow ----- */
+  function loadQuestion() {
+    var q = QUESTIONS[current];
+    answered = false;
+
+    $("qcount").textContent = "Riddle " + (current + 1) + " of " + QUESTIONS.length;
+    $("riddle").textContent = q.r;
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("btn-next").classList.remove("show");
+    $("btn-next").textContent = current === QUESTIONS.length - 1 ? "Finish 🏁" : "Next ▶";
+
+    var mystery = $("mystery");
+    mystery.classList.remove("reveal");
+    mystery.innerHTML = '<span class="qmark">❓</span>';
+
+    var box = $("options");
+    box.innerHTML = "";
+    shuffle(q.opts).forEach(function (word) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.type = "button";
+      b.textContent = word;
+      b.addEventListener("click", function () { pick(b, word); });
+      box.appendChild(b);
+    });
+
+    startTimer();
+    speak(q.r);
+  }
+
+  function finishQuestion(pickedBtn, isCorrect) {
+    answered = true;
+    stopTimer();
+    window.speechSynthesis && window.speechSynthesis.cancel();
+
+    var q = QUESTIONS[current];
+    var buttons = $("options").querySelectorAll(".opt");
+    buttons.forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === q.a) b.classList.add("correct");
+      else if (b === pickedBtn) b.classList.add("wrong");
+      else b.classList.add("faded");
+    });
+
+    var mystery = $("mystery");
+    mystery.textContent = q.img;
+    mystery.classList.add("reveal");
+
+    var fb = $("feedback");
+    if (isCorrect) {
+      score++;
+      $("score").textContent = score;
+      fb.textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+      fb.classList.add("good");
+      soundCorrect();
+    } else {
+      fb.textContent = "It's “" + q.a + "”! " + q.img;
+      fb.classList.add("bad");
+    }
+
+    $("btn-next").classList.add("show");
+  }
+
+  function pick(btn, word) {
+    if (answered) return;
+    var ok = word === QUESTIONS[current].a;
+    if (!ok) soundWrong();
+    finishQuestion(btn, ok);
+  }
+
+  function timeUp() {
+    if (answered) return;
+    soundTimeUp();
+    finishQuestion(null, false);
+    $("feedback").textContent = "⏰ Time's up! It's “" + QUESTIONS[current].a + "”!";
+  }
+
+  function next() {
+    current++;
+    if (current >= QUESTIONS.length) endGame();
+    else loadQuestion();
+  }
+
+  /* ----- end screen ----- */
+  function endGame() {
+    stopTimer();
+    show("end");
+    var total = QUESTIONS.length;
+    $("final-score").textContent = score;
+
+    var stars, msg, trophy;
+    if (score >= 15)      { stars = "⭐⭐⭐"; msg = "Amazing! You are an animal expert!"; trophy = "🏆"; }
+    else if (score >= 10) { stars = "⭐⭐";   msg = "Great job! You know lots of words!"; trophy = "🥈"; }
+    else if (score >= 5)  { stars = "⭐";     msg = "Good try! Play again and get more stars!"; trophy = "🎖️"; }
+    else                  { stars = "🌱";     msg = "Keep practising — you can do it!"; trophy = "💪"; }
+    $("stars").textContent = stars;
+    $("final-msg").textContent = msg;
+    $("trophy").textContent = trophy;
+
+    if (score >= 10) confetti();
+    speak("You got " + score + " out of " + total + ". " + msg);
+  }
+
+  function confetti() {
+    var bits = ["🎉", "⭐", "🎊", "💛", "🦊", "🦝", "✨"];
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = bits[Math.floor(Math.random() * bits.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+      s.style.animationDelay = (Math.random() * 1.2) + "s";
+      document.body.appendChild(s);
+      s.addEventListener("animationend", function () { this.remove(); });
+    }
+  }
+
+  /* ----- wiring ----- */
+  document.querySelectorAll(".pill").forEach(function (p) {
+    p.addEventListener("click", function () {
+      document.querySelectorAll(".pill").forEach(function (x) { x.classList.remove("selected"); });
+      p.classList.add("selected");
+      secsPerQuestion = parseInt(p.getAttribute("data-secs"), 10);
+    });
+  });
+
+  $("btn-start").addEventListener("click", function () {
+    ctx();               // unlock audio on user gesture
+    current = 0;
+    score = 0;
+    $("score").textContent = "0";
+    show("quiz");
+    loadQuestion();
+  });
+
+  $("btn-listen").addEventListener("click", function () {
+    speak(QUESTIONS[current].r);
+  });
+
+  $("btn-next").addEventListener("click", next);
+
+  $("btn-again").addEventListener("click", function () {
+    current = 0;
+    score = 0;
+    $("score").textContent = "0";
+    show("quiz");
+    loadQuestion();
+  });
+
+  // some browsers load voices asynchronously
+  if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+})();
+</script>
+</body>
+</html>
