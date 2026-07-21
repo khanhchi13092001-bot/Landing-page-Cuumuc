@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦊 Animal Adventure Challenge</title>
+<style>
+/* ============================================================
+   🦊 ANIMAL ADVENTURE CHALLENGE — styles
+   Cambridge Pre A1 Starters review game (offline, single file)
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --purple: #7c4dff;
+  --purple-dark: #5a2fd0;
+  --pink: #ff5e9d;
+  --pink-dark: #d63f7c;
+  --blue: #2fa8f0;
+  --blue-dark: #1c7fbd;
+  --green: #34c759;
+  --green-dark: #248f40;
+  --red: #ff5252;
+  --red-dark: #c62f2f;
+  --yellow: #ffd93d;
+  --yellow-dark: #d9b217;
+  --ink: #3a2d6b;
+  --paper: #fffdf6;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #8ed3ff 0%, #bfe9ff 55%, #b3ecc0 100%);
+  overflow: hidden;
+  user-select: none;
+}
+
+button { font-family: inherit; color: inherit; }
+button:focus-visible { outline: 4px solid #ffb340; outline-offset: 2px; }
+
+/* ---------- animated background scenery ---------- */
+#scenery { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+
+.cloud {
+  position: absolute;
+  font-size: 64px;
+  opacity: .9;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  from { transform: translateX(-140px); }
+  to   { transform: translateX(110vw); }
+}
+
+.bird {
+  position: absolute;
+  font-size: 34px;
+  animation: fly linear infinite;
+}
+@keyframes fly {
+  0%   { transform: translate(-80px, 0)    scaleX(-1); }
+  50%  { transform: translate(55vw, -46px) scaleX(-1); }
+  100% { transform: translate(112vw, 8px)  scaleX(-1); }
+}
+
+.tree {
+  position: absolute;
+  bottom: -8px;
+  font-size: 92px;
+  transform-origin: bottom center;
+  animation: sway 5s ease-in-out infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+
+#fox-walker {
+  position: absolute;
+  bottom: 4px;
+  font-size: 56px;
+  animation: walk 26s linear infinite;
+}
+@keyframes walk {
+  0%   { left: -80px; transform: scaleX(-1) translateY(0); }
+  12%  { transform: scaleX(-1) translateY(-8px); }
+  25%  { transform: scaleX(-1) translateY(0); }
+  37%  { transform: scaleX(-1) translateY(-8px); }
+  49%  { left: 104vw; transform: scaleX(-1) translateY(0); }
+  50%  { left: 104vw; transform: scaleX(1) translateY(0); }
+  62%  { transform: scaleX(1) translateY(-8px); }
+  75%  { transform: scaleX(1) translateY(0); }
+  87%  { transform: scaleX(1) translateY(-8px); }
+  100% { left: -80px; transform: scaleX(1) translateY(0); }
+}
+
+.sun {
+  position: absolute;
+  top: 26px; right: 40px;
+  font-size: 70px;
+  animation: spin 30s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+.hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.icon-btn {
+  font-size: 22px;
+  line-height: 1;
+  min-width: 52px;
+  min-height: 52px;
+  border: 4px solid #fff;
+  border-radius: 18px;
+  background: var(--paper);
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(58,45,107,.25);
+  transition: transform .1s;
+}
+.icon-btn:hover { transform: scale(1.08); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn[aria-pressed="true"] { background: var(--yellow); }
+
+.hud-chip {
+  background: var(--paper);
+  border: 4px solid #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(58,45,107,.25);
+  padding: 8px 16px;
+  font-size: 21px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+#hud-hearts { letter-spacing: 2px; font-size: 22px; }
+#hud-score .num { color: var(--purple); }
+
+#volume { accent-color: var(--purple); width: 90px; height: 30px; cursor: pointer; }
+
+/* progress bar */
+#progress-wrap {
+  flex: 1 1 160px;
+  min-width: 140px;
+  max-width: 340px;
+  height: 24px;
+  background: rgba(255,255,255,.7);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(58,45,107,.2);
+}
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--yellow), var(--pink), var(--purple));
+  transition: width .6s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ---------- screens ---------- */
+#stage {
+  position: relative;
+  z-index: 2;
+  height: calc(100% - 84px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 14px 20px;
+  overflow-y: auto;
+}
+
+.screen { display: none; width: 100%; max-width: 900px; }
+.screen.active { display: block; animation: screen-in .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes screen-in {
+  from { transform: translateY(34px) scale(.95); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.panel {
+  background: var(--paper);
+  border: 6px solid #fff;
+  border-radius: 34px;
+  box-shadow: 0 16px 36px rgba(58,45,107,.28);
+  padding: 26px 26px 30px;
+  text-align: center;
+}
+
+h1.game-title {
+  font-size: clamp(30px, 5vw, 52px);
+  color: var(--purple);
+  text-shadow: 3px 3px 0 var(--yellow);
+  margin-bottom: 4px;
+}
+.tagline { font-size: clamp(16px, 2.4vw, 22px); color: #6b5fa8; margin-bottom: 18px; }
+
+/* big candy buttons */
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 999px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  padding: 15px 44px;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s, filter .15s;
+}
+.btn:hover { filter: brightness(1.07); transform: translateY(-2px); }
+.btn:active { transform: translateY(4px) !important; box-shadow: 0 2px 0 rgba(0,0,0,.3) !important; }
+.btn-pink   { background: linear-gradient(180deg, #ff8fbe, var(--pink));   box-shadow: 0 7px 0 var(--pink-dark); }
+.btn-purple { background: linear-gradient(180deg, #9b7bff, var(--purple)); box-shadow: 0 7px 0 var(--purple-dark); }
+.btn-blue   { background: linear-gradient(180deg, #62c9ff, var(--blue));   box-shadow: 0 7px 0 var(--blue-dark); }
+.btn-green  { background: linear-gradient(180deg, #5fdd82, var(--green));  box-shadow: 0 7px 0 var(--green-dark); }
+
+/* ---------- level map ---------- */
+#level-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 20px 0 6px;
+}
+.map-node {
+  position: relative;
+  border: 4px solid #e2d9ff;
+  border-radius: 24px;
+  background: #fff;
+  padding: 14px 8px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 5px 0 #e2d9ff;
+  transition: transform .12s;
+}
+.map-node:not(:disabled):hover { transform: translateY(-4px) rotate(-1deg); border-color: var(--purple); }
+.map-node:disabled { cursor: not-allowed; filter: grayscale(.9); opacity: .6; }
+.map-node .m-icon { font-size: 44px; display: block; }
+.map-node .m-name { font-size: 16px; font-weight: bold; display: block; margin-top: 4px; color: var(--ink); }
+.map-node .m-stars { font-size: 17px; display: block; margin-top: 2px; min-height: 22px; }
+.map-node .m-lock { position: absolute; top: 8px; right: 10px; font-size: 20px; }
+.map-node.done { border-color: var(--green); box-shadow: 0 5px 0 #9be3ae; }
+
+/* ---------- question layouts ---------- */
+#level-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+#level-name {
+  font-size: clamp(20px, 3vw, 28px);
+  color: var(--purple);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 24px;
+  border: 4px solid #e2d9ff;
+}
+#q-counter { font-size: 18px; font-weight: bold; color: #6b5fa8; }
+
+.prompt {
+  font-size: clamp(21px, 3vw, 28px);
+  line-height: 1.4;
+  margin-bottom: 14px;
+  min-height: 36px;
+}
+.prompt .blank {
+  display: inline-block;
+  min-width: 90px;
+  border-bottom: 4px dotted var(--purple);
+}
+
+.big-pic {
+  font-size: clamp(72px, 13vw, 120px);
+  line-height: 1.1;
+  margin: 4px 0 12px;
+  animation: pic-pop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pic-pop {
+  from { transform: scale(.3) rotate(-10deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.speak-btn {
+  font-size: 19px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(180deg, #62c9ff, var(--blue));
+  border: none;
+  border-radius: 999px;
+  padding: 10px 26px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--blue-dark);
+}
+.speak-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--blue-dark); }
+.speak-btn.mega { font-size: 26px; padding: 18px 40px; }
+
+.options {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  max-width: 640px;
+  margin: 0 auto;
+}
+.options.stacked { grid-template-columns: 1fr; }
+
+.opt {
+  font-size: 23px;
+  font-weight: bold;
+  background: #fff;
+  border: 4px solid #c9bdfa;
+  border-radius: 20px;
+  padding: 16px 12px;
+  min-height: 64px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #c9bdfa;
+  transition: transform .1s, border-color .1s;
+}
+.opt:not(:disabled):hover { transform: translateY(-3px); border-color: var(--purple); }
+.opt .key-hint { font-size: 14px; color: #b0a6d8; display: block; }
+.opt:disabled { cursor: default; }
+.opt.correct { background: var(--green); border-color: var(--green-dark); box-shadow: 0 5px 0 var(--green-dark); color: #fff; animation: cheer .45s; }
+.opt.wrong   { background: var(--red);   border-color: var(--red-dark);   box-shadow: 0 5px 0 var(--red-dark);   color: #fff; }
+.opt.faded { opacity: .45; }
+@keyframes cheer { 50% { transform: scale(1.08); } }
+
+.shake { animation: shake .45s !important; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-2deg); }
+  40% { transform: translateX(10px) rotate(2deg); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+.feedback {
+  min-height: 40px;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 14px;
+}
+.feedback.good { color: var(--green-dark); }
+.feedback.bad  { color: var(--red-dark); }
+
+#next-btn { margin-top: 10px; visibility: hidden; }
+#next-btn.show { visibility: visible; animation: screen-in .3s; }
+
+/* score popup */
+.score-pop {
+  position: fixed;
+  z-index: 60;
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--green-dark);
+  text-shadow: 2px 2px 0 #fff;
+  pointer-events: none;
+  animation: rise 1s ease-out forwards;
+}
+@keyframes rise {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-90px); opacity: 0; }
+}
+
+/* ---------- hotspot level ---------- */
+.hotspot-scene {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto 8px;
+  background: #fff;
+  border: 4px solid #c9bdfa;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.hotspot-scene svg { display: block; width: 100%; height: auto; }
+.hotspot {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 4px dashed var(--purple);
+  background: rgba(124, 77, 255, .14);
+  cursor: pointer;
+  animation: pulse 1.4s ease-in-out infinite;
+  font-size: 0;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124,77,255,.45); }
+  50%      { box-shadow: 0 0 0 12px rgba(124,77,255,0); }
+}
+.hotspot.correct { background: rgba(52,199,89,.5); border-color: var(--green-dark); border-style: solid; animation: cheer .45s; }
+.hotspot.wrong   { background: rgba(255,82,82,.5);  border-color: var(--red-dark);   border-style: solid; }
+
+/* ---------- sentence builder ---------- */
+#build-answer {
+  min-height: 76px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 4px dashed #c9bdfa;
+  border-radius: 20px;
+  padding: 12px;
+  margin: 0 auto 16px;
+  max-width: 640px;
+}
+#build-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  min-height: 64px;
+  margin-bottom: 14px;
+}
+.chip {
+  font-size: 24px;
+  font-weight: bold;
+  background: var(--yellow);
+  border: 4px solid var(--yellow-dark);
+  border-radius: 16px;
+  padding: 10px 20px;
+  cursor: grab;
+  box-shadow: 0 4px 0 var(--yellow-dark);
+  transition: transform .1s;
+}
+.chip:hover { transform: translateY(-3px) rotate(-2deg); }
+.chip.placed { background: #d9f7e2; border-color: #9be3ae; box-shadow: 0 4px 0 #9be3ae; }
+.chip.dragging { opacity: .4; }
+.pool-empty { font-size: 17px; color: #b0a6d8; }
+
+/* ---------- story ---------- */
+.story-scene-pic { font-size: clamp(64px, 11vw, 100px); margin: 8px 0 10px; }
+.story-scene-pic .actor { display: inline-block; animation: bob 2s ease-in-out infinite; }
+.story-scene-pic .actor:nth-child(2) { animation-delay: .4s; }
+.story-scene-pic .actor:nth-child(3) { animation-delay: .8s; }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-12px) rotate(3deg); }
+}
+.story-text {
+  font-size: clamp(20px, 3vw, 26px);
+  background: #fff;
+  border: 4px solid #ffd7e8;
+  border-radius: 20px;
+  padding: 16px 20px;
+  max-width: 640px;
+  margin: 0 auto 16px;
+  line-height: 1.5;
+}
+.story-tag {
+  display: inline-block;
+  background: var(--pink);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 16px;
+  padding: 4px 16px;
+  margin-bottom: 8px;
+}
+
+/* magic-e word card */
+.magic-word {
+  font-size: clamp(46px, 9vw, 72px);
+  letter-spacing: 6px;
+  margin: 6px 0 14px;
+  font-weight: bold;
+}
+.magic-word .magic { color: var(--pink); text-decoration: underline wavy var(--yellow-dark); }
+
+/* ---------- level complete / game over / final ---------- */
+.flip-card { perspective: 900px; }
+.flip-inner { animation: flip-in .8s cubic-bezier(.34,1.56,.64,1); transform-style: preserve-3d; }
+@keyframes flip-in {
+  from { transform: rotateY(90deg); opacity: 0; }
+  to   { transform: rotateY(0); opacity: 1; }
+}
+.big-stars { font-size: clamp(44px, 8vw, 64px); letter-spacing: 8px; margin: 10px 0; }
+.big-stars .star { display: inline-block; animation: star-in .5s cubic-bezier(.34,1.56,.64,1) backwards; }
+.big-stars .star:nth-child(2) { animation-delay: .25s; }
+.big-stars .star:nth-child(3) { animation-delay: .5s; }
+@keyframes star-in {
+  from { transform: scale(0) rotate(-180deg); }
+  to   { transform: scale(1) rotate(0); }
+}
+.badge {
+  display: inline-block;
+  background: var(--yellow);
+  border: 3px solid var(--yellow-dark);
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: bold;
+  padding: 8px 22px;
+  margin: 6px 0 12px;
+  animation: cheer .6s;
+}
+.trophy { font-size: clamp(80px, 14vw, 130px); animation: bob 2s ease-in-out infinite; }
+.stat-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 14px 0 18px;
+}
+.stat-box {
+  background: #fff;
+  border: 4px solid #e2d9ff;
+  border-radius: 20px;
+  padding: 12px 22px;
+  min-width: 130px;
+}
+.stat-box .s-num { font-size: 32px; font-weight: bold; color: var(--purple); }
+.stat-box .s-label { font-size: 15px; color: #6b5fa8; }
+#final-achievements { font-size: 18px; margin-bottom: 16px; line-height: 1.7; }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(58, 45, 107, .55);
+  padding: 16px;
+}
+.overlay.open { display: flex; }
+.overlay .panel { max-width: 460px; width: 100%; animation: screen-in .3s; }
+.overlay h2 { font-size: 30px; color: var(--purple); margin-bottom: 14px; }
+.overlay .btn { display: block; width: 100%; margin: 10px 0 0; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 3px solid #e2d9ff;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: bold;
+  text-align: left;
+}
+.toggle {
+  min-width: 70px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: bold;
+  border-radius: 999px;
+  border: 3px solid var(--purple);
+  background: #fff;
+  color: var(--purple);
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] { background: var(--purple); color: #fff; }
+
+/* toasts (achievements) */
+#toasts { position: fixed; right: 16px; bottom: 16px; z-index: 70; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 16px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.3);
+  animation: toast-in .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes toast-in { from { transform: translateX(120%); } to { transform: translateX(0); } }
+
+/* sparkles + confetti */
+.sparkle {
+  position: fixed;
+  z-index: 65;
+  font-size: 22px;
+  pointer-events: none;
+  animation: sparkle-fly .8s ease-out forwards;
+}
+@keyframes sparkle-fly {
+  from { transform: translate(0,0) scale(1); opacity: 1; }
+  to   { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+}
+.confetti {
+  position: fixed;
+  top: -50px;
+  z-index: 65;
+  font-size: 26px;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+
+@media (max-width: 560px) {
+  .icon-btn { min-width: 46px; min-height: 46px; font-size: 19px; }
+  #volume { width: 60px; }
+  .options { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= animated scenery ================= -->
+<div id="scenery" aria-hidden="true">
+  <span class="sun">🌞</span>
+  <span class="cloud" style="top:6%;  animation-duration:46s; animation-delay:-8s;">☁️</span>
+  <span class="cloud" style="top:14%; animation-duration:62s; animation-delay:-30s; font-size:44px;">☁️</span>
+  <span class="cloud" style="top:24%; animation-duration:54s; animation-delay:-18s; font-size:80px; opacity:.7;">☁️</span>
+  <span class="bird"  style="top:16%; animation-duration:24s; animation-delay:-4s;">🐦</span>
+  <span class="bird"  style="top:26%; animation-duration:32s; animation-delay:-15s; font-size:26px;">🕊️</span>
+  <span class="tree"  style="left:2%;">🌳</span>
+  <span class="tree"  style="left:12%; font-size:66px; animation-delay:-2s;">🌲</span>
+  <span class="tree"  style="right:3%; animation-delay:-1s;">🌳</span>
+  <span class="tree"  style="right:14%; font-size:60px; animation-delay:-3s;">🌴</span>
+  <span id="fox-walker">🦊</span>
+</div>
+
+<!-- ================= HUD ================= -->
+<header id="hud">
+  <div class="hud-group">
+    <button class="icon-btn" id="btn-home" title="Home" aria-label="Home">🏠</button>
+    <button class="icon-btn" id="btn-pause" title="Pause (P)" aria-label="Pause">⏸️</button>
+    <button class="icon-btn" id="btn-restart" title="Restart level" aria-label="Restart level">🔁</button>
+  </div>
+  <div id="progress-wrap" title="Progress"><div id="progress-bar"></div></div>
+  <div class="hud-group">
+    <span class="hud-chip" id="hud-score">⭐ <span class="num" id="score">0</span></span>
+    <span class="hud-chip" id="hud-hearts" aria-label="Lives">❤️❤️❤️❤️❤️</span>
+    <input type="range" id="volume" min="0" max="100" value="70" title="Volume" aria-label="Volume">
+    <button class="icon-btn" id="btn-mute" title="Mute (M)" aria-label="Mute" aria-pressed="false">🔊</button>
+    <button class="icon-btn" id="btn-settings" title="Teacher settings" aria-label="Teacher settings">⚙️</button>
+    <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+  </div>
+</header>
+
+<!-- ================= stage / screens ================= -->
+<main id="stage">
+
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="panel">
+      <h1 class="game-title">🦊 Animal Adventure Challenge</h1>
+      <p class="tagline">Learning Lands 2 · Cambridge Pre A1 Starters · 7 levels of fun!</p>
+      <div id="level-map" aria-label="Level map"></div>
+      <button class="btn btn-pink" id="btn-play">▶ Start Adventure!</button>
+    </div>
+  </section>
+
+  <!-- LEVEL -->
+  <section class="screen" id="screen-level">
+    <div class="panel">
+      <div id="level-head">
+        <span id="level-name"></span>
+        <span id="q-counter"></span>
+      </div>
+      <div id="question-area"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <button class="btn btn-purple" id="next-btn">Next ▶</button>
+    </div>
+  </section>
+
+  <!-- LEVEL COMPLETE -->
+  <section class="screen" id="screen-complete">
+    <div class="flip-card"><div class="panel flip-inner">
+      <h1 class="game-title" style="font-size:36px;">🎉 Level Complete!</h1>
+      <div class="big-stars" id="complete-stars"></div>
+      <div id="complete-badge"></div>
+      <p class="prompt" id="complete-msg"></p>
+      <button class="btn btn-green" id="btn-next-level">Next Level ▶</button>
+      <button class="btn btn-blue" id="btn-complete-home" style="margin-left:10px;">🏠 Map</button>
+    </div></div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="screen" id="screen-gameover">
+    <div class="panel">
+      <div class="trophy">😿</div>
+      <h1 class="game-title" style="font-size:36px;">Oh no! No hearts left!</h1>
+      <p class="tagline">Don't worry — heroes always try again!</p>
+      <button class="btn btn-pink" id="btn-retry">💪 Try Again</button>
+      <button class="btn btn-blue" id="btn-gameover-home" style="margin-left:10px;">🏠 Map</button>
+    </div>
+  </section>
+
+  <!-- FINAL VICTORY -->
+  <section class="screen" id="screen-final">
+    <div class="flip-card"><div class="panel flip-inner">
+      <div class="trophy">🏆</div>
+      <h1 class="game-title" style="font-size:38px;">You are a Champion!</h1>
+      <div class="stat-row">
+        <div class="stat-box"><div class="s-num" id="final-score">0</div><div class="s-label">Final Score</div></div>
+        <div class="stat-box"><div class="s-num" id="final-stars">0</div><div class="s-label">Stars ⭐</div></div>
+        <div class="stat-box"><div class="s-num" id="final-accuracy">0%</div><div class="s-label">Accuracy</div></div>
+      </div>
+      <div id="final-achievements"></div>
+      <button class="btn btn-pink" id="btn-play-again">🔁 Play Again</button>
+    </div></div>
+  </section>
+
+</main>
+
+<!-- ================= overlays ================= -->
+<div class="overlay" id="overlay-pause" role="dialog" aria-label="Paused">
+  <div class="panel">
+    <h2>⏸️ Paused</h2>
+    <button class="btn btn-green" id="btn-resume">▶ Resume</button>
+    <button class="btn btn-blue" id="btn-pause-restart">🔁 Restart Level</button>
+    <button class="btn btn-purple" id="btn-pause-home">🏠 Home</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-settings" role="dialog" aria-label="Teacher settings">
+  <div class="panel">
+    <h2>⚙️ Teacher Settings</h2>
+    <div class="setting-row"><span>🔀 Shuffle questions</span>
+      <button class="toggle" id="set-shuffle-q" aria-pressed="true">ON</button></div>
+    <div class="setting-row"><span>🎲 Randomize choices</span>
+      <button class="toggle" id="set-shuffle-c" aria-pressed="true">ON</button></div>
+    <div class="setting-row"><span>🗣️ Voice (read aloud)</span>
+      <button class="toggle" id="set-voice" aria-pressed="true">ON</button></div>
+    <button class="btn btn-green" id="btn-settings-close">✔ Done</button>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   🦊 ANIMAL ADVENTURE CHALLENGE
+   Single-file offline game · HTML + CSS + Vanilla JS only
+   Sounds: Web Audio API · Voice: SpeechSynthesis API
+   ============================================================ */
+
+/* ================= GAME DATA ================= */
+
+const PICS = {
+  bear: "🐻", donkey: "🫏", eagle: "🦅", fox: "🦊", swan: "🦢",
+  raccoon: "🦝", phone: "📱", nose: "👃", shelter: "🏠", sick: "🤒"
+};
+
+// Level 1 — Vocabulary quiz (picture → word)
+const L1_ITEMS = ["bear", "fox", "eagle", "donkey", "swan"].map(function (animal) {
+  return {
+    type: "mcq",
+    prompt: "What animal is it?",
+    pic: PICS[animal],
+    speak: animal,
+    options: ["bear", "fox", "eagle", "donkey", "swan"].filter(function (a) { return a !== animal; })
+      .slice(0, 3).concat(animal),
+    answer: animal
+  };
+});
+
+// Level 2 — Body parts (click the part on the picture)
+const L2_ITEMS = [
+  { type: "hotspot", animal: "swan", part: "beak" },
+  { type: "hotspot", animal: "swan", part: "wing" },
+  { type: "hotspot", animal: "swan", part: "neck" },
+  { type: "hotspot", animal: "fox",  part: "tail" },
+  { type: "hotspot", animal: "fox",  part: "fur"  }
+];
+
+// Level 3 — Grammar: has got / hasn't got
+const L3_ITEMS = [
+  { type: "mcq", pic: "🦊", prompt: "A fox…",        options: ["It's got fur.", "It hasn't got fur."], answer: "It's got fur.", stacked: true },
+  { type: "mcq", pic: "🦢🦢", prompt: "Two swans…",  options: ["They've got wings.", "They haven't got wings."], answer: "They've got wings.", stacked: true },
+  { type: "mcq", pic: "🐻", prompt: "A bear…",       options: ["It's got a long tail.", "It hasn't got a long tail."], answer: "It hasn't got a long tail.", stacked: true },
+  { type: "mcq", pic: "🦅", prompt: "An eagle…",     options: ["It's got a beak.", "It hasn't got a beak."], answer: "It's got a beak.", stacked: true },
+  { type: "mcq", pic: "🫏🫏", prompt: "Two donkeys…", options: ["They've got wings.", "They haven't got wings."], answer: "They haven't got wings.", stacked: true },
+  { type: "mcq", pic: "🦢", prompt: "A swan…",       options: ["It's got a long neck.", "It hasn't got a long neck."], answer: "It's got a long neck.", stacked: true }
+];
+
+// Level 4 — Build the sentence (word order)
+const L4_ITEMS = [
+  { type: "build", pic: "🦊", words: ["It's", "got", "fur."] },
+  { type: "build", pic: "🫏", words: ["It", "hasn't", "got", "wings."] },
+  { type: "build", pic: "🦊🦊", words: ["They've", "got", "tails."] },
+  { type: "build", pic: "🐻🐻", words: ["They", "haven't", "got", "wings."] }
+];
+
+// Level 5 — Story: "A Strange Animal" (scenes + questions)
+const L5_SCENES = [
+  { pic: ["🌙", "🏠", "👧"], text: "It is night. Anna is at the animal shelter." },
+  { pic: ["🦝", "❓"],        text: "Look! A strange animal is inside the shelter!" },
+  { pic: ["👀", "✨"],        text: "It's got yellow eyes and a mask face. It's got soft fur." },
+  { pic: ["🤒", "💤"],        text: "The animal is sick. She hasn't got a name." },
+  { pic: ["📖", "🦝", "💚"],  text: "The guide says: \"It's a raccoon! No problem — we can help!\"" }
+];
+const L5_ITEMS = [
+  { type: "mcq", pic: "🏠", prompt: "Who is inside the shelter?", options: ["a strange animal", "a big phone", "a little tree"], answer: "a strange animal" },
+  { type: "mcq", pic: "👀", prompt: "Has it got yellow eyes?", options: ["Yes, it has.", "No, it hasn't."], answer: "Yes, it has.", stacked: true },
+  { type: "mcq", pic: "🤔", prompt: "Has she got a name?", options: ["No, she hasn't.", "Yes, she has."], answer: "No, she hasn't.", stacked: true },
+  { type: "mcq", pic: "🦝", prompt: "Which animal is strange?", options: ["the raccoon", "the swan", "the donkey"], answer: "the raccoon" }
+];
+
+// Level 6 — Phonics: Magic E (listen, then classify o_e / u_e)
+const MAGIC_WORDS = [
+  { word: "phone", group: "O_E" },
+  { word: "nose",  group: "O_E" },
+  { word: "use",   group: "U_E" },
+  { word: "cute",  group: "U_E" }
+];
+const L6_ITEMS = MAGIC_WORDS.map(function (m) {
+  return { type: "listen", word: m.word, options: ["phone", "nose", "cute", "use"], answer: m.word };
+}).concat(MAGIC_WORDS.map(function (m) {
+  return { type: "classify", word: m.word, options: ["O_E", "U_E"], answer: m.group };
+}));
+
+// Level 7 — Cambridge Reading & Writing Part 2 (10 items)
+const L7_ITEMS = [
+  { s: "A bear has got ______.", options: ["fur", "phone", "cute"], answer: "fur" },
+  { s: "An eagle has got two big ______.", options: ["wings", "noses", "phones"], answer: "wings" },
+  { s: "A swan has got a long ______.", options: ["neck", "phone", "problem"], answer: "neck" },
+  { s: "A fox has got a big ______.", options: ["tail", "beak", "shelter"], answer: "tail" },
+  { s: "A bird eats with its ______.", options: ["beak", "fur", "wing"], answer: "beak" },
+  { s: "The raccoon is ______ the shelter.", options: ["inside", "cute", "use"], answer: "inside" },
+  { s: "The animal is ______. It needs a doctor.", options: ["sick", "phone", "nose"], answer: "sick" },
+  { s: "I talk to my friend on the ______.", options: ["phone", "fur", "tail"], answer: "phone" },
+  { s: "My dog has got a cute ______.", options: ["nose", "use", "problem"], answer: "nose" },
+  { s: "A donkey hasn't got ______.", options: ["wings", "fur", "a tail"], answer: "wings" }
+].map(function (q) {
+  return { type: "mcq", prompt: q.s, options: q.options, answer: q.answer, exam: true, speak: q.s.replace("______", "mmm") };
+});
+
+const LEVELS = [
+  { name: "Vocabulary Quiz",   icon: "🦊", items: L1_ITEMS },
+  { name: "Body Parts",        icon: "🪽", items: L2_ITEMS },
+  { name: "Grammar Challenge", icon: "💬", items: L3_ITEMS },
+  { name: "Build the Sentence",icon: "🧩", items: L4_ITEMS },
+  { name: "Story Mission",     icon: "📖", items: L5_ITEMS, scenes: L5_SCENES },
+  { name: "Magic E",           icon: "🪄", items: L6_ITEMS },
+  { name: "Cambridge Challenge", icon: "🏅", items: L7_ITEMS }
+];
+
+const CHEERS = ["Great job! 🎉", "Super! 🌟", "Excellent! 👏", "Fantastic! 🥳", "Wow! Amazing! 💫", "You got it! ⭐"];
+
+const ACHIEVEMENTS = {
+  first:    "⭐ First Star — first correct answer!",
+  combo5:   "🔥 On Fire — 5 correct in a row!",
+  perfect:  "💯 Perfect Level — no mistakes!",
+  magicE:   "🪄 Magic E Master!",
+  champion: "🏆 Adventure Champion!"
+};
+
+/* ================= SOUND ENGINE (Web Audio API) ================= */
+
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.volume = 0.7;
+    this.muted = false;
+  }
+  /** Lazily create the AudioContext (must follow a user gesture). */
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : this.volume;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  }
+  setVolume(v) {
+    this.volume = v;
+    if (this.master && !this.muted) this.master.gain.value = v;
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : this.volume;
+  }
+  /** Play one oscillator note through the master gain. */
+  note(freq, start, dur, type, vol) {
+    const c = this.ensure();
+    if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    const t = c.currentTime + start;
+    g.gain.setValueAtTime(vol || 0.25, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + dur);
+  }
+  pop()     { this.note(520, 0, .09, "sine", .2); }
+  hover()   { this.note(340, 0, .05, "sine", .06); }
+  drag()    { this.note(390, 0, .07, "triangle", .15); }
+  drop()    { this.note(300, 0, .08, "triangle", .18); this.note(240, .07, .1, "triangle", .15); }
+  correct() { this.note(660, 0, .14); this.note(880, .11, .16); this.note(1174, .22, .3); }
+  wrong()   { this.note(200, 0, .18, "square", .12); this.note(140, .16, .3, "square", .12); }
+  confettiPop() {
+    for (let i = 0; i < 6; i++) this.note(700 + Math.random() * 900, i * .05, .1, "triangle", .12);
+  }
+  fanfare() {
+    const seq = [523, 659, 784, 1046, 784, 1046];
+    seq.forEach((f, i) => this.note(f, i * .16, .3, "triangle", .22));
+  }
+  gameOver() {
+    const seq = [400, 350, 300, 220];
+    seq.forEach((f, i) => this.note(f, i * .25, .35, "triangle", .2));
+  }
+}
+const sfx = new SoundFX();
+
+/* ================= VOICE (SpeechSynthesis API) ================= */
+
+const Voice = {
+  enabled: true,
+  /** Speak text with a slow, clear child-friendly English voice. */
+  say(text) {
+    if (!this.enabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.rate = 0.82;
+    u.pitch = 1.1;
+    const en = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.indexOf("en") === 0);
+    if (en) u.voice = en;
+    window.speechSynthesis.speak(u);
+  },
+  stop() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+};
+if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // warm up async voice list
+
+/* ================= SVG ANIMAL SCENES (for Level 2 hotspots) ================= */
+
+const SCENES_SVG = {
+  swan: {
+    svg: '<svg viewBox="0 0 320 240" aria-label="A swan on a lake">' +
+      '<rect width="320" height="240" fill="#dff3ff"/>' +
+      '<rect y="185" width="320" height="55" fill="#9fdcff"/>' +
+      '<ellipse cx="160" cy="196" rx="120" ry="10" fill="#8ed3ff"/>' +
+      '<path d="M100,168 Q70,140 88,112 Q96,140 112,134 Q100,152 108,164 Z" fill="#fff" stroke="#cfcfe6" stroke-width="3"/>' +
+      '<ellipse cx="168" cy="168" rx="76" ry="42" fill="#fff" stroke="#cfcfe6" stroke-width="3"/>' +
+      '<path d="M138,158 Q180,122 226,152 Q196,180 148,172 Z" fill="#f2f2fb" stroke="#cfcfe6" stroke-width="3"/>' +
+      '<path d="M236,158 C268,146 268,108 250,84 C240,70 244,58 254,50" fill="none" stroke="#cfcfe6" stroke-width="24" stroke-linecap="round"/>' +
+      '<path d="M236,158 C268,146 268,108 250,84 C240,70 244,58 254,50" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>' +
+      '<circle cx="257" cy="48" r="17" fill="#fff" stroke="#cfcfe6" stroke-width="3"/>' +
+      '<circle cx="263" cy="44" r="3" fill="#333"/>' +
+      '<polygon points="272,44 296,52 272,58" fill="#ff9e2c" stroke="#e0821a" stroke-width="2"/>' +
+      '</svg>',
+    spots: { beak: [89, 21], neck: [80, 42], wing: [57, 64], tail: [30, 58] }
+  },
+  fox: {
+    svg: '<svg viewBox="0 0 320 240" aria-label="A fox on the grass">' +
+      '<rect width="320" height="240" fill="#eafbe7"/>' +
+      '<rect y="190" width="320" height="50" fill="#a5e08e"/>' +
+      '<ellipse cx="62" cy="128" rx="46" ry="27" fill="#ff9040" stroke="#e0731f" stroke-width="3" transform="rotate(-32 62 128)"/>' +
+      '<circle cx="36" cy="102" r="15" fill="#fff" stroke="#e0731f" stroke-width="3"/>' +
+      '<ellipse cx="158" cy="160" rx="72" ry="43" fill="#ff9040" stroke="#e0731f" stroke-width="3"/>' +
+      '<rect x="120" y="185" width="13" height="26" rx="6" fill="#d96a1a"/>' +
+      '<rect x="150" y="190" width="13" height="24" rx="6" fill="#d96a1a"/>' +
+      '<rect x="180" y="188" width="13" height="25" rx="6" fill="#d96a1a"/>' +
+      '<ellipse cx="196" cy="172" rx="30" ry="24" fill="#fff"/>' +
+      '<polygon points="224,92 236,52 252,86" fill="#ff9040" stroke="#e0731f" stroke-width="3"/>' +
+      '<polygon points="256,84 272,50 284,90" fill="#ff9040" stroke="#e0731f" stroke-width="3"/>' +
+      '<circle cx="250" cy="116" r="35" fill="#ff9040" stroke="#e0731f" stroke-width="3"/>' +
+      '<ellipse cx="258" cy="130" rx="21" ry="15" fill="#fff"/>' +
+      '<circle cx="272" cy="126" r="5" fill="#333"/>' +
+      '<circle cx="240" cy="108" r="4" fill="#333"/>' +
+      '<circle cx="262" cy="106" r="4" fill="#333"/>' +
+      '</svg>',
+    spots: { tail: [19, 50], fur: [46, 66], neck: [67, 57], ear: [84, 28] }
+  }
+};
+
+/* ================= HELPERS ================= */
+
+const $ = id => document.getElementById(id);
+
+/** Fisher–Yates shuffle (returns a new array). */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Spawn ✨ sparkles flying out from an element. */
+function sparklesAt(el) {
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.textContent = ["✨", "⭐", "💫"][i % 3];
+    s.style.left = (r.left + r.width / 2) + "px";
+    s.style.top = (r.top + r.height / 2) + "px";
+    s.style.setProperty("--dx", (Math.cos(i / 8 * 6.283) * 90) + "px");
+    s.style.setProperty("--dy", (Math.sin(i / 8 * 6.283) * 90 - 30) + "px");
+    document.body.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+}
+
+/** Rain celebratory confetti from the top of the screen. */
+function confettiRain(n) {
+  sfx.confettiPop();
+  const bits = ["🎉", "⭐", "🎊", "💛", "🦊", "🦝", "✨", "💜"];
+  for (let i = 0; i < (n || 28); i++) {
+    const s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = bits[Math.floor(Math.random() * bits.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = (2.4 + Math.random() * 2.6) + "s";
+    s.style.animationDelay = (Math.random() * 1) + "s";
+    document.body.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+}
+
+/** Floating "+10" score popup near an element. */
+function scorePop(el, text) {
+  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
+  const s = document.createElement("span");
+  s.className = "score-pop";
+  s.textContent = text;
+  s.style.left = (r.left + r.width / 2 - 20) + "px";
+  s.style.top = (r.top - 10) + "px";
+  document.body.appendChild(s);
+  s.addEventListener("animationend", () => s.remove());
+}
+
+/** Show an achievement toast (once per achievement). */
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = text;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/** Render a word with its magic-e letters highlighted (e.g. n<o>s<e>). */
+function magicEHTML(word) {
+  const vowel = word.indexOf("o") >= 0 && "OUE".indexOf("O") >= 0 && /o.e/.test(word + " ") ? "o" : "u";
+  return word.split("").map((ch, i) =>
+    (ch === vowel || (ch === "e" && i === word.length - 1))
+      ? '<span class="magic">' + ch + "</span>" : ch
+  ).join("");
+}
+
+/* ================= GAME CONTROLLER ================= */
+
+class Game {
+  constructor() {
+    // progress
+    this.unlocked = 1;               // number of unlocked levels
+    this.starsByLevel = new Array(LEVELS.length).fill(0);
+    this.achieved = {};
+    // session state
+    this.score = 0;
+    this.lives = 5;
+    this.combo = 0;
+    this.totalCorrect = 0;
+    this.totalAnswered = 0;
+    // per-level state
+    this.levelIndex = 0;
+    this.items = [];
+    this.itemIndex = 0;
+    this.mistakes = 0;
+    this.phase = "home";             // home | scenes | question | complete | over | final
+    this.sceneIndex = 0;
+    this.answered = false;
+    this.paused = false;
+    this.questionStart = 0;
+    // teacher settings
+    this.settings = { shuffleQ: true, shuffleC: true };
+    // sentence-builder state
+    this.buildPlaced = [];
+  }
+
+  /* ---------- screens ---------- */
+  showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+  }
+
+  updateHUD() {
+    $("score").textContent = this.score;
+    $("hud-hearts").textContent = "❤️".repeat(this.lives) + "🖤".repeat(Math.max(0, 5 - this.lives));
+    const pct = this.items.length ? (this.itemIndex / this.items.length) * 100 : 0;
+    $("progress-bar").style.width = pct + "%";
+  }
+
+  /* ---------- home / level map ---------- */
+  goHome() {
+    Voice.stop();
+    this.phase = "home";
+    this.renderMap();
+    this.showScreen("screen-home");
+    $("progress-bar").style.width = "0%";
+  }
+
+  renderMap() {
+    const map = $("level-map");
+    map.innerHTML = "";
+    LEVELS.forEach((lv, i) => {
+      const locked = i >= this.unlocked;
+      const b = document.createElement("button");
+      b.className = "map-node" + (this.starsByLevel[i] > 0 ? " done" : "");
+      b.disabled = locked;
+      b.innerHTML =
+        '<span class="m-icon">' + (locked ? "🔒" : lv.icon) + "</span>" +
+        '<span class="m-name">Level ' + (i + 1) + "<br>" + lv.name + "</span>" +
+        '<span class="m-stars">' + "⭐".repeat(this.starsByLevel[i]) + "</span>" +
+        (locked ? '<span class="m-lock">🔒</span>' : "");
+      b.addEventListener("click", () => { sfx.pop(); this.startLevel(i); });
+      b.addEventListener("mouseenter", () => sfx.hover());
+      map.appendChild(b);
+    });
+  }
+
+  /* ---------- level flow ---------- */
+  startLevel(i) {
+    Voice.stop();
+    this.levelIndex = i;
+    this.itemIndex = 0;
+    this.mistakes = 0;
+    this.sceneIndex = 0;
+    const lv = LEVELS[i];
+    this.items = this.settings.shuffleQ && !lv.scenes ? shuffle(lv.items) : lv.items.slice();
+    // Level 6: keep listen items before classify items even when shuffled
+    if (i === 5 && this.settings.shuffleQ) {
+      this.items = shuffle(lv.items.filter(x => x.type === "listen"))
+        .concat(shuffle(lv.items.filter(x => x.type === "classify")));
+    }
+    $("level-name").textContent = lv.icon + " Level " + (i + 1) + ": " + lv.name;
+    this.showScreen("screen-level");
+    if (lv.scenes) { this.phase = "scenes"; this.renderScene(); }
+    else this.nextQuestion(true);
+    this.updateHUD();
+  }
+
+  restartLevel() {
+    if (this.phase === "home" || this.phase === "final") return;
+    sfx.pop();
+    this.startLevel(this.levelIndex);
+  }
+
+  /** Advance to the next question, or finish the level. */
+  nextQuestion(first) {
+    if (!first) this.itemIndex++;
+    this.updateHUD();
+    if (this.itemIndex >= this.items.length) { this.levelComplete(); return; }
+    this.phase = "question";
+    this.answered = false;
+    this.questionStart = Date.now();
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("next-btn").classList.remove("show");
+    $("q-counter").textContent = "Question " + (this.itemIndex + 1) + " / " + this.items.length;
+    const item = this.items[this.itemIndex];
+    const area = $("question-area");
+    area.innerHTML = "";
+    if (item.type === "hotspot") this.renderHotspot(item, area);
+    else if (item.type === "build") this.renderBuild(item, area);
+    else if (item.type === "listen") this.renderListen(item, area);
+    else if (item.type === "classify") this.renderClassify(item, area);
+    else this.renderMCQ(item, area);
+  }
+
+  /* ---------- renderers ---------- */
+
+  /** Standard multiple-choice question (levels 1, 3, 5, 7). */
+  renderMCQ(item, area) {
+    let html = "";
+    if (item.exam) html += '<span class="story-tag">🏅 Reading & Writing · Part 2</span>';
+    html += '<p class="prompt">' + item.prompt.replace("______", '<span class="blank">&nbsp;</span>') + "</p>";
+    if (item.pic) html += '<div class="big-pic">' + item.pic + "</div>";
+    const say = item.speak || item.prompt.replace("______", "blank");
+    html += '<button class="speak-btn" data-say="' + say.replace(/"/g, "&quot;") + '">🔊 Listen</button>';
+    area.innerHTML = html;
+    const box = document.createElement("div");
+    box.className = "options" + (item.stacked ? " stacked" : "");
+    const opts = this.settings.shuffleC ? shuffle(item.options) : item.options.slice();
+    opts.forEach((word, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = word + '<span class="key-hint">key ' + (i + 1) + "</span>";
+      b.dataset.value = word;
+      b.addEventListener("click", () => this.answerChoice(b, word === item.answer, item.answer, word));
+      b.addEventListener("mouseenter", () => sfx.hover());
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    this.wireSpeakButtons(area);
+    if (item.pic && item.speak) Voice.say(item.speak);
+  }
+
+  /** Level 2 — click the correct body part on the SVG animal. */
+  renderHotspot(item, area) {
+    const scene = SCENES_SVG[item.animal];
+    area.innerHTML =
+      '<p class="prompt">👉 Click the <b style="color:var(--pink)">' + item.part + "</b>!</p>" +
+      '<button class="speak-btn" data-say="Click the ' + item.part + '">🔊 Listen</button>' +
+      '<div class="hotspot-scene">' + scene.svg + "</div>";
+    const holder = area.querySelector(".hotspot-scene");
+    Object.keys(scene.spots).forEach(part => {
+      const [x, y] = scene.spots[part];
+      const b = document.createElement("button");
+      b.className = "hotspot";
+      b.style.left = x + "%";
+      b.style.top = y + "%";
+      b.setAttribute("aria-label", part);
+      b.textContent = part;
+      b.addEventListener("click", () => {
+        if (this.answered) return;
+        const ok = part === item.part;
+        b.classList.add(ok ? "correct" : "wrong");
+        this.answerChoice(b, ok, item.part, part, true);
+      });
+      holder.appendChild(b);
+    });
+    this.wireSpeakButtons(area);
+    Voice.say("Click the " + item.part);
+  }
+
+  /** Level 4 — tap or drag word chips to build the sentence. */
+  renderBuild(item, area) {
+    this.buildPlaced = [];
+    area.innerHTML =
+      '<p class="prompt">🧩 Put the words in order!</p>' +
+      (item.pic ? '<div class="big-pic" style="font-size:64px;margin:0 0 8px;">' + item.pic + "</div>" : "") +
+      '<div id="build-answer" aria-label="Your sentence"></div>' +
+      '<div id="build-pool"></div>' +
+      '<button class="btn btn-green" id="build-check">✔ Check</button>';
+    const pool = $("build-pool"), answer = $("build-answer");
+
+    // build-a-chip factory used by both pool and answer rows
+    const makeChip = (word, placed) => {
+      const c = document.createElement("button");
+      c.className = "chip" + (placed ? " placed" : "");
+      c.textContent = word;
+      c.draggable = !placed;
+      c.addEventListener("mouseenter", () => sfx.hover());
+      c.addEventListener("click", () => {
+        if (this.answered) return;
+        if (placed) {                        // send back to pool
+          this.buildPlaced.splice(this.buildPlaced.indexOf(word), 1);
+          sfx.drag();
+        } else {                             // place at end of answer
+          this.buildPlaced.push(word);
+          sfx.drop();
+        }
+        paint();
+      });
+      if (!placed) {
+        c.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", word);
+          c.classList.add("dragging");
+          sfx.drag();
+        });
+        c.addEventListener("dragend", () => c.classList.remove("dragging"));
+      }
+      return c;
+    };
+
+    // repaint pool + answer from state
+    const paint = () => {
+      answer.innerHTML = "";
+      this.buildPlaced.forEach(w => answer.appendChild(makeChip(w, true)));
+      pool.innerHTML = "";
+      const remaining = [];
+      const used = this.buildPlaced.slice();
+      item.words.forEach(w => {
+        const k = used.indexOf(w);
+        if (k >= 0) used.splice(k, 1); else remaining.push(w);
+      });
+      const shuffled = this._poolOrder.filter(w => {
+        const k = remaining.indexOf(w);
+        if (k >= 0) { remaining.splice(k, 1); return true; }
+        return false;
+      });
+      shuffled.forEach(w => pool.appendChild(makeChip(w, false)));
+      if (!pool.children.length) pool.innerHTML = '<span class="pool-empty">All words used! Press Check ✔</span>';
+    };
+
+    this._poolOrder = shuffle(item.words);
+    // avoid accidentally presenting the words already in the right order
+    if (this._poolOrder.join(" ") === item.words.join(" ") && item.words.length > 2) {
+      this._poolOrder = [this._poolOrder[1], this._poolOrder[0]].concat(this._poolOrder.slice(2));
+    }
+
+    answer.addEventListener("dragover", e => e.preventDefault());
+    answer.addEventListener("drop", e => {
+      e.preventDefault();
+      if (this.answered) return;
+      const w = e.dataTransfer.getData("text/plain");
+      if (w && this.buildPlaced.length < item.words.length &&
+          this.countIn(item.words, w) > this.countIn(this.buildPlaced, w)) {
+        this.buildPlaced.push(w);
+        sfx.drop();
+        paint();
+      }
+    });
+
+    $("build-check").addEventListener("click", () => {
+      if (this.answered) return;
+      sfx.pop();
+      const ok = this.buildPlaced.join(" ") === item.words.join(" ");
+      const target = ok ? answer : $("build-check");
+      if (!ok && this.buildPlaced.length === 0) { $("feedback").textContent = "Tap the yellow words first! 👆"; return; }
+      this.answerChoice(target, ok, item.words.join(" "), this.buildPlaced.join(" "));
+      if (ok) Voice.say(item.words.join(" ").replace(/\./g, ""));
+      else answer.classList.add("shake");
+    });
+    paint();
+  }
+
+  countIn(arr, w) { return arr.filter(x => x === w).length; }
+
+  /** Level 6a — listen to the word, choose what you heard. */
+  renderListen(item, area) {
+    area.innerHTML =
+      '<span class="story-tag" style="background:var(--purple)">🪄 Magic E · Listening</span>' +
+      '<p class="prompt">👂 Listen! Which word do you hear?</p>' +
+      '<button class="speak-btn mega" data-say="' + item.word + '">🔊 Play the word</button>';
+    const box = document.createElement("div");
+    box.className = "options";
+    const opts = this.settings.shuffleC ? shuffle(item.options) : item.options.slice();
+    opts.forEach((word, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = word + '<span class="key-hint">key ' + (i + 1) + "</span>";
+      b.dataset.value = word;
+      b.addEventListener("click", () => this.answerChoice(b, word === item.answer, item.answer, word));
+      b.addEventListener("mouseenter", () => sfx.hover());
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    this.wireSpeakButtons(area);
+    setTimeout(() => Voice.say(item.word), 350);
+  }
+
+  /** Level 6b — classify the word as o_e or u_e. */
+  renderClassify(item, area) {
+    area.innerHTML =
+      '<span class="story-tag" style="background:var(--purple)">🪄 Magic E · Sort it!</span>' +
+      '<p class="prompt">Which Magic E group?</p>' +
+      '<div class="magic-word">' + magicEHTML(item.word) + "</div>" +
+      '<button class="speak-btn" data-say="' + item.word + '">🔊 Listen</button>';
+    const box = document.createElement("div");
+    box.className = "options";
+    item.options.forEach((g, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.value = g;
+      b.innerHTML = (g === "O_E" ? "🅾️ o _ e" : "🇺 u _ e") + '<span class="key-hint">key ' + (i + 1) + "</span>";
+      b.addEventListener("click", () => this.answerChoice(b, g === item.answer, item.answer, g));
+      b.addEventListener("mouseenter", () => sfx.hover());
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    this.wireSpeakButtons(area);
+  }
+
+  /** Level 5 — story scenes shown before the questions. */
+  renderScene() {
+    const scenes = LEVELS[this.levelIndex].scenes;
+    const sc = scenes[this.sceneIndex];
+    $("q-counter").textContent = "Story " + (this.sceneIndex + 1) + " / " + scenes.length;
+    $("feedback").textContent = "";
+    $("next-btn").classList.remove("show");
+    $("question-area").innerHTML =
+      '<span class="story-tag">📖 A Strange Animal</span>' +
+      '<div class="story-scene-pic">' + sc.pic.map(p => '<span class="actor">' + p + "</span>").join(" ") + "</div>" +
+      '<div class="story-text">' + sc.text + "</div>" +
+      '<button class="speak-btn" data-say="' + sc.text.replace(/"/g, "&quot;") + '">🔊 Listen</button> ' +
+      '<button class="btn btn-pink" id="scene-next">' +
+      (this.sceneIndex < scenes.length - 1 ? "Next ▶" : "❓ Answer the questions!") + "</button>";
+    this.wireSpeakButtons($("question-area"));
+    Voice.say(sc.text);
+    $("scene-next").addEventListener("click", () => {
+      sfx.pop();
+      this.sceneIndex++;
+      if (this.sceneIndex < scenes.length) this.renderScene();
+      else { this.phase = "question"; this.nextQuestion(true); }
+    });
+  }
+
+  /** Attach click-to-speak behaviour to every 🔊 button in a container. */
+  wireSpeakButtons(container) {
+    container.querySelectorAll(".speak-btn").forEach(b => {
+      b.addEventListener("click", () => { sfx.pop(); Voice.say(b.dataset.say); });
+    });
+  }
+
+  /* ---------- answering ---------- */
+
+  /**
+   * Handle any answer (shared by all levels).
+   * Scores +10, speed bonus, combo bonus; wrong answers shake and cost a heart.
+   */
+  answerChoice(el, isCorrect, correctText, chosenText, isHotspot) {
+    if (this.answered || this.paused) return;
+    this.answered = true;
+    this.totalAnswered++;
+    const fb = $("feedback");
+
+    // reveal correct / fade others on option grids
+    document.querySelectorAll(".opt").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.value === correctText || b.textContent.indexOf(correctText) === 0) b.classList.add("correct");
+      else if (b === el && !isCorrect) b.classList.add("wrong");
+      else b.classList.add("faded");
+    });
+    document.querySelectorAll(".hotspot").forEach(h => {
+      h.disabled = true;
+      if (h.textContent === correctText) h.classList.add("correct");
+    });
+
+    if (isCorrect) {
+      this.totalCorrect++;
+      this.combo++;
+      let gained = 10;
+      const secs = (Date.now() - this.questionStart) / 1000;
+      let extra = "";
+      if (secs < 5) { gained += 5; extra += " ⚡ Speed +5"; }        // speed bonus
+      if (this.combo >= 3) { gained += 5; extra += " 🔥 Combo +5"; } // combo bonus
+      this.score += gained;
+      sfx.correct();
+      sparklesAt(el || fb);
+      scorePop(el, "+" + gained);
+      fb.textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)] + extra;
+      fb.classList.add("good");
+      if (!this.achieved.first) { this.achieved.first = true; toast(ACHIEVEMENTS.first); }
+      if (this.combo === 5 && !this.achieved.combo5) { this.achieved.combo5 = true; toast(ACHIEVEMENTS.combo5); }
+    } else {
+      this.combo = 0;
+      this.mistakes++;
+      this.lives--;
+      sfx.wrong();
+      if (el) el.classList.add("shake");
+      fb.textContent = "Oops! The answer is: " + correctText + " 💡";
+      fb.classList.add("bad");
+      if (this.lives <= 0) {
+        this.updateHUD();
+        setTimeout(() => this.gameOver(), 1300);
+        return;
+      }
+    }
+    this.updateHUD();
+    const nb = $("next-btn");
+    nb.textContent = this.itemIndex >= this.items.length - 1 ? "Finish Level 🏁" : "Next ▶";
+    nb.classList.add("show");
+    nb.focus({ preventScroll: true });
+  }
+
+  /* ---------- level complete / game over / final ---------- */
+
+  levelComplete() {
+    Voice.stop();
+    this.phase = "complete";
+    const stars = this.mistakes === 0 ? 3 : this.mistakes === 1 ? 2 : 1;
+    this.starsByLevel[this.levelIndex] = Math.max(this.starsByLevel[this.levelIndex], stars);
+    if (this.levelIndex + 1 >= this.unlocked) this.unlocked = Math.min(LEVELS.length, this.levelIndex + 2);
+    $("progress-bar").style.width = "100%";
+    $("complete-stars").innerHTML =
+      '<span class="star">' + (stars >= 1 ? "⭐" : "☆") + "</span>" +
+      '<span class="star">' + (stars >= 2 ? "⭐" : "☆") + "</span>" +
+      '<span class="star">' + (stars >= 3 ? "⭐" : "☆") + "</span>";
+    $("complete-badge").innerHTML = this.mistakes === 0 ? '<span class="badge">💯 PERFECT LEVEL!</span>' : "";
+    if (this.mistakes === 0 && !this.achieved.perfect) { this.achieved.perfect = true; toast(ACHIEVEMENTS.perfect); }
+    if (this.levelIndex === 5 && !this.achieved.magicE) { this.achieved.magicE = true; toast(ACHIEVEMENTS.magicE); }
+    $("complete-msg").textContent = "Score: " + this.score + " · " + LEVELS[this.levelIndex].name + " done!";
+    $("btn-next-level").textContent = this.levelIndex < LEVELS.length - 1 ? "Next Level ▶" : "🏆 See My Trophy!";
+    this.showScreen("screen-complete");
+    sfx.fanfare();
+    confettiRain(26);
+    Voice.say("Level complete! Well done!");
+  }
+
+  gameOver() {
+    Voice.stop();
+    this.phase = "over";
+    this.showScreen("screen-gameover");
+    sfx.gameOver();
+  }
+
+  retryLevel() {
+    this.lives = 5;
+    this.startLevel(this.levelIndex);
+  }
+
+  nextLevel() {
+    if (this.levelIndex < LEVELS.length - 1) this.startLevel(this.levelIndex + 1);
+    else this.finish();
+  }
+
+  /** All 7 levels finished → victory screen with stats. */
+  finish() {
+    Voice.stop();
+    this.phase = "final";
+    if (!this.achieved.champion) { this.achieved.champion = true; toast(ACHIEVEMENTS.champion); }
+    $("final-score").textContent = this.score;
+    $("final-stars").textContent = this.starsByLevel.reduce((a, b) => a + b, 0) + " / 21";
+    $("final-accuracy").textContent =
+      (this.totalAnswered ? Math.round(this.totalCorrect / this.totalAnswered * 100) : 0) + "%";
+    $("final-achievements").innerHTML =
+      "<b>🏵️ Achievements:</b><br>" +
+      Object.keys(this.achieved).map(k => ACHIEVEMENTS[k]).join("<br>");
+    this.showScreen("screen-final");
+    sfx.fanfare();
+    confettiRain(46);
+    Voice.say("Congratulations! You are a champion!");
+  }
+
+  /** Full reset for Play Again. */
+  resetAll() {
+    this.score = 0;
+    this.lives = 5;
+    this.combo = 0;
+    this.totalCorrect = 0;
+    this.totalAnswered = 0;
+    this.mistakes = 0;
+    this.unlocked = 1;
+    this.starsByLevel.fill(0);
+    this.updateHUD();
+    this.goHome();
+  }
+
+  /* ---------- pause ---------- */
+  togglePause(force) {
+    if (this.phase !== "question" && this.phase !== "scenes" && !this.paused) return;
+    this.paused = force !== undefined ? force : !this.paused;
+    $("overlay-pause").classList.toggle("open", this.paused);
+    if (this.paused) Voice.stop();
+  }
+}
+
+/* ================= BOOT & GLOBAL WIRING ================= */
+
+const game = new Game();
+
+// after the level-complete card, the star card should also unlock the map
+function wire(id, fn) { $(id).addEventListener("click", fn); }
+
+wire("btn-play", () => { sfx.ensure(); sfx.pop(); game.startLevel(Math.min(game.unlocked - 1, LEVELS.length - 1)); });
+wire("btn-home", () => { sfx.pop(); game.togglePause(false); game.goHome(); });
+wire("btn-restart", () => game.restartLevel());
+wire("next-btn", () => { sfx.pop(); game.nextQuestion(false); });
+wire("btn-next-level", () => { sfx.pop(); game.nextLevel(); });
+wire("btn-complete-home", () => { sfx.pop(); game.goHome(); });
+wire("btn-retry", () => { sfx.pop(); game.retryLevel(); });
+wire("btn-gameover-home", () => { sfx.pop(); game.lives = 5; game.updateHUD(); game.goHome(); });
+wire("btn-play-again", () => { sfx.pop(); game.resetAll(); });
+
+// pause overlay
+wire("btn-pause", () => { sfx.pop(); game.togglePause(); });
+wire("btn-resume", () => { sfx.pop(); game.togglePause(false); });
+wire("btn-pause-restart", () => { game.togglePause(false); game.restartLevel(); });
+wire("btn-pause-home", () => { sfx.pop(); game.togglePause(false); game.goHome(); });
+
+// sound controls
+$("volume").addEventListener("input", e => sfx.setVolume(e.target.value / 100));
+wire("btn-mute", () => {
+  const b = $("btn-mute");
+  const muted = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", muted);
+  b.textContent = muted ? "🔇" : "🔊";
+  sfx.setMuted(muted);
+  Voice.enabled = !muted && $("set-voice").getAttribute("aria-pressed") === "true";
+  if (muted) Voice.stop();
+});
+
+// fullscreen
+wire("btn-fullscreen", () => {
+  sfx.pop();
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+
+// teacher settings
+wire("btn-settings", () => { sfx.pop(); $("overlay-settings").classList.add("open"); });
+wire("btn-settings-close", () => { sfx.pop(); $("overlay-settings").classList.remove("open"); });
+[["set-shuffle-q", "shuffleQ"], ["set-shuffle-c", "shuffleC"]].forEach(([id, key]) => {
+  wire(id, () => {
+    const b = $(id);
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    b.textContent = on ? "ON" : "OFF";
+    game.settings[key] = on;
+    sfx.pop();
+  });
+});
+wire("set-voice", () => {
+  const b = $("set-voice");
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  b.textContent = on ? "ON" : "OFF";
+  Voice.enabled = on;
+  if (!on) Voice.stop();
+  sfx.pop();
+});
+
+// keyboard support: 1-9 pick options, Enter = next, P pause, M mute, F fullscreen
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k >= "1" && k <= "9") {
+    const opts = document.querySelectorAll("#screen-level.active .opt:not(:disabled), #screen-level.active .hotspot:not(:disabled)");
+    const idx = parseInt(k, 10) - 1;
+    if (opts[idx]) { e.preventDefault(); opts[idx].click(); }
+  } else if (e.key === "Enter") {
+    const nb = $("next-btn");
+    if ($("screen-level").classList.contains("active") && nb.classList.contains("show")) nb.click();
+  } else if (k === "p") game.togglePause();
+  else if (k === "m") $("btn-mute").click();
+  else if (k === "f") $("btn-fullscreen").click();
+});
+
+// draw the home map on load
+game.goHome();
+window.game = game; // console access for teachers / debugging
+
+</script>
+</body>
+</html>
