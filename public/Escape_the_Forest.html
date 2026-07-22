@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌳 Escape the Forest! — Help the Lion &amp; Mouse!</title>
+<style>
+/* ============================================================
+   🌳 ESCAPE THE FOREST — The Lion and the Mouse
+   Single-file offline ESL game (ages 6–8) · no external libs
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --green: #2e9e4f;
+  --green-dark: #1f7038;
+  --leaf: #61c268;
+  --orange: #ff9b2d;
+  --orange-dark: #d8791a;
+  --brown: #8a5a2b;
+  --pink: #ff5e9d;
+  --pink-dark: #d63f7c;
+  --blue: #2fa8f0;
+  --blue-dark: #1c7fbd;
+  --red: #ff5252;
+  --red-dark: #c62f2f;
+  --yellow: #ffd93d;
+  --yellow-dark: #d9b217;
+  --ink: #3c2f16;
+  --paper: #fffdf2;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #7ed6a0 0%, #4db56f 45%, #2e9e4f 100%);
+  overflow: hidden;
+  user-select: none;
+}
+button { font-family: inherit; color: inherit; }
+button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 2px; }
+
+/* ---------- jungle scenery ---------- */
+#jungle { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+
+.j-tree {
+  position: absolute; bottom: -10px; font-size: 100px;
+  transform-origin: bottom center;
+  animation: sway 5s ease-in-out infinite;
+}
+@keyframes sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+.vine {
+  position: absolute; top: -8px;
+  width: 12px; height: 150px;
+  background: linear-gradient(180deg, #1f7038, #2e9e4f);
+  border-radius: 0 0 10px 10px;
+  transform-origin: top center;
+  animation: swing 4s ease-in-out infinite;
+}
+.vine::after { content: "🍃"; position: absolute; bottom: -14px; left: -8px; font-size: 26px; }
+@keyframes swing { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+
+.butterfly { position: absolute; font-size: 28px; animation: flutter ease-in-out infinite; }
+@keyframes flutter {
+  0%   { transform: translate(0, 0) rotate(8deg); }
+  25%  { transform: translate(24vw, -50px) rotate(-10deg); }
+  50%  { transform: translate(48vw, 24px) rotate(10deg); }
+  75%  { transform: translate(72vw, -40px) rotate(-8deg); }
+  100% { transform: translate(96vw, 0) rotate(8deg); }
+}
+.j-bush { position: absolute; bottom: -6px; font-size: 60px; }
+.j-flower { position: absolute; bottom: 2px; font-size: 30px; animation: sway 4s ease-in-out infinite; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 12px; flex-wrap: wrap;
+}
+.hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.icon-btn {
+  font-size: 21px; line-height: 1;
+  min-width: 50px; min-height: 50px;
+  border: 4px solid #fff; border-radius: 16px;
+  background: var(--paper); cursor: pointer;
+  box-shadow: 0 4px 0 rgba(60,47,22,.3);
+  transition: transform .1s;
+}
+.icon-btn:hover { transform: scale(1.08); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn[aria-pressed="false"] { filter: grayscale(1); opacity: .75; }
+.hud-chip {
+  background: var(--paper); border: 4px solid #fff; border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(60,47,22,.3);
+  padding: 7px 14px; font-size: 20px; font-weight: bold; white-space: nowrap;
+}
+#hud-hearts { font-size: 21px; letter-spacing: 1px; }
+#hud-score .num { color: var(--green-dark); }
+#hud-stars { color: var(--yellow-dark); }
+
+/* ---------- journey trail ---------- */
+#trail {
+  position: relative; z-index: 4;
+  margin: 2px 14px 6px;
+  height: 54px;
+  background: linear-gradient(180deg, #c99a5b, #b08046);
+  border: 4px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(60,47,22,.3);
+  overflow: hidden;
+}
+#trail-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: linear-gradient(90deg, #ffe08a, #ffc44d);
+  transition: width .8s cubic-bezier(.34,1.56,.64,1);
+}
+#trail-mouse {
+  position: absolute; top: 50%; left: 0%;
+  transform: translate(-30%, -50%);
+  font-size: 34px;
+  transition: left .8s cubic-bezier(.34,1.56,.64,1);
+  animation: scurry .5s ease-in-out infinite;
+}
+@keyframes scurry { 0%,100% { margin-top: 0; } 50% { margin-top: -5px; } }
+#trail-lion { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); font-size: 34px; }
+#trail-lion .mini-net {
+  position: absolute; inset: -4px -6px;
+  border: 3px solid rgba(90,60,20,.8); border-radius: 8px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 7px, rgba(90,60,20,.55) 7px 9px),
+    repeating-linear-gradient(-45deg, transparent 0 7px, rgba(90,60,20,.55) 7px 9px);
+}
+.trail-paw { position: absolute; top: 54%; transform: translateY(-50%); font-size: 15px; opacity: .55; }
+
+/* ---------- stage / screens ---------- */
+#stage {
+  position: relative; z-index: 2;
+  height: calc(100% - 138px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 4px 14px 20px;
+  overflow-y: auto;
+}
+.screen { display: none; width: 100%; max-width: 940px; }
+.screen.active { display: block; animation: screen-in .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes screen-in { from { transform: translateY(30px) scale(.95); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.panel {
+  background: var(--paper);
+  border: 6px solid #fff;
+  border-radius: 32px;
+  box-shadow: 0 16px 36px rgba(31,64,24,.35);
+  padding: 22px 24px 26px;
+  text-align: center;
+}
+h1.game-title {
+  font-size: clamp(28px, 4.6vw, 46px);
+  color: var(--green-dark);
+  text-shadow: 3px 3px 0 var(--yellow);
+  margin-bottom: 4px;
+}
+.tagline { font-size: clamp(16px, 2.3vw, 21px); color: #5c7a3a; margin-bottom: 14px; }
+
+.btn {
+  display: inline-block; border: none; border-radius: 999px;
+  font-size: 23px; font-weight: bold; color: #fff;
+  padding: 14px 40px; cursor: pointer;
+  transition: transform .1s, filter .15s;
+}
+.btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.btn:active { transform: translateY(4px); }
+.btn-green  { background: linear-gradient(180deg, #56c96f, var(--green));  box-shadow: 0 7px 0 var(--green-dark); }
+.btn-orange { background: linear-gradient(180deg, #ffb35c, var(--orange)); box-shadow: 0 7px 0 var(--orange-dark); }
+.btn-pink   { background: linear-gradient(180deg, #ff8fbe, var(--pink));   box-shadow: 0 7px 0 var(--pink-dark); }
+.btn-blue   { background: linear-gradient(180deg, #62c9ff, var(--blue));   box-shadow: 0 7px 0 var(--blue-dark); }
+
+.story-strip { font-size: clamp(30px, 5vw, 44px); margin: 8px 0 10px; letter-spacing: 6px; }
+.howto {
+  background: #eef8e6; border: 3px dashed #9ed08a; border-radius: 18px;
+  padding: 12px 18px; font-size: 18px; text-align: left;
+  max-width: 620px; margin: 0 auto 16px; line-height: 1.55;
+}
+
+/* stage header inside game */
+#stage-head { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+#stage-name {
+  font-size: clamp(19px, 2.6vw, 26px);
+  color: var(--green-dark);
+  background: #fff; border: 4px solid #cfe9c0; border-radius: 999px;
+  padding: 5px 22px;
+}
+#q-counter { font-size: 17px; font-weight: bold; color: #5c7a3a; }
+
+.prompt { font-size: clamp(20px, 2.8vw, 27px); line-height: 1.45; margin-bottom: 12px; }
+.prompt .blank {
+  display: inline-block; min-width: 96px;
+  border-bottom: 4px dotted var(--orange-dark);
+  font-weight: bold; color: var(--green-dark);
+}
+.big-pic { font-size: clamp(64px, 11vw, 104px); line-height: 1.1; margin: 2px 0 10px; animation: pic-pop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pic-pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.speech-bubble {
+  position: relative;
+  display: inline-block;
+  background: var(--yellow);
+  border: 4px solid var(--yellow-dark);
+  border-radius: 22px;
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: bold;
+  padding: 16px 28px;
+  margin: 6px 0 22px;
+}
+.speech-bubble::after {
+  content: ""; position: absolute; bottom: -18px; left: 40px;
+  border: 10px solid transparent; border-top-color: var(--yellow-dark);
+}
+
+.speak-btn {
+  font-size: 18px; font-weight: bold; color: #fff;
+  background: linear-gradient(180deg, #62c9ff, var(--blue));
+  border: none; border-radius: 999px;
+  padding: 9px 24px; margin-bottom: 12px; cursor: pointer;
+  box-shadow: 0 5px 0 var(--blue-dark);
+}
+.speak-btn:active { transform: translateY(3px); }
+.speak-btn.mega { font-size: 24px; padding: 15px 36px; }
+
+.options { display: grid; gap: 11px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); max-width: 700px; margin: 0 auto; }
+.options.stacked { grid-template-columns: 1fr; max-width: 560px; }
+.options.two { grid-template-columns: 1fr 1fr; max-width: 480px; }
+.opt {
+  font-size: 22px; font-weight: bold;
+  background: #fff; border: 4px solid #bfe0ae; border-radius: 18px;
+  padding: 14px 10px; min-height: 62px; cursor: pointer;
+  box-shadow: 0 5px 0 #bfe0ae;
+  transition: transform .1s, border-color .1s;
+}
+.opt:not(:disabled):hover { transform: translateY(-3px); border-color: var(--green); }
+.opt .key-hint { font-size: 13px; color: #a4c493; display: block; }
+.opt:disabled { cursor: default; }
+.opt.correct { background: var(--green); border-color: var(--green-dark); box-shadow: 0 5px 0 var(--green-dark); color: #fff; animation: cheer .45s; }
+.opt.wrong   { background: var(--red);   border-color: var(--red-dark);   box-shadow: 0 5px 0 var(--red-dark);   color: #fff; }
+.opt.faded { opacity: .45; }
+@keyframes cheer { 50% { transform: scale(1.08); } }
+.shake { animation: shake .45s !important; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-10px) rotate(-2deg); }
+  40% { transform: translateX(10px) rotate(2deg); }
+  60% { transform: translateX(-8px); }
+  80% { transform: translateX(8px); }
+}
+
+.feedback { min-height: 38px; font-size: 23px; font-weight: bold; margin-top: 12px; }
+.feedback.good { color: var(--green-dark); }
+.feedback.bad  { color: var(--red-dark); }
+#next-btn { margin-top: 8px; visibility: hidden; }
+#next-btn.show { visibility: visible; animation: screen-in .3s; }
+
+/* word chips (complete the sentence) */
+.chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 6px 0 4px; }
+.chip {
+  font-size: 23px; font-weight: bold;
+  background: var(--yellow); border: 4px solid var(--yellow-dark);
+  border-radius: 16px; padding: 10px 22px;
+  cursor: grab; box-shadow: 0 4px 0 var(--yellow-dark);
+  transition: transform .1s;
+}
+.chip:hover { transform: translateY(-3px) rotate(-2deg); }
+.chip:disabled { cursor: default; }
+.chip.correct { background: var(--green); border-color: var(--green-dark); box-shadow: 0 4px 0 var(--green-dark); color: #fff; animation: cheer .45s; }
+.chip.wrong { background: var(--red); border-color: var(--red-dark); box-shadow: 0 4px 0 var(--red-dark); color: #fff; }
+.chip.faded { opacity: .4; }
+
+/* story order */
+#order-slots {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  max-width: 760px; margin: 0 auto 14px;
+}
+.slot {
+  min-height: 108px;
+  background: #fff; border: 4px dashed #bfe0ae; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px;
+}
+.slot .slot-num { font-size: 20px; font-weight: bold; color: #bfd8ae; }
+#order-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 14px; min-height: 60px; }
+.story-card {
+  width: 168px;
+  background: #fff; border: 4px solid var(--orange); border-radius: 16px;
+  box-shadow: 0 4px 0 var(--orange-dark);
+  padding: 8px 6px; cursor: pointer; font-size: 15px; font-weight: bold;
+  transition: transform .1s;
+}
+.story-card:hover { transform: translateY(-3px) rotate(-1deg); }
+.story-card .sc-pic { font-size: 34px; display: block; }
+.story-card.locked { border-color: var(--green); box-shadow: 0 4px 0 var(--green-dark); cursor: default; animation: cheer .4s; }
+.story-card.in-slot { width: 100%; box-shadow: none; margin: 0; }
+
+/* memory match */
+#memory-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  max-width: 720px; margin: 0 auto 10px;
+}
+.mem-card { perspective: 600px; min-height: 92px; background: none; border: none; cursor: pointer; }
+.mem-inner {
+  position: relative; width: 100%; height: 100%; min-height: 92px;
+  transform-style: preserve-3d; transition: transform .45s;
+}
+.mem-card.flipped .mem-inner, .mem-card.matched .mem-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  backface-visibility: hidden;
+  border-radius: 14px; border: 4px solid;
+  font-size: 19px; font-weight: bold;
+}
+.mem-front { background: var(--green); border-color: var(--green-dark); color: #fff; font-size: 30px; }
+.mem-back { background: #fff; border-color: #bfe0ae; transform: rotateY(180deg); font-size: 22px; }
+.mem-back.pic { font-size: 40px; }
+.mem-card.matched .mem-back { background: #d9f7e2; border-color: var(--green); animation: cheer .45s; }
+
+/* quiz wheel */
+#wheel-wrap { position: relative; width: min(300px, 68vw); margin: 4px auto 14px; }
+#wheel-pointer {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  font-size: 34px; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+}
+#wheel {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid #fff;
+  box-shadow: 0 8px 20px rgba(31,64,24,.35);
+  background: conic-gradient(
+    #ffd93d 0 72deg, #7bd47e 72deg 144deg, #62c9ff 144deg 216deg,
+    #ff8fbe 216deg 288deg, #ffb35c 288deg 360deg);
+  transition: transform 3.2s cubic-bezier(.15,.9,.25,1);
+  position: relative;
+}
+#wheel .wseg {
+  position: absolute; left: 50%; top: 50%;
+  transform-origin: 0 0;
+  font-size: clamp(20px, 4vw, 30px);
+  pointer-events: none;
+}
+#wheel-hub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #fff; border: 5px solid var(--green);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+  z-index: 2;
+}
+.wheel-cat-tag {
+  display: inline-block; background: var(--green); color: #fff;
+  border-radius: 999px; font-size: 17px; font-weight: bold;
+  padding: 5px 18px; margin-bottom: 8px;
+}
+
+/* rescue scene */
+#rescue-scene { position: relative; height: 300px; margin: 6px auto 10px; max-width: 640px; }
+#rescue-lion { position: absolute; bottom: 20px; right: 60px; font-size: 110px; }
+#rescue-lion.free { animation: lion-jump 1s ease-in-out infinite; }
+@keyframes lion-jump { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+#rescue-net {
+  position: absolute; bottom: 10px; right: 34px;
+  width: 175px; height: 165px;
+  border: 5px solid rgba(90,60,20,.9); border-radius: 18px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(90,60,20,.6) 14px 17px),
+    repeating-linear-gradient(-45deg, transparent 0 14px, rgba(90,60,20,.6) 14px 17px);
+  animation: net-shake 1s ease-in-out infinite;
+}
+@keyframes net-shake { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+#rescue-net.broken { animation: net-break 1.2s ease-in forwards; }
+@keyframes net-break {
+  30% { transform: rotate(10deg) scale(1.05); }
+  100% { transform: translateY(160px) rotate(40deg); opacity: 0; }
+}
+#rescue-mouse { position: absolute; bottom: 24px; left: 10px; font-size: 52px; transition: left 2.2s ease-in-out; animation: scurry .4s ease-in-out infinite; }
+#rescue-mouse.arrived { left: calc(100% - 250px); }
+.rescue-tree { position: absolute; bottom: 0; font-size: 90px; animation: sway 5s ease-in-out infinite; }
+
+/* certificate */
+#certificate {
+  border: 8px double var(--orange);
+  border-radius: 24px;
+  background: #fffef8;
+  max-width: 620px; margin: 0 auto 16px;
+  padding: 24px 20px;
+}
+#cert-title { font-size: clamp(26px, 4vw, 38px); color: var(--orange-dark); margin: 6px 0; }
+.cert-sub { font-size: 18px; color: #5c7a3a; }
+.stat-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; }
+.stat-box { background: #fff; border: 4px solid #e8f3de; border-radius: 18px; padding: 10px 20px; min-width: 120px; }
+.stat-box .s-num { font-size: 30px; font-weight: bold; color: var(--green-dark); }
+.stat-box .s-label { font-size: 14px; color: #5c7a3a; }
+
+/* fx */
+.score-pop {
+  position: fixed; z-index: 60; font-size: 30px; font-weight: bold;
+  color: var(--green-dark); text-shadow: 2px 2px 0 #fff;
+  pointer-events: none; animation: rise 1s ease-out forwards;
+}
+@keyframes rise { to { transform: translateY(-90px); opacity: 0; } }
+.sparkle { position: fixed; z-index: 65; font-size: 22px; pointer-events: none; animation: sparkle-fly .8s ease-out forwards; }
+@keyframes sparkle-fly { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+.confetti { position: fixed; top: -50px; z-index: 65; font-size: 26px; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+.big-stars { font-size: clamp(40px, 7vw, 58px); letter-spacing: 8px; margin: 8px 0; }
+.big-stars .star { display: inline-block; animation: star-in .5s cubic-bezier(.34,1.56,.64,1) backwards; }
+.big-stars .star:nth-child(2) { animation-delay: .25s; }
+.big-stars .star:nth-child(3) { animation-delay: .5s; }
+@keyframes star-in { from { transform: scale(0) rotate(-180deg); } }
+.trophy { font-size: clamp(70px, 12vw, 110px); animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+
+@media (max-width: 640px) {
+  #order-slots { grid-template-columns: repeat(2, 1fr); }
+  #memory-grid { grid-template-columns: repeat(4, 1fr); }
+  .options { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ jungle scenery ============ -->
+<div id="jungle" aria-hidden="true">
+  <span class="j-tree" style="left:1%;">🌴</span>
+  <span class="j-tree" style="left:10%; font-size:72px; animation-delay:-2s;">🌳</span>
+  <span class="j-tree" style="right:2%; animation-delay:-1s;">🌳</span>
+  <span class="j-tree" style="right:12%; font-size:70px; animation-delay:-3s;">🌴</span>
+  <span class="j-bush" style="left:22%;">🌿</span>
+  <span class="j-bush" style="right:24%;">🌿</span>
+  <span class="j-flower" style="left:32%;">🌺</span>
+  <span class="j-flower" style="right:34%; animation-delay:-2s;">🌼</span>
+  <span class="vine" style="left:18%; animation-delay:0s;"></span>
+  <span class="vine" style="left:46%; height:110px; animation-delay:-1.4s;"></span>
+  <span class="vine" style="right:20%; height:130px; animation-delay:-2.6s;"></span>
+  <span class="butterfly" style="top:22%; animation-duration:18s;">🦋</span>
+  <span class="butterfly" style="top:36%; animation-duration:26s; animation-delay:-9s;">🦋</span>
+  <span class="butterfly" style="top:14%; animation-duration:32s; animation-delay:-20s; font-size:22px;">🐝</span>
+</div>
+
+<!-- ============ HUD ============ -->
+<header id="hud">
+  <div class="hud-group">
+    <button class="icon-btn" id="btn-home" title="Home" aria-label="Home">🏠</button>
+    <button class="icon-btn" id="btn-restart" title="Restart this mini-game" aria-label="Restart mini-game">🔁</button>
+    <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div class="hud-group">
+    <span class="hud-chip" id="hud-score">🥜 <span class="num" id="score">0</span></span>
+    <span class="hud-chip" id="hud-hearts" aria-label="Hearts">❤️❤️❤️</span>
+    <span class="hud-chip" id="hud-stars">⭐ <span id="stars">0</span>/7</span>
+  </div>
+  <div class="hud-group">
+    <button class="icon-btn" id="btn-voice" title="Voice on/off" aria-label="Voice" aria-pressed="true">🗣️</button>
+    <button class="icon-btn" id="btn-ambience" title="Forest sounds on/off" aria-label="Forest sounds" aria-pressed="false">🌿</button>
+    <button class="icon-btn" id="btn-mute" title="Mute (M)" aria-label="Mute" aria-pressed="true">🔊</button>
+  </div>
+</header>
+
+<!-- ============ journey trail ============ -->
+<div id="trail" aria-label="Journey to the lion">
+  <div id="trail-fill"></div>
+  <span class="trail-paw" style="left:18%">🐾</span>
+  <span class="trail-paw" style="left:38%">🐾</span>
+  <span class="trail-paw" style="left:58%">🐾</span>
+  <span class="trail-paw" style="left:78%">🐾</span>
+  <span id="trail-mouse">🐭</span>
+  <span id="trail-lion">🦁<span class="mini-net" id="mini-net"></span></span>
+</div>
+
+<!-- ============ screens ============ -->
+<main id="stage">
+
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="panel">
+      <h1 class="game-title">🌳 Escape the Forest!</h1>
+      <p class="tagline">🦁 Help the Lion &amp; Mouse! · “The Lion and the Mouse”</p>
+      <div class="story-strip">🐭 🌳 🕸️ 🦁</div>
+      <div class="howto">
+        😢 Oh no! The Lion is trapped in a net!<br>
+        🐭 Help the brave Mouse walk through the forest.<br>
+        ✅ Answer questions to move closer to the Lion.<br>
+        ❤️ Careful! A wrong answer loses one heart.<br>
+        🎉 Finish all 7 mini-games to set the Lion free!
+      </div>
+      <button class="btn btn-orange" id="btn-play">▶ Start the Rescue!</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="panel">
+      <div id="stage-head">
+        <span id="stage-name"></span>
+        <span id="q-counter"></span>
+      </div>
+      <div id="question-area"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <button class="btn btn-green" id="next-btn">Next ▶</button>
+    </div>
+  </section>
+
+  <!-- STAGE CLEAR -->
+  <section class="screen" id="screen-clear">
+    <div class="panel">
+      <h1 class="game-title" style="font-size:34px;">⭐ Mini-game Clear!</h1>
+      <div class="big-stars" id="clear-stars"></div>
+      <p class="prompt" id="clear-msg"></p>
+      <p class="tagline">The Mouse walks closer to the Lion… 🐭🐾</p>
+      <button class="btn btn-orange" id="btn-continue">Keep Going ▶</button>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="screen" id="screen-gameover">
+    <div class="panel">
+      <div class="trophy">😢</div>
+      <h1 class="game-title" style="font-size:32px;">Oh no! No hearts left!</h1>
+      <p class="tagline">The Lion still needs you. Keep trying! 💪</p>
+      <button class="btn btn-pink" id="btn-retry">💪 Try Again</button>
+    </div>
+  </section>
+
+  <!-- RESCUE -->
+  <section class="screen" id="screen-rescue">
+    <div class="panel">
+      <h1 class="game-title" style="font-size:32px;">🎉 You reached the Lion!</h1>
+      <div id="rescue-scene">
+        <span class="rescue-tree" style="left:0;">🌴</span>
+        <span class="rescue-tree" style="left:110px; font-size:60px; animation-delay:-2s;">🌳</span>
+        <span id="rescue-lion">🦁</span>
+        <div id="rescue-net"></div>
+        <span id="rescue-mouse">🐭</span>
+      </div>
+      <p class="prompt" id="rescue-text">The Mouse runs to help…</p>
+      <button class="btn btn-orange" id="btn-free" style="visibility:hidden;">🦷 Nibble the net!</button>
+      <button class="btn btn-green" id="btn-cert" style="display:none;">🏅 Get your certificate!</button>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="screen" id="screen-cert">
+    <div class="panel">
+      <div id="certificate">
+        <div class="trophy" style="font-size:64px;">🏅</div>
+        <p class="cert-sub">⭐ Certificate of Bravery ⭐</p>
+        <h2 id="cert-title">Forest Hero!</h2>
+        <p class="cert-sub">for helping the Lion and the Mouse<br>in “The Lion and the Mouse”</p>
+        <div class="stat-row">
+          <div class="stat-box"><div class="s-num" id="cert-score">0</div><div class="s-label">Points 🥜</div></div>
+          <div class="stat-box"><div class="s-num" id="cert-stars">0/7</div><div class="s-label">Stars ⭐</div></div>
+          <div class="stat-box"><div class="s-num" id="cert-acc">0%</div><div class="s-label">Accuracy 🎯</div></div>
+        </div>
+        <p class="cert-sub" style="font-size:22px;">🦁 “Thank you, my friend!” 🐭</p>
+      </div>
+      <button class="btn btn-orange" id="btn-play-again">🔁 Play Again</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+/* ============================================================
+   🌳 ESCAPE THE FOREST — game logic
+   Vanilla JS · Web Audio sound · SpeechSynthesis voice
+   ============================================================ */
+
+/* ================= QUESTION BANK (87 items total) ================= */
+
+const FEEDBACK_GOOD = ["Excellent! 🌟", "Amazing! 🎉", "Good idea! 💡", "Well done! 👏",
+  "Fantastic! 🥳", "You're helping the Lion! 🦁"];
+const FEEDBACK_BAD = "Keep trying! 💪";
+
+// --- Mini-game 1: Story Order (8 cards) ---
+const STORY_CARDS = [
+  { pic: "🐭🌳", text: "A mouse is in the forest." },
+  { pic: "🦁😱", text: "ROAR! A scary lion!" },
+  { pic: "🐭🙏", text: "“Excuse me! Please let go!”" },
+  { pic: "🦁💤", text: "The lion is sleepy." },
+  { pic: "🦁🕸️", text: "Oh no! The lion is trapped!" },
+  { pic: "🐭🦷", text: "The mouse helps!" },
+  { pic: "🦁🎉", text: "The lion is free!" },
+  { pic: "🦁❤️🐭", text: "Friends forever!" }
+];
+
+// --- Mini-game 2: Choose the Correct Sentence (8) ---
+const BANK_SENTENCE = [
+  { pic: "🐭", opts: ["It's got big ears.", "It's got three legs.", "It's angry and sleepy.", "It's got a long beak."], ans: "It's got big ears." },
+  { pic: "🦁", opts: ["It's got a big mouth.", "It's very small.", "It's got four ears.", "It hasn't got a tail."], ans: "It's got a big mouth." },
+  { pic: "🦁💤", opts: ["I'm sleepy.", "I'm angry.", "I'm a mouse.", "I'm small."], ans: "I'm sleepy." },
+  { pic: "🐭😊", opts: ["The mouse is happy.", "The mouse is angry.", "The mouse is big.", "The lion is small."], ans: "The mouse is happy." },
+  { pic: "🦁😠", opts: ["The lion is angry.", "The lion is happy.", "The lion is small.", "The lion is a bird."], ans: "The lion is angry." },
+  { pic: "🌳🌳🌳", opts: ["It's a forest.", "It's a house.", "It's a school.", "It's a beach."], ans: "It's a forest." },
+  { pic: "🐭👀", opts: ["It's got big eyes.", "It's got big teeth.", "It's got a big mouth.", "It's got six legs."], ans: "It's got big eyes." },
+  { pic: "🦁🦵", opts: ["It's got four legs.", "It's got two legs.", "It's got big ears.", "It's got a small mouth."], ans: "It's got four legs." }
+].map(q => ({ t: "mcq", pic: q.pic, prompt: "Choose the correct sentence!", opts: q.opts, ans: q.ans, stacked: true, sayAns: true }));
+
+// --- Mini-game 3: Who Says It? (8) ---
+const BANK_WHOSAYS = [
+  { line: "Excuse me! You've got my leg!", ans: "🐭 Mouse" },
+  { line: "OK, Mouse.", ans: "🦁 Lion" },
+  { line: "Goodbye, Mouse. I'm sleepy now.", ans: "🦁 Lion" },
+  { line: "Help me, please!", ans: "🦁 Lion" },
+  { line: "Thank you, Lion!", ans: "🐭 Mouse" },
+  { line: "Oh, no! R-O-O-O-A-R!", ans: "🐭 Mouse" },
+  { line: "Thank you, my friend!", ans: "🦁 Lion" },
+  { line: "You're welcome, Lion.", ans: "🐭 Mouse" }
+].map(q => ({ t: "mcq", bubble: q.line, prompt: "Who says it?", opts: ["🦁 Lion", "🐭 Mouse"], ans: q.ans, two: true, say: q.line }));
+
+// --- Mini-game 4: Complete the Sentence (8) ---
+const BANK_COMPLETE = [
+  { s: "It's got ______ ears.", pic: "🐭👂", ans: "big", opts: ["big", "three", "sad"] },
+  { s: "It's got a big ______.", pic: "🦁👄", ans: "mouth", opts: ["mouth", "happy", "small"] },
+  { s: "I'm ______.", pic: "🦁💤", ans: "sleepy", opts: ["sleepy", "mouth", "forest"] },
+  { s: "The lion is ______.", pic: "🦁😠", ans: "angry", opts: ["angry", "ears", "leg"] },
+  { s: "The mouse is ______.", pic: "🐭😊", ans: "happy", opts: ["happy", "mouth", "big"] },
+  { s: "The mouse is very ______.", pic: "🐭🤏", ans: "small", opts: ["small", "sleepy", "eyes"] },
+  { s: "Excuse me! You've got my ______.", pic: "🐭🦵", ans: "leg", opts: ["leg", "happy", "angry"] },
+  { s: "The mouse is ______. It helps the lion.", pic: "🐭💗", ans: "kind", opts: ["kind", "angry", "big"] }
+].map(q => ({ t: "fill", prompt: q.s, pic: q.pic, ans: q.ans, opts: q.opts }));
+
+// --- Mini-game 5: True or False (8) ---
+const BANK_TF = [
+  { pic: "🦁😊", s: "The lion is happy.", ans: "TRUE" },
+  { pic: "🐭", s: "The mouse is small.", ans: "TRUE" },
+  { pic: "🐭👀", s: "The mouse has got big eyes.", ans: "TRUE" },
+  { pic: "🦁", s: "The lion has got small ears.", ans: "TRUE" },
+  { pic: "🦁💤", s: "The lion is sleepy.", ans: "TRUE" },
+  { pic: "🐭😊", s: "The mouse is angry.", ans: "FALSE" },
+  { pic: "🦁🦵", s: "The lion has got three legs.", ans: "FALSE" },
+  { pic: "🐭🤏", s: "The mouse is very big.", ans: "FALSE" }
+].map(q => ({ t: "mcq", pic: q.pic, prompt: q.s, opts: ["✅ TRUE", "❌ FALSE"], ans: q.ans === "TRUE" ? "✅ TRUE" : "❌ FALSE", two: true, say: q.s }));
+
+// --- Mini-game 6: Memory Match (10 pairs) ---
+const MEMORY_PAIRS = [
+  ["🦁", "lion"], ["🐭", "mouse"], ["👂", "ears"], ["👀", "eyes"], ["👄", "mouth"],
+  ["🦵", "leg"], ["😊", "happy"], ["😠", "angry"], ["😴", "sleepy"], ["💗", "kind"]
+];
+
+// --- Mini-game 7: Forest Quiz Wheel banks ---
+const WHEEL_VOCAB = [
+  { pic: "🦁", ans: "lion", opts: ["lion", "mouse", "forest"] },
+  { pic: "🐭", ans: "mouse", opts: ["mouse", "lion", "leg"] },
+  { pic: "🌳🌳", ans: "forest", opts: ["forest", "mouth", "eyes"] },
+  { pic: "👂", ans: "ears", opts: ["ears", "eyes", "legs"] },
+  { pic: "👀", ans: "eyes", opts: ["eyes", "ears", "mouth"] },
+  { pic: "👄", ans: "mouth", opts: ["mouth", "leg", "ears"] },
+  { pic: "🦵", ans: "leg", opts: ["leg", "mouth", "lion"] },
+  { pic: "😊", ans: "happy", opts: ["happy", "angry", "sleepy"] },
+  { pic: "😠", ans: "angry", opts: ["angry", "happy", "small"] },
+  { pic: "😴", ans: "sleepy", opts: ["sleepy", "big", "kind"] }
+].map(q => ({ t: "mcq", pic: q.pic, prompt: "What is it?", opts: q.opts, ans: q.ans, sayAns: true }));
+
+const WHEEL_GRAMMAR = [
+  { s: "It's got ______ eyes.", pic: "🐭👀", ans: "big", opts: ["big", "roar", "happy"] },
+  { s: "______ got a big mouth.", pic: "🦁", ans: "It's", opts: ["It's", "I'm", "You"] },
+  { s: "It's got two big ______.", pic: "🐭👂", ans: "ears", opts: ["ears", "mouths", "forests"] },
+  { s: "I'm ______.", pic: "😴", ans: "sleepy", opts: ["sleepy", "mouse", "forest"] },
+  { s: "The lion ______ angry.", pic: "🦁😠", ans: "is", opts: ["is", "are", "am"] },
+  { s: "It's ______ a long tail.", pic: "🦁", ans: "got", opts: ["got", "get", "go"] },
+  { s: "______ me! You've got my leg!", pic: "🐭🙏", ans: "Excuse", opts: ["Excuse", "Angry", "Big"] },
+  { s: "Help ______, please!", pic: "🦁🕸️", ans: "me", opts: ["me", "it", "ears"] }
+].map(q => ({ t: "fill", prompt: q.s, pic: q.pic, ans: q.ans, opts: q.opts }));
+
+const WHEEL_STORY = [
+  { q: "Who is very small?", opts: ["the mouse", "the lion", "the forest"], ans: "the mouse" },
+  { q: "Who has got a very big mouth?", opts: ["the lion", "the mouse", "the butterfly"], ans: "the lion" },
+  { q: "Who is trapped in the net?", opts: ["the lion", "the mouse", "the tree"], ans: "the lion" },
+  { q: "Who helps the lion?", opts: ["the mouse", "a bird", "a fox"], ans: "the mouse" },
+  { q: "Where are the lion and the mouse?", opts: ["in the forest", "at school", "at the beach"], ans: "in the forest" },
+  { q: "Is the lion kind?", opts: ["Yes, he is.", "No, he isn't."], ans: "Yes, he is.", two: true },
+  { q: "What does the mouse say first?", opts: ["“Excuse me!”", "“Goodbye!”", "“ROAR!”"], ans: "“Excuse me!”" },
+  { q: "At the end, the lion and the mouse are ______.", opts: ["friends", "angry", "sad"], ans: "friends" }
+].map(q => ({ t: "mcq", prompt: q.q, pic: "📖", opts: q.opts, ans: q.ans, two: q.two, sayAns: true }));
+
+const WHEEL_LISTEN = [
+  { w: "lion", opts: ["lion", "mouse", "leg"] },
+  { w: "mouse", opts: ["mouse", "mouth", "lion"] },
+  { w: "forest", opts: ["forest", "four", "friend"] },
+  { w: "sleepy", opts: ["sleepy", "small", "scary"] },
+  { w: "angry", opts: ["angry", "happy", "ears"] },
+  { w: "happy", opts: ["happy", "angry", "help"] },
+  { w: "mouth", opts: ["mouth", "mouse", "small"] },
+  { w: "ears", opts: ["ears", "eyes", "legs"] }
+].map(q => ({ t: "mcq", listen: q.w, prompt: "👂 Listen! Which word do you hear?", opts: q.opts, ans: q.w, sayAns: true }));
+
+const WHEEL_SPEAK = [
+  "It's got big ears.", "It's got a big mouth.", "I'm sleepy.",
+  "The lion is angry.", "The mouse is kind.", "Please help me!", "Excuse me!"
+].map(s => ({ t: "speak", text: s }));
+
+const WHEEL_CATS = [
+  { name: "Vocabulary", icon: "🍌", bank: WHEEL_VOCAB },
+  { name: "Grammar",    icon: "🧩", bank: WHEEL_GRAMMAR },
+  { name: "Story",      icon: "📖", bank: WHEEL_STORY },
+  { name: "Speaking",   icon: "🎤", bank: WHEEL_SPEAK },
+  { name: "Listening",  icon: "👂", bank: WHEEL_LISTEN }
+];
+
+// --- the 7 mini-games of the journey ---
+const STAGES = [
+  { name: "Story Order",           icon: "📖", type: "order" },
+  { name: "Choose the Sentence",   icon: "💬", items: BANK_SENTENCE },
+  { name: "Who Says It?",          icon: "🗣️", items: BANK_WHOSAYS },
+  { name: "Complete the Sentence", icon: "🧩", items: BANK_COMPLETE },
+  { name: "True or False",         icon: "✅", items: BANK_TF },
+  { name: "Memory Match",          icon: "🃏", type: "memory" },
+  { name: "Forest Quiz Wheel",     icon: "🎡", type: "wheel", spins: 8 }
+];
+
+/* ================= SOUND ENGINE (Web Audio API) ================= */
+
+class SoundFX {
+  constructor() { this.ctx = null; this.master = null; this.muted = false; this.ambienceOn = false; this._ambTimer = null; }
+  /** Lazily create the AudioContext after a user gesture. */
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.8;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  }
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.8; }
+  note(freq, start, dur, type, vol, glideTo) {
+    const c = this.ensure(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    const t = c.currentTime + start;
+    o.frequency.setValueAtTime(freq, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(this.master);
+    o.start(t); o.stop(t + dur);
+  }
+  /** White-noise burst (used for roar texture + cheering). */
+  noise(start, dur, vol, filterFreq) {
+    const c = this.ensure(); if (!c) return;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filterFreq || 900;
+    const g = c.createGain();
+    const t = c.currentTime + start;
+    g.gain.setValueAtTime(vol || 0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t); src.stop(t + dur);
+  }
+  click()   { this.note(500, 0, .08, "sine", .18); }
+  sparkleFx() { this.note(880, 0, .12); this.note(1174, .09, .14); this.note(1568, .18, .28, "sine", .18); }
+  softPop() { this.note(300, 0, .12, "sine", .18, 180); }
+  squeak()  { this.note(1000, 0, .09, "sine", .2, 1500); this.note(1400, .1, .12, "sine", .18, 900); }
+  roar() {
+    this.note(110, 0, .8, "sawtooth", .3, 60);
+    this.note(75, .05, .9, "sawtooth", .25, 50);
+    this.noise(0, .9, .3, 500);
+  }
+  cheer() {
+    [523, 659, 784, 1046].forEach((f, i) => this.note(f, i * .14, .3, "triangle", .22));
+    for (let i = 0; i < 8; i++) this.noise(.1 + i * .12, .1, .12, 2400 + Math.random() * 1200);
+    this.note(784, .7, .5, "triangle", .2); this.note(1046, .8, .6, "triangle", .2);
+  }
+  sad() { [400, 330, 260, 200].forEach((f, i) => this.note(f, i * .22, .32, "triangle", .2)); }
+  drag() { this.note(390, 0, .07, "triangle", .15); }
+  drop() { this.note(300, 0, .08, "triangle", .18); this.note(240, .07, .1, "triangle", .15); }
+  spinTick() { this.note(700, 0, .04, "square", .07); }
+  /** Gentle looping forest ambience: random soft bird chirps. */
+  setAmbience(on) {
+    this.ambienceOn = on;
+    clearInterval(this._ambTimer);
+    if (on) {
+      this.ensure();
+      this._ambTimer = setInterval(() => {
+        if (this.muted || !this.ambienceOn) return;
+        const base = 1400 + Math.random() * 1400;
+        this.note(base, 0, .1, "sine", .045, base * 1.4);
+        if (Math.random() < .5) this.note(base * 1.2, .14, .09, "sine", .04, base);
+      }, 2600 + Math.random() * 1500);
+    }
+  }
+}
+const sfx = new SoundFX();
+
+/* ================= VOICE (SpeechSynthesis API) ================= */
+
+const Voice = {
+  enabled: true,
+  say(text, rate) {
+    if (!this.enabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB"; u.rate = rate || 0.82; u.pitch = 1.1;
+    const en = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.indexOf("en") === 0);
+    if (en) u.voice = en;
+    window.speechSynthesis.speak(u);
+  },
+  stop() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+};
+if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+/* ================= HELPERS ================= */
+
+const $ = id => document.getElementById(id);
+
+/** Fisher–Yates shuffle → new array. */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * A no-repeat question drawer: hands out every item once (shuffled)
+ * before any item can appear again.
+ */
+class Deck {
+  constructor(items) { this.items = items; this.queue = []; }
+  draw() {
+    if (!this.queue.length) this.queue = shuffle(this.items);
+    return this.queue.pop();
+  }
+}
+
+function sparklesAt(el) {
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.textContent = ["✨", "⭐", "💫"][i % 3];
+    s.style.left = (r.left + r.width / 2) + "px";
+    s.style.top = (r.top + r.height / 2) + "px";
+    s.style.setProperty("--dx", (Math.cos(i / 8 * 6.283) * 90) + "px");
+    s.style.setProperty("--dy", (Math.sin(i / 8 * 6.283) * 90 - 30) + "px");
+    document.body.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+}
+
+function confettiRain(n) {
+  const bits = ["🎉", "⭐", "🎊", "🍃", "🦁", "🐭", "✨", "🌺"];
+  for (let i = 0; i < (n || 30); i++) {
+    const s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = bits[Math.floor(Math.random() * bits.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = (2.4 + Math.random() * 2.6) + "s";
+    s.style.animationDelay = (Math.random() * 1) + "s";
+    document.body.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+}
+
+function scorePop(el, text) {
+  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
+  const s = document.createElement("span");
+  s.className = "score-pop";
+  s.textContent = text;
+  s.style.left = (r.left + r.width / 2 - 20) + "px";
+  s.style.top = (r.top - 8) + "px";
+  document.body.appendChild(s);
+  s.addEventListener("animationend", () => s.remove());
+}
+
+/* ================= GAME CONTROLLER ================= */
+
+class Game {
+  constructor() {
+    this.score = 0;
+    this.hearts = 3;
+    this.combo = 0;
+    this.starsEarned = 0;
+    this.totalCorrect = 0;
+    this.totalAnswered = 0;
+    this.stageIndex = 0;
+    this.items = [];
+    this.itemIndex = 0;
+    this.mistakes = 0;
+    this.answered = false;
+    this.phase = "home";
+    // wheel state
+    this.spinsDone = 0;
+    this.wheelDecks = WHEEL_CATS.map(c => new Deck(c.bank));
+    this.wheelAngle = 0;
+    // memory state
+    this.memFirst = null;
+    this.memLock = false;
+    this.memMatched = 0;
+  }
+
+  showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+  }
+
+  /** HUD + journey trail (mouse walks toward the lion). */
+  updateHUD() {
+    $("score").textContent = this.score;
+    $("hud-hearts").textContent = "❤️".repeat(this.hearts) + "🖤".repeat(Math.max(0, 3 - this.hearts));
+    $("stars").textContent = this.starsEarned;
+    const st = STAGES[this.stageIndex] || {};
+    const total = st.type === "wheel" ? st.spins : st.type === "memory" ? MEMORY_PAIRS.length
+      : st.type === "order" ? STORY_CARDS.length : (this.items.length || 1);
+    const done = st.type === "wheel" ? this.spinsDone : st.type === "memory" ? this.memMatched
+      : st.type === "order" ? (this._orderLocked || 0) : this.itemIndex;
+    const frac = this.phase === "victory" ? 1 : (this.stageIndex + Math.min(1, done / total)) / STAGES.length;
+    $("trail-fill").style.width = (frac * 100) + "%";
+    $("trail-mouse").style.left = "max(18px, " + (frac * 92) + "%)";
+  }
+
+  /* ---------- flow ---------- */
+  start() { this.startStage(0); }
+
+  startStage(i) {
+    Voice.stop();
+    this.stageIndex = i;
+    this.itemIndex = 0;
+    this.mistakes = 0;
+    this.spinsDone = 0;
+    this.memMatched = 0;
+    this._orderLocked = 0;
+    this.phase = "stage";
+    const st = STAGES[i];
+    this.items = st.items ? shuffle(st.items) : [];
+    $("stage-name").textContent = st.icon + " Mini-game " + (i + 1) + ": " + st.name;
+    this.showScreen("screen-game");
+    if (st.type === "order") this.renderOrder();
+    else if (st.type === "memory") this.renderMemory();
+    else if (st.type === "wheel") this.renderWheel();
+    else this.nextQuestion(true);
+    this.updateHUD();
+  }
+
+  restartStage() {
+    if (this.phase !== "stage") return;
+    sfx.click();
+    this.startStage(this.stageIndex);
+  }
+
+  nextQuestion(first) {
+    if (!first) this.itemIndex++;
+    this.updateHUD();
+    const st = STAGES[this.stageIndex];
+    if (st.type === "wheel") { this.renderWheel(); return; }
+    if (this.itemIndex >= this.items.length) { this.stageClear(); return; }
+    this.prepareQuestionUI("Question " + (this.itemIndex + 1) + " / " + this.items.length);
+    this.renderItem(this.items[this.itemIndex]);
+  }
+
+  prepareQuestionUI(counterText) {
+    this.answered = false;
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("next-btn").classList.remove("show");
+    $("q-counter").textContent = counterText;
+    $("question-area").innerHTML = "";
+  }
+
+  /** Route an item to its renderer. */
+  renderItem(item) {
+    if (item.t === "fill") this.renderFill(item);
+    else if (item.t === "speak") this.renderSpeak(item);
+    else this.renderMCQ(item);
+  }
+
+  /* ---------- renderers ---------- */
+
+  /** Multiple choice (sentences, who-says-it, true/false, wheel questions). */
+  renderMCQ(item) {
+    const area = $("question-area");
+    let html = "";
+    html += '<p class="prompt">' + item.prompt + "</p>";
+    if (item.bubble) html += '<div class="speech-bubble">“' + item.bubble + '”</div><br>';
+    else if (item.pic && !item.listen) html += '<div class="big-pic">' + item.pic + "</div>";
+    if (item.listen) html += '<button class="speak-btn mega" data-say="' + item.listen + '">🔊 Play the word</button>';
+    else html += '<button class="speak-btn" data-say="' + (item.say || item.prompt).replace(/"/g, "&quot;") + '">🔊 Listen</button>';
+    area.innerHTML = html;
+    const box = document.createElement("div");
+    box.className = "options" + (item.stacked ? " stacked" : item.two || item.opts.length === 2 ? " two" : "");
+    shuffle(item.opts).forEach((word, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.value = word;
+      b.innerHTML = word + '<span class="key-hint">key ' + (i + 1) + "</span>";
+      b.addEventListener("click", () => this.answer(b, word === item.ans, item.ans, item));
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    this.wireSpeak(area);
+    Voice.say(item.listen ? item.listen : (item.say || item.prompt));
+  }
+
+  /** Complete-the-sentence: tap (or drag) the missing word into the blank. */
+  renderFill(item) {
+    const area = $("question-area");
+    area.innerHTML =
+      '<p class="prompt" id="fill-sentence">' +
+      item.prompt.replace("______", '<span class="blank" id="fill-blank">&nbsp;&nbsp;&nbsp;</span>') + "</p>" +
+      (item.pic ? '<div class="big-pic">' + item.pic + "</div>" : "") +
+      '<button class="speak-btn" data-say="' + item.prompt.replace("______", "mmm") + '">🔊 Listen</button>' +
+      '<p class="tagline" style="margin-bottom:6px;">👇 Tap or drag the missing word!</p>' +
+      '<div class="chips" id="fill-chips"></div>';
+    const chipsBox = $("fill-chips");
+    const blank = $("fill-blank");
+    const tryWord = (chip, word) => {
+      if (this.answered) return;
+      const ok = word === item.ans;
+      if (ok) blank.textContent = " " + word + " ";
+      chip.classList.add(ok ? "correct" : "wrong");
+      this.answer(chip, ok, item.ans, item);
+      if (!ok) chip.classList.add("shake");
+    };
+    shuffle(item.opts).forEach((word, i) => {
+      const c = document.createElement("button");
+      c.className = "chip";
+      c.textContent = word;
+      c.draggable = true;
+      c.dataset.value = word;
+      c.addEventListener("click", () => tryWord(c, word));
+      c.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", word); sfx.drag(); });
+      chipsBox.appendChild(c);
+    });
+    blank.addEventListener("dragover", e => e.preventDefault());
+    blank.addEventListener("drop", e => {
+      e.preventDefault();
+      const w = e.dataTransfer.getData("text/plain");
+      const chip = [...chipsBox.children].find(c => c.dataset.value === w);
+      if (chip) { sfx.drop(); tryWord(chip, w); }
+    });
+    this.wireSpeak(area);
+    Voice.say(item.prompt.replace("______", "mmm"));
+  }
+
+  /** Speaking challenge: hear the model, repeat it aloud. */
+  renderSpeak(item) {
+    const area = $("question-area");
+    area.innerHTML =
+      '<p class="prompt">🎤 Say it like the Mouse!</p>' +
+      '<div class="speech-bubble">“' + item.text + '”</div><br>' +
+      '<button class="speak-btn mega" data-say="' + item.text + '">🔊 Listen again</button>' +
+      '<div class="options two" style="margin-top:10px;">' +
+      '<button class="opt" id="speak-done">🎤 I said it!<span class="key-hint">key 1</span></button>' +
+      '<button class="opt" id="speak-again">🔁 One more time<span class="key-hint">key 2</span></button></div>';
+    this.wireSpeak(area);
+    Voice.say(item.text);
+    $("speak-again").addEventListener("click", () => { sfx.click(); Voice.say(item.text); });
+    $("speak-done").addEventListener("click", () => {
+      if (this.answered) return;
+      this.answer($("speak-done"), true, item.text, item);
+    });
+  }
+
+  /** Mini-game 1 — put the 8 story cards in order. */
+  renderOrder() {
+    this.prepareQuestionUI("Put the story in order!");
+    this._orderState = new Array(STORY_CARDS.length).fill(null); // card index per slot
+    this._orderLockedSet = new Set();
+    this._poolOrder = shuffle(STORY_CARDS.map((c, i) => i));     // scrambled display order
+    if (this._poolOrder.every((v, i) => v === i)) this._poolOrder.reverse();
+    const area = $("question-area");
+    area.innerHTML =
+      '<p class="prompt">📖 Tap the cards in story order — first things first!</p>' +
+      '<button class="speak-btn" data-say="Put the story in the correct order. What happens first?">🔊 Listen</button>' +
+      '<div id="order-slots"></div><div id="order-pool"></div>' +
+      '<button class="btn btn-green" id="order-check">✔ Check</button>';
+    this.wireSpeak(area);
+    this._paintOrder();
+    $("order-check").addEventListener("click", () => this.checkOrder());
+    Voice.say("Put the story in the correct order. What happens first?");
+  }
+
+  _paintOrder() {
+    const slots = $("order-slots"), pool = $("order-pool");
+    slots.innerHTML = ""; pool.innerHTML = "";
+    this._orderState.forEach((cardIdx, s) => {
+      const d = document.createElement("div");
+      d.className = "slot";
+      if (cardIdx === null) d.innerHTML = '<span class="slot-num">' + (s + 1) + "</span>";
+      else {
+        const c = STORY_CARDS[cardIdx];
+        const locked = this._orderLockedSet.has(cardIdx);
+        const card = document.createElement("button");
+        card.className = "story-card in-slot" + (locked ? " locked" : "");
+        card.innerHTML = '<span class="sc-pic">' + c.pic + "</span>" + c.text;
+        if (!locked) card.addEventListener("click", () => { sfx.drag(); this._orderState[s] = null; this._paintOrder(); });
+        d.appendChild(card);
+      }
+      slots.appendChild(d);
+    });
+    const placed = new Set(this._orderState.filter(x => x !== null));
+    this._poolOrder.forEach(i => {
+      const c = STORY_CARDS[i];
+      if (placed.has(i)) return;
+      const card = document.createElement("button");
+      card.className = "story-card";
+      card.innerHTML = '<span class="sc-pic">' + c.pic + "</span>" + c.text;
+      card.addEventListener("click", () => {
+        const empty = this._orderState.indexOf(null);
+        if (empty >= 0) { sfx.drop(); this._orderState[empty] = i; this._paintOrder(); }
+      });
+      pool.appendChild(card);
+    });
+    if (!pool.children.length) pool.innerHTML = '<span class="tagline">All cards placed — press Check ✔</span>';
+  }
+
+  /** Check story order: lock correct cards, bounce wrong ones back. */
+  checkOrder() {
+    sfx.click();
+    if (this._orderState.some(x => x === null)) {
+      $("feedback").textContent = "Fill all 8 boxes first! 👆";
+      return;
+    }
+    let newLocks = 0, wrong = 0;
+    this._orderState.forEach((cardIdx, s) => {
+      if (cardIdx === s) {
+        if (!this._orderLockedSet.has(cardIdx)) { this._orderLockedSet.add(cardIdx); newLocks++; }
+      } else { wrong++; this._orderState[s] = null; }
+    });
+    this._orderLocked = this._orderLockedSet.size;
+    this.totalAnswered += newLocks + (wrong ? 1 : 0);
+    this.totalCorrect += newLocks;
+    if (newLocks) {
+      this.score += newLocks * 10;
+      scorePop($("order-slots"), "+" + newLocks * 10);
+      sfx.sparkleFx();
+    }
+    this._paintOrder();
+    if (wrong) {
+      this.loseHeart();
+      if (this.hearts <= 0) return;
+      $("feedback").textContent = FEEDBACK_BAD + " The green cards are correct!";
+      $("feedback").className = "feedback bad";
+      $("order-slots").classList.add("shake");
+      setTimeout(() => $("order-slots").classList.remove("shake"), 500);
+      sfx.softPop();
+    } else {
+      $("feedback").textContent = "Perfect story! 🎉";
+      $("feedback").className = "feedback good";
+      Voice.say("Well done! The story is in order!");
+      setTimeout(() => this.stageClear(), 900);
+    }
+    this.updateHUD();
+  }
+
+  /** Mini-game 6 — memory match (picture ↔ word). */
+  renderMemory() {
+    this.prepareQuestionUI("Find all " + MEMORY_PAIRS.length + " pairs!");
+    this.memFirst = null; this.memLock = false; this.memMatched = 0;
+    const area = $("question-area");
+    area.innerHTML =
+      '<p class="prompt">🃏 Flip two cards. Match the picture and the word!</p>' +
+      '<button class="speak-btn" data-say="Flip two cards. Match the picture and the word!">🔊 Listen</button>' +
+      '<div id="memory-grid"></div>';
+    this.wireSpeak(area);
+    const cards = [];
+    MEMORY_PAIRS.forEach(([pic, word], pairId) => {
+      cards.push({ pairId, face: pic, isPic: true, word });
+      cards.push({ pairId, face: word, isPic: false, word });
+    });
+    const grid = $("memory-grid");
+    shuffle(cards).forEach(cd => {
+      const b = document.createElement("button");
+      b.className = "mem-card";
+      b.dataset.pair = cd.pairId;
+      b.setAttribute("aria-label", "card");
+      b.innerHTML = '<div class="mem-inner"><div class="mem-face mem-front">🍃</div>' +
+        '<div class="mem-face mem-back' + (cd.isPic ? " pic" : "") + '">' + cd.face + "</div></div>";
+      b.addEventListener("click", () => this.flipMemory(b, cd));
+      grid.appendChild(b);
+    });
+    Voice.say("Flip two cards. Match the picture and the word!");
+  }
+
+  flipMemory(card, data) {
+    if (this.memLock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+    sfx.click();
+    card.classList.add("flipped");
+    Voice.say(data.word);
+    if (!this.memFirst) { this.memFirst = { card, data }; return; }
+    const first = this.memFirst;
+    this.memFirst = null;
+    this.memLock = true;
+    this.totalAnswered++;
+    if (first.data.pairId === data.pairId) {
+      this.totalCorrect++;
+      setTimeout(() => {
+        first.card.classList.add("matched"); card.classList.add("matched");
+        this.memMatched++;
+        this.score += 10;
+        this.combo++;
+        scorePop(card, "+10");
+        sfx.sparkleFx();
+        sparklesAt(card);
+        $("feedback").textContent = FEEDBACK_GOOD[Math.floor(Math.random() * FEEDBACK_GOOD.length)];
+        $("feedback").className = "feedback good";
+        this.memLock = false;
+        this.updateHUD();
+        if (this.memMatched === MEMORY_PAIRS.length) setTimeout(() => this.stageClear(), 800);
+      }, 500);
+    } else {
+      setTimeout(() => {
+        first.card.classList.remove("flipped"); card.classList.remove("flipped");
+        $("feedback").textContent = FEEDBACK_BAD;
+        $("feedback").className = "feedback bad";
+        sfx.softPop();
+        this.memLock = false;
+      }, 900);
+    }
+  }
+
+  /** Mini-game 7 — the spinning quiz wheel. */
+  renderWheel() {
+    const st = STAGES[this.stageIndex];
+    if (this.spinsDone >= st.spins) { this.stageClear(); return; }
+    this.prepareQuestionUI("Spin " + (this.spinsDone + 1) + " / " + st.spins);
+    const area = $("question-area");
+    area.innerHTML =
+      '<p class="prompt">🎡 Spin the Forest Wheel!</p>' +
+      '<div id="wheel-wrap"><div id="wheel-pointer">🔻</div><div id="wheel"></div>' +
+      '<div id="wheel-hub">🌰</div></div>' +
+      '<button class="btn btn-orange" id="btn-spin">🌀 SPIN!</button>';
+    const wheel = $("wheel");
+    // place the 5 category icons around the wheel
+    WHEEL_CATS.forEach((c, i) => {
+      const seg = document.createElement("span");
+      seg.className = "wseg";
+      const ang = (i * 72 + 36) * Math.PI / 180;
+      seg.style.transform = "rotate(" + (i * 72 + 36 - 90) + "deg) translate(92px, -14px)";
+      seg.textContent = c.icon;
+      void ang;
+      wheel.appendChild(seg);
+    });
+    wheel.style.transform = "rotate(" + this.wheelAngle + "deg)";
+    $("btn-spin").addEventListener("click", () => this.spinWheel());
+    Voice.say("Spin the wheel!");
+  }
+
+  spinWheel() {
+    const btn = $("btn-spin");
+    btn.disabled = true;
+    sfx.click();
+    const extra = 1440 + Math.floor(Math.random() * 360);
+    this.wheelAngle += extra;
+    $("wheel").style.transform = "rotate(" + this.wheelAngle + "deg)";
+    let ticks = 0;
+    const tickTimer = setInterval(() => { sfx.spinTick(); if (++ticks > 14) clearInterval(tickTimer); }, 180);
+    setTimeout(() => {
+      clearInterval(tickTimer);
+      // pointer sits at top (270° in conic terms): work out the landed segment
+      const landed = ((360 - (this.wheelAngle % 360)) % 360);
+      const segIdx = Math.floor(landed / 72) % WHEEL_CATS.length;
+      const cat = WHEEL_CATS[segIdx];
+      this.spinsDone++;
+      const item = this.wheelDecks[segIdx].draw();
+      this._wheelItem = item;
+      this.prepareQuestionUI("Spin " + this.spinsDone + " / " + STAGES[this.stageIndex].spins + " · " + cat.name);
+      const tag = '<span class="wheel-cat-tag">' + cat.icon + " " + cat.name + "</span><br>";
+      Voice.say(cat.name + "!");
+      setTimeout(() => {
+        this.renderItem(item);
+        $("question-area").insertAdjacentHTML("afterbegin", tag);
+      }, 650);
+    }, 3400);
+  }
+
+  wireSpeak(container) {
+    container.querySelectorAll(".speak-btn").forEach(b => {
+      b.addEventListener("click", () => { sfx.click(); Voice.say(b.dataset.say); });
+    });
+  }
+
+  /* ---------- answering & hearts ---------- */
+
+  /** Shared answer handler: scoring, combo, hearts, feedback, voice. */
+  answer(el, isCorrect, correctText, item) {
+    if (this.answered) return;
+    this.answered = true;
+    this.totalAnswered++;
+    document.querySelectorAll(".opt, .chip").forEach(b => {
+      b.disabled = true;
+      if (b.dataset && b.dataset.value === correctText) b.classList.add("correct");
+      else if (b === el && !isCorrect) b.classList.add("wrong");
+      else if (b !== el) b.classList.add("faded");
+    });
+    const fb = $("feedback");
+    if (isCorrect) {
+      this.totalCorrect++;
+      this.combo++;
+      let gained = 10;
+      let extra = "";
+      if (this.combo >= 3) { gained += 5; extra = " 🔥 Combo +5!"; }
+      this.score += gained;
+      if (el) { el.classList.add("correct"); sparklesAt(el); scorePop(el, "+" + gained); }
+      sfx.sparkleFx();
+      fb.textContent = FEEDBACK_GOOD[Math.floor(Math.random() * FEEDBACK_GOOD.length)] + extra;
+      fb.className = "feedback good";
+      if (item && item.t !== "speak") Voice.say((item.sayAns ? correctText + "! " : "") + "Well done!");
+    } else {
+      this.combo = 0;
+      sfx.softPop();
+      if (el) el.classList.add("shake");
+      fb.textContent = FEEDBACK_BAD + " The answer is: " + correctText;
+      fb.className = "feedback bad";
+      Voice.say("The answer is " + correctText.replace(/[✅❌🦁🐭“”]/g, ""));
+      this.loseHeart();
+      if (this.hearts <= 0) return;
+    }
+    this.updateHUD();
+    const nb = $("next-btn");
+    const st = STAGES[this.stageIndex];
+    const last = st.type !== "wheel" && this.itemIndex >= this.items.length - 1;
+    nb.textContent = st.type === "wheel"
+      ? (this.spinsDone >= st.spins ? "Finish 🏁" : "Spin again 🎡")
+      : (last ? "Finish 🏁" : "Next ▶");
+    nb.classList.add("show");
+    nb.focus({ preventScroll: true });
+  }
+
+  loseHeart() {
+    this.hearts--;
+    this.updateHUD();
+    if (this.hearts <= 0) {
+      this.phase = "over";
+      setTimeout(() => { Voice.stop(); this.showScreen("screen-gameover"); sfx.sad(); Voice.say("Oh no! Try again!"); }, 1100);
+    }
+  }
+
+  /* ---------- stage clear / rescue / certificate ---------- */
+
+  stageClear() {
+    Voice.stop();
+    this.phase = "clear";
+    this.starsEarned++;
+    this.updateHUD();
+    if (this.stageIndex >= STAGES.length - 1) { this.rescue(); return; }
+    $("clear-stars").innerHTML = '<span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>';
+    $("clear-msg").textContent = STAGES[this.stageIndex].name + " complete! Score: " + this.score;
+    this.showScreen("screen-clear");
+    sfx.cheer();
+    confettiRain(18);
+    Voice.say("Mini game clear! " + FEEDBACK_GOOD[Math.floor(Math.random() * FEEDBACK_GOOD.length)].replace(/[^a-zA-Z! ']/g, ""));
+  }
+
+  /** Final rescue scene: mouse runs in, nibbles the net, lion goes free. */
+  rescue() {
+    this.phase = "victory";
+    this.updateHUD();
+    this.showScreen("screen-rescue");
+    $("rescue-net").classList.remove("broken");
+    $("rescue-mouse").classList.remove("arrived");
+    $("rescue-lion").classList.remove("free");
+    $("btn-free").style.visibility = "hidden";
+    $("btn-cert").style.display = "none";
+    $("rescue-text").textContent = "The Mouse runs to help…";
+    sfx.squeak();
+    Voice.say("You reached the lion! Help the mouse break the net!");
+    setTimeout(() => {
+      $("rescue-mouse").classList.add("arrived");
+      setTimeout(() => { $("btn-free").style.visibility = "visible"; }, 2200);
+    }, 300);
+  }
+
+  freeTheLion() {
+    sfx.click();
+    $("btn-free").style.visibility = "hidden";
+    $("rescue-text").textContent = "Nibble nibble nibble… 🦷";
+    sfx.squeak();
+    setTimeout(() => {
+      $("rescue-net").classList.add("broken");
+      $("mini-net").style.display = "none";
+      sfx.roar();
+      setTimeout(() => {
+        $("rescue-lion").classList.add("free");
+        $("rescue-text").textContent = "🦁 “Thank you, my friend!” 🐭 “You're welcome, Lion!”";
+        sfx.cheer();
+        confettiRain(46);
+        Voice.say("The lion is free! Thank you, my friend! You're welcome, Lion! Hooray!");
+        $("btn-cert").style.display = "";
+      }, 1000);
+    }, 900);
+  }
+
+  /** Certificate title depends on accuracy. */
+  showCertificate() {
+    const acc = this.totalAnswered ? Math.round(this.totalCorrect / this.totalAnswered * 100) : 0;
+    $("cert-title").textContent = acc >= 90 ? "🌟 Forest Hero! 🌟" : acc >= 70 ? "💚 Great Helper! 💚" : "🌱 Excellent Explorer! 🌱";
+    $("cert-score").textContent = this.score;
+    $("cert-stars").textContent = this.starsEarned + "/7";
+    $("cert-acc").textContent = acc + "%";
+    this.showScreen("screen-cert");
+    sfx.cheer();
+    confettiRain(24);
+    Voice.say("Congratulations! You are a " +
+      (acc >= 90 ? "Forest Hero" : acc >= 70 ? "Great Helper" : "Excellent Explorer") + "!");
+  }
+
+  retry() {
+    this.hearts = 3;
+    this.phase = "stage";
+    this.startStage(this.stageIndex);
+  }
+
+  resetAll() {
+    this.score = 0; this.hearts = 3; this.combo = 0;
+    this.starsEarned = 0; this.totalCorrect = 0; this.totalAnswered = 0;
+    this.stageIndex = 0; this.itemIndex = 0; this.spinsDone = 0; this.memMatched = 0;
+    this.phase = "home";
+    $("mini-net").style.display = "";
+    this.updateHUD();
+    $("trail-fill").style.width = "0%";
+    $("trail-mouse").style.left = "0%";
+    this.showScreen("screen-home");
+  }
+}
+
+/* ================= BOOT & WIRING ================= */
+
+const game = new Game();
+window.game = game; // console access for teachers / debugging
+
+function wire(id, fn) { $(id).addEventListener("click", fn); }
+
+wire("btn-play", () => { sfx.ensure(); sfx.click(); game.start(); });
+wire("btn-home", () => { sfx.click(); Voice.stop(); game.resetAll(); });
+wire("btn-restart", () => game.restartStage());
+wire("next-btn", () => { sfx.click(); game.nextQuestion(false); });
+wire("btn-continue", () => { sfx.click(); game.startStage(game.stageIndex + 1); });
+wire("btn-retry", () => { sfx.click(); game.retry(); });
+wire("btn-free", () => game.freeTheLion());
+wire("btn-cert", () => { sfx.click(); game.showCertificate(); });
+wire("btn-play-again", () => { sfx.click(); game.resetAll(); });
+
+wire("btn-fullscreen", () => {
+  sfx.click();
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+wire("btn-mute", () => {
+  const b = $("btn-mute");
+  const nowOn = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", nowOn);
+  b.textContent = nowOn ? "🔊" : "🔇";
+  sfx.setMuted(!nowOn);
+  Voice.enabled = nowOn && $("btn-voice").getAttribute("aria-pressed") === "true";
+  if (!nowOn) Voice.stop();
+});
+wire("btn-voice", () => {
+  const b = $("btn-voice");
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  Voice.enabled = on;
+  if (!on) Voice.stop(); else Voice.say("Hello! Let's help the lion!");
+  sfx.click();
+});
+wire("btn-ambience", () => {
+  const b = $("btn-ambience");
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  sfx.setAmbience(on);
+  sfx.click();
+});
+
+// keyboard: 1-9 answer, Enter next/check/spin, M mute, F fullscreen
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k >= "1" && k <= "9") {
+    const opts = document.querySelectorAll(
+      "#screen-game.active .opt:not(:disabled), #screen-game.active .chip:not(:disabled)");
+    const idx = parseInt(k, 10) - 1;
+    if (opts[idx]) { e.preventDefault(); opts[idx].click(); }
+  } else if (e.key === "Enter") {
+    const nb = $("next-btn");
+    if (nb.classList.contains("show")) { nb.click(); return; }
+    ["order-check", "btn-spin", "btn-continue", "btn-free"].some(id => {
+      const b = $(id);
+      if (b && b.offsetParent && !b.disabled) { b.click(); return true; }
+      return false;
+    });
+  } else if (k === "m") $("btn-mute").click();
+  else if (k === "f") $("btn-fullscreen").click();
+});
+
+game.updateHUD();
+</script>
+</body>
+</html>
