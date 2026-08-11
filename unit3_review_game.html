@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3 Body &amp; Hair Rescue — English Review Game</title>
+<style>
+/* ============================================================
+   1. RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+:root {
+  --bg-1:#3b1e70;
+  --bg-2:#1f1147;
+  --ink:#2a1a4a;
+  --card:#ffffff;
+  --sun:#ffd23f;
+  --sun-d:#e8a90c;
+  --pink:#ff6bb5;
+  --mint:#3ddc97;
+  --mint-d:#1fa871;
+  --sky:#4cc9f0;
+  --coral:#ff7b54;
+  --grape:#a855f7;
+  --line:#2a1a4a;
+  --p1:#3b82f6; --p2:#a855f7; --p3:#22c55e; --p4:#f97316; --p5:#ef4444;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+}
+
+body {
+  font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Segoe UI Rounded",
+               "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  color: #fff;
+  background: var(--bg-2);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Animated sky background */
+#sky {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(circle at 15% 20%, #6d28d9 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, #0e7490 0%, transparent 45%),
+    radial-gradient(circle at 50% 100%, #be185d 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2));
+}
+.twinkle {
+  position: absolute; color: #ffe27a; opacity: .55;
+  animation: floatStar linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+@keyframes floatStar {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: .7; }
+  90%  { opacity: .7; }
+  100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================================
+   2. APP SHELL / LAYOUT
+   ============================================================ */
+#app {
+  /* deliberately NO z-index here: it would create a stacking context and trap
+     the top bar underneath the round-transition curtain */
+  position: relative;
+  height: 100%;
+  display: flex; flex-direction: column;
+  padding: clamp(8px, 1vh, 16px) clamp(10px, 1.2vw, 24px);
+  gap: clamp(6px, 0.9vh, 14px);
+}
+
+.screen { display: none; flex: 1; min-height: 0; flex-direction: column; gap: clamp(6px,0.9vh,14px); }
+.screen.active { display: flex; animation: screenIn .45s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(24px) scale(.98);} to { opacity:1; transform:none; } }
+
+/* ---------- Top bar ---------- */
+#topbar {
+  position: relative; z-index: 66;      /* stays clickable above the curtain */
+  display: flex; align-items: center; gap: clamp(8px,1vw,18px);
+  background: rgba(255,255,255,.10);
+  border: 3px solid rgba(255,255,255,.28);
+  border-radius: var(--r-md);
+  padding: clamp(6px,.8vh,12px) clamp(10px,1.1vw,18px);
+  backdrop-filter: blur(4px);
+  flex: 0 0 auto;
+}
+.brand { display:flex; align-items:center; gap:10px; font-size: clamp(15px,1.5vw,26px); font-weight:bold; letter-spacing:.5px; white-space:nowrap; }
+.brand .logo { font-size: clamp(22px,2.2vw,38px); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 0%,100%{ transform:translateY(0) rotate(-4deg);} 50%{ transform:translateY(-6px) rotate(4deg);} }
+
+#roundPill {
+  background: var(--sun); color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px clamp(10px,1.1vw,20px);
+  font-size: clamp(13px,1.25vw,22px); font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--sun-d);
+}
+
+#progressWrap {
+  flex: 1 1 auto; min-width: 60px; height: clamp(16px,1.9vh,26px);
+  background: rgba(0,0,0,.35);
+  border: 3px solid rgba(255,255,255,.4);
+  border-radius: 999px; overflow: hidden; position: relative;
+}
+#progressBar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--mint), var(--sun));
+  border-radius: 999px;
+  transition: width .6s cubic-bezier(.2,.9,.3,1.2);
+}
+#progressLabel {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size: clamp(10px,.9vw,15px); font-weight:bold; text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+
+#timerBox {
+  display:flex; align-items:center; gap:8px;
+  background: rgba(0,0,0,.32); border:3px solid rgba(255,255,255,.4);
+  border-radius: var(--r-sm); padding: 3px clamp(8px,.9vw,14px);
+  font-size: clamp(15px,1.6vw,28px); font-weight:bold; min-width: clamp(74px,7vw,120px);
+  justify-content:center;
+}
+#timerBox.hidden { display:none; }
+#timerBox.warn { animation: timerPulse .5s ease-in-out infinite; border-color: var(--coral); color: var(--sun); }
+@keyframes timerPulse { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.12);} }
+#timerBox.done { background: var(--coral); border-color:#fff; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: inherit; font-weight: bold; cursor: pointer;
+  border: 3px solid var(--ink); border-radius: var(--r-sm);
+  background: var(--card); color: var(--ink);
+  padding: 8px 16px; font-size: clamp(13px,1.15vw,20px);
+  box-shadow: 0 5px 0 rgba(0,0,0,.35);
+  transition: transform .12s ease, box-shadow .12s ease, background .2s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,.35); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.btn:disabled { opacity:.45; cursor: not-allowed; transform:none; box-shadow:0 5px 0 rgba(0,0,0,.35); }
+.btn.icon { padding: 8px 12px; font-size: clamp(16px,1.5vw,24px); }
+.btn.sun { background: var(--sun); }
+.btn.mint { background: var(--mint); }
+.btn.pink { background: var(--pink); color:#fff; }
+.btn.sky  { background: var(--sky); }
+.btn.coral{ background: var(--coral); color:#fff; }
+.btn.grape{ background: var(--grape); color:#fff; }
+.btn.ghost{ background: rgba(255,255,255,.16); color:#fff; border-color: rgba(255,255,255,.5); box-shadow:none; }
+.btn.big { font-size: clamp(20px,2.2vw,40px); padding: clamp(12px,1.5vh,22px) clamp(24px,2.6vw,50px); border-radius: var(--r-lg); border-width:4px; }
+.btn.wiggle { animation: wiggleBtn 1.6s ease-in-out infinite; }
+@keyframes wiggleBtn { 0%,100%{transform:rotate(-1.5deg) scale(1);} 50%{transform:rotate(1.5deg) scale(1.03);} }
+
+/* ============================================================
+   3. SETUP SCREEN
+   ============================================================ */
+#screen-setup { align-items: center; justify-content: center; text-align: center; overflow: auto; }
+.setup-card {
+  background: rgba(255,255,255,.12);
+  border: 4px solid rgba(255,255,255,.35);
+  border-radius: var(--r-lg);
+  padding: clamp(14px,2.2vh,30px) clamp(18px,2.4vw,44px);
+  max-width: 1500px; width: 100%;
+}
+.title-big {
+  font-size: clamp(30px,4.4vw,74px); font-weight: bold; line-height: 1.05;
+  text-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 26px rgba(255,210,63,.5);
+  color: var(--sun);
+}
+.title-sub { font-size: clamp(14px,1.5vw,26px); opacity:.92; margin-top: 6px; }
+.name-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: clamp(8px,1vw,20px); margin: clamp(12px,2vh,26px) 0;
+}
+.name-cell {
+  background: rgba(255,255,255,.94); color: var(--ink);
+  border: 4px solid var(--ink); border-radius: var(--r-md);
+  padding: clamp(8px,1.2vh,16px) 8px;
+  box-shadow: 0 6px 0 rgba(0,0,0,.3);
+}
+.name-cell .ava { font-size: clamp(28px,3vw,52px); line-height:1; }
+.name-cell .tag { font-size: clamp(11px,1vw,16px); font-weight:bold; margin: 4px 0 6px; }
+.name-cell input {
+  width: 100%; font-family: inherit; font-size: clamp(13px,1.15vw,20px); font-weight:bold;
+  text-align: center; border: 3px solid var(--ink); border-radius: 10px;
+  padding: 6px 4px; color: var(--ink); background: #fff; min-width: 0;
+}
+.name-cell input:focus { outline: 3px solid var(--sun); }
+.hint-row { display:flex; flex-wrap:wrap; gap: clamp(6px,.8vw,14px); justify-content:center; margin-bottom: clamp(10px,1.6vh,20px); }
+.hint {
+  background: rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.3);
+  border-radius: 999px; padding: 5px 14px; font-size: clamp(11px,1vw,17px);
+}
+
+/* ============================================================
+   4. GAME STAGE
+   ============================================================ */
+#stage {
+  flex: 1 1 auto; min-height: 0;
+  background: rgba(255,255,255,.10);
+  border: 4px solid rgba(255,255,255,.3);
+  border-radius: var(--r-lg);
+  padding: clamp(8px,1.4vh,20px) clamp(10px,1.4vw,26px);
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+
+.turn-banner {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  font-size: clamp(13px,1.3vw,22px); font-weight:bold;
+  background: rgba(0,0,0,.3); border-radius: 999px;
+  padding: 4px 18px; align-self:center; margin-bottom: 6px;
+  border: 3px solid rgba(255,255,255,.35);
+  flex: 0 0 auto;
+}
+.turn-banner .dot { width: clamp(14px,1.3vw,22px); height: clamp(14px,1.3vw,22px); border-radius:50%; border:2px solid #fff; display:inline-block; }
+
+.q-text {
+  text-align:center; font-size: clamp(20px,2.5vw,44px); font-weight:bold;
+  text-shadow: 0 3px 0 rgba(0,0,0,.35); line-height:1.15;
+  flex: 0 0 auto;
+}
+.q-sub { text-align:center; font-size: clamp(12px,1.15vw,20px); opacity:.85; margin-top:2px; flex:0 0 auto;}
+
+.round-body { flex: 1 1 auto; min-height: 0; display: flex; gap: clamp(10px,1.4vw,26px); align-items: stretch; margin-top: clamp(4px,.8vh,12px); }
+.pane-left  { flex: 0 0 34%; display:flex; align-items:stretch; justify-content:center; min-height:0; }
+.pane-right { flex: 1 1 auto; display:flex; flex-direction:column; justify-content:center; gap: clamp(6px,1vh,14px); min-height:0; }
+.pane-full  { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: clamp(6px,1vh,14px); min-height:0; }
+
+/* character stage card */
+.char-card {
+  background: linear-gradient(180deg,#fff8e6,#ffe6f2);
+  border: 5px solid var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 8px 0 rgba(0,0,0,.35);
+  padding: clamp(6px,1vh,14px); height: 100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  min-height: 0; min-width: 0;
+  animation: charIn .5s cubic-bezier(.2,.9,.3,1.5) both;
+}
+@keyframes charIn { from { opacity:0; transform: translateY(30px) scale(.8) rotate(-6deg);} to{opacity:1;transform:none;} }
+.char-card svg { width: 100%; height: 100%; min-height:0; display:block; }
+.char-name {
+  color: var(--ink); font-weight:bold; font-size: clamp(13px,1.3vw,24px);
+  background: var(--sun); border:3px solid var(--ink); border-radius:999px;
+  padding: 2px 16px; flex:0 0 auto; white-space:nowrap;
+}
+.char-card.pick { cursor:pointer; transition: transform .15s, box-shadow .15s; }
+.char-card.pick:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 14px 0 rgba(0,0,0,.35); }
+.char-card.right { animation: popRight .6s ease; border-color: var(--mint-d); box-shadow: 0 0 0 8px rgba(61,220,151,.5), 0 8px 0 rgba(0,0,0,.35); }
+.char-card.wrongpick { animation: shake .5s ease; }
+@keyframes popRight { 0%{transform:scale(1);} 40%{transform:scale(1.09) rotate(2deg);} 100%{transform:scale(1);} }
+
+.char-row { display:flex; gap: clamp(8px,1.2vw,22px); justify-content:center; align-items:stretch; width:100%; height:100%; min-height:0; }
+.char-row > * { flex: 1 1 0; min-width: 0; }
+
+/* answer buttons */
+.answers { display:grid; gap: clamp(8px,1.2vh,16px); width:100%; }
+.answers.c2 { grid-template-columns: repeat(2, 1fr); }
+.answers.c3 { grid-template-columns: repeat(3, 1fr); }
+.answers.c4 { grid-template-columns: repeat(2, 1fr); }
+.ans {
+  font-family: inherit; font-weight:bold; cursor:pointer;
+  font-size: clamp(17px,2vw,36px);
+  padding: clamp(8px,1.5vh,22px) clamp(8px,1vw,18px);
+  border: 4px solid var(--ink); border-radius: var(--r-md);
+  background: #fff; color: var(--ink);
+  box-shadow: 0 7px 0 rgba(0,0,0,.35);
+  transition: transform .12s, box-shadow .12s, background .25s;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height: 0;
+}
+.ans:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 0 rgba(0,0,0,.35); }
+.ans:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.ans:disabled { cursor: default; }
+.ans.correct { background: var(--mint); animation: popRight .55s ease; box-shadow: 0 0 0 6px rgba(61,220,151,.45), 0 7px 0 rgba(0,0,0,.35); }
+.ans.wrong { background: #ffc9c9; animation: shake .45s ease; }
+.ans.dim { opacity:.4; }
+.ans .k { background: var(--sun); border:3px solid var(--ink); border-radius:10px; padding:0 10px; font-size:.8em; }
+@keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-12px) rotate(-2deg);} 30%{transform:translateX(11px) rotate(2deg);} 45%{transform:translateX(-8px);} 60%{transform:translateX(7px);} 75%{transform:translateX(-4px);} }
+
+/* reveal / feedback panel */
+.reveal {
+  flex: 0 0 auto; margin-top: clamp(6px,1vh,14px);
+  display:flex; align-items:center; justify-content:center; gap: clamp(8px,1.2vw,20px);
+  flex-wrap: wrap;
+  background: rgba(0,0,0,.34); border:3px dashed rgba(255,255,255,.5);
+  border-radius: var(--r-md); padding: clamp(6px,1vh,14px) clamp(10px,1.2vw,22px);
+  animation: revealIn .4s ease both;
+}
+@keyframes revealIn { from{opacity:0; transform: translateY(16px);} to{opacity:1;transform:none;} }
+.reveal .say {
+  font-size: clamp(15px,1.7vw,32px); font-weight:bold; color: var(--sun);
+  text-shadow: 0 2px 0 rgba(0,0,0,.4);
+}
+.reveal .cue { font-size: clamp(11px,1vw,17px); opacity:.85; display:block; color:#fff; text-shadow:none; }
+.feedback { font-size: clamp(16px,1.8vw,34px); font-weight:bold; }
+.feedback.good { color: var(--mint); }
+.feedback.almost { color: var(--sun); }
+
+/* ============================================================
+   5. WORD TILES (/h/ hunt)
+   ============================================================ */
+.word-grid {
+  display:grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr;
+  gap: clamp(8px,1.2vw,20px); width:100%; flex: 1 1 auto; min-height:0;
+}
+.word-tile {
+  font-family: inherit; font-weight:bold; cursor:pointer;
+  font-size: clamp(18px,2.3vw,42px);
+  padding: clamp(10px,2vh,26px) 6px;
+  border: 4px solid var(--ink); border-radius: var(--r-md);
+  background: #fff; color: var(--ink);
+  box-shadow: 0 7px 0 rgba(0,0,0,.35);
+  transition: transform .12s, box-shadow .12s;
+}
+.word-tile:hover:not(:disabled) { transform: translateY(-4px) rotate(-1deg); }
+.word-tile.found { background: var(--mint); animation: tileFound .7s ease; box-shadow: 0 0 0 7px rgba(61,220,151,.45), 0 7px 0 rgba(0,0,0,.35); }
+@keyframes tileFound { 0%{transform:scale(1) rotate(0);} 35%{transform:scale(1.18) rotate(-5deg);} 70%{transform:scale(1.05) rotate(3deg);} 100%{transform:scale(1);} }
+.word-tile.nope { background:#ffd9d9; animation: shake .45s ease; }
+.word-tile.miss { background:#ffe9a8; opacity:.95; }
+.word-tile:disabled { cursor: default; }
+
+/* ============================================================
+   6. TPR ROUND
+   ============================================================ */
+.command-box {
+  background: linear-gradient(180deg, var(--sun), var(--coral));
+  color: var(--ink); border: 6px solid var(--ink); border-radius: var(--r-lg);
+  padding: clamp(14px,3vh,44px) clamp(20px,3vw,70px);
+  font-size: clamp(30px,5vw,86px); font-weight:bold; text-align:center;
+  box-shadow: 0 10px 0 rgba(0,0,0,.35);
+  animation: commandIn .5s cubic-bezier(.2,.9,.3,1.6) both, cmdBounce 1.4s ease-in-out .5s infinite;
+  line-height: 1.05;
+}
+@keyframes commandIn { from{opacity:0; transform:scale(.5) rotate(-10deg);} to{opacity:1;transform:none;} }
+@keyframes cmdBounce { 0%,100%{ transform: translateY(0) rotate(-1deg);} 50%{ transform: translateY(-10px) rotate(1deg);} }
+.spotlight {
+  display:flex; align-items:center; gap: clamp(8px,1.2vw,20px);
+  font-size: clamp(20px,2.6vw,48px); font-weight:bold;
+  background: rgba(0,0,0,.4); border:4px solid var(--sun); border-radius: 999px;
+  padding: clamp(6px,1vh,14px) clamp(16px,2vw,40px);
+  animation: glowPulse 1.2s ease-in-out infinite;
+}
+@keyframes glowPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(255,210,63,.55);} 50%{ box-shadow: 0 0 0 18px rgba(255,210,63,0);} }
+
+/* ============================================================
+   7. PLAYER BAR
+   ============================================================ */
+#playerBar { display:grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px,.9vw,16px); flex:0 0 auto; }
+.pcard {
+  position: relative;
+  background: rgba(255,255,255,.95); color: var(--ink);
+  border: 4px solid var(--ink); border-radius: var(--r-md);
+  padding: clamp(4px,.7vh,10px) clamp(6px,.7vw,14px);
+  display:flex; align-items:center; gap: clamp(6px,.7vw,14px);
+  box-shadow: 0 6px 0 rgba(0,0,0,.35);
+  transition: transform .2s, box-shadow .2s;
+  overflow: hidden; min-width: 0;
+}
+.pcard::before {
+  content:""; position:absolute; left:0; top:0; bottom:0; width: 10px; background: var(--pc);
+}
+.pcard .badge {
+  flex: 0 0 auto; width: clamp(34px,3.2vw,60px); height: clamp(34px,3.2vw,60px);
+  border-radius: 50%; background: var(--pc); border: 3px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size: clamp(17px,1.7vw,32px); margin-left: 6px;
+}
+.pcard .meta { flex: 1 1 auto; min-width:0; }
+.pcard .pname {
+  font-size: clamp(11px,1.05vw,19px); font-weight:bold;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.pcard .pnum { font-size: clamp(9px,.8vw,14px); opacity:.65; font-weight:bold; }
+.pcard .pscore {
+  flex:0 0 auto; font-size: clamp(18px,1.9vw,36px); font-weight:bold;
+  color: var(--pc); text-shadow: 0 2px 0 rgba(0,0,0,.18);
+  min-width: 1.8em; text-align:right;
+}
+.pcard.turn { transform: translateY(-8px) scale(1.03); box-shadow: 0 12px 0 rgba(0,0,0,.35), 0 0 0 5px var(--sun); }
+.pcard.turn .pname::after { content:" ⭐"; }
+.pcard.score-pop { animation: scorePop .7s cubic-bezier(.2,.9,.3,1.6); }
+@keyframes scorePop { 0%{transform:scale(1);} 30%{transform:scale(1.13) rotate(-2deg);} 60%{transform:scale(1.05) rotate(1deg);} 100%{transform:scale(1);} }
+.pcard.turn.score-pop { animation: scorePopTurn .7s cubic-bezier(.2,.9,.3,1.6); }
+@keyframes scorePopTurn { 0%{transform:translateY(-8px) scale(1.03);} 30%{transform:translateY(-14px) scale(1.16);} 100%{transform:translateY(-8px) scale(1.03);} }
+.float-pts {
+  position:absolute; right: 10px; top: 50%;
+  font-size: clamp(15px,1.5vw,28px); font-weight:bold; color: var(--mint-d);
+  pointer-events:none; animation: floatUp 1.15s ease-out forwards; text-shadow:0 2px 0 #fff;
+}
+.float-pts.minus { color: #d64545; }
+@keyframes floatUp { 0%{opacity:0; transform: translateY(0) scale(.6);} 25%{opacity:1; transform: translateY(-14px) scale(1.2);} 100%{opacity:0; transform: translateY(-52px) scale(1);} }
+
+/* ============================================================
+   8. TEACHER PANEL
+   ============================================================ */
+#teacher {
+  position: fixed; z-index: 80; top:0; right:0; bottom:0;
+  width: min(430px, 40vw);
+  background: linear-gradient(180deg,#241353,#150b33);
+  border-left: 5px solid var(--sun);
+  transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.9,.3,1.1);
+  display:flex; flex-direction:column;
+  box-shadow: -14px 0 40px rgba(0,0,0,.5);
+}
+#teacher.open { transform: none; }
+.tp-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 14px 16px; border-bottom: 3px solid rgba(255,255,255,.2);
+  font-size: 20px; font-weight:bold; color: var(--sun); flex:0 0 auto;
+}
+.tp-body { flex:1 1 auto; overflow-y: auto; padding: 12px 16px 24px; }
+.tp-sec { margin-bottom: 18px; }
+.tp-sec h3 {
+  font-size: 13px; letter-spacing:1.5px; text-transform: uppercase;
+  color: var(--sky); margin-bottom: 8px; border-bottom:2px dotted rgba(255,255,255,.25); padding-bottom:4px;
+}
+.tp-grid { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+.tp-grid .btn { width:100%; font-size:15px; padding:9px 6px; }
+.tp-grid .btn.wide { grid-column: 1 / -1; }
+.tp-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.tp-row .lbl { flex:1 1 auto; font-size:15px; }
+.tp-points { display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+.tp-points .who {
+  flex:1 1 auto; font-size:14px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  display:flex; align-items:center; gap:6px;
+}
+.tp-points .swatch { width:16px; height:16px; border-radius:50%; border:2px solid #fff; flex:0 0 auto; }
+.tp-points .btn { padding: 5px 9px; font-size:14px; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.tp-names input {
+  width:100%; font-family:inherit; font-size:15px; font-weight:bold; padding:6px 8px;
+  border-radius:8px; border:3px solid var(--ink); color: var(--ink); margin-bottom:6px;
+}
+.tp-note { font-size:12px; opacity:.7; line-height:1.5; }
+.toggle {
+  cursor:pointer; border:3px solid rgba(255,255,255,.5); border-radius:999px;
+  background: rgba(255,255,255,.14); color:#fff; font-family:inherit; font-weight:bold;
+  padding:6px 16px; font-size:14px; min-width:74px;
+}
+.toggle.on { background: var(--mint); color: var(--ink); border-color: var(--ink); }
+.toggle.off { background: rgba(0,0,0,.4); }
+#scrim { position: fixed; inset:0; background: rgba(0,0,0,.45); z-index:78; opacity:0; pointer-events:none; transition: opacity .3s; }
+#scrim.show { opacity:1; pointer-events:auto; }
+
+/* ============================================================
+   9. OVERLAYS: transitions, pause, toast, confetti
+   ============================================================ */
+#fx { position: fixed; inset:0; z-index: 70; pointer-events:none; }
+
+#curtain {
+  position: fixed; inset:0; z-index: 65; display:none;
+  align-items:center; justify-content:center; flex-direction:column; gap: 12px;
+  background: rgba(20,10,50,.93); text-align:center; padding: 20px;
+}
+#curtain.show { display:flex; animation: curtainIn .4s ease both; }
+#curtain { padding-top: clamp(70px, 12vh, 130px); }
+@keyframes curtainIn { from{opacity:0;} to{opacity:1;} }
+#curtain .ct-emoji { font-size: clamp(50px,8vw,140px); animation: bob 1.6s ease-in-out infinite; }
+#curtain .ct-title { font-size: clamp(26px,4vw,68px); font-weight:bold; color: var(--sun); text-shadow:0 4px 0 rgba(0,0,0,.4); }
+#curtain .ct-sub { font-size: clamp(14px,1.6vw,28px); opacity:.9; max-width: 900px; }
+
+#pause {
+  position: fixed; inset:0; z-index: 64; display:none;
+  align-items:center; justify-content:center; flex-direction:column; gap:16px;
+  background: rgba(10,5,30,.86);
+}
+#pause.show { display:flex; }
+#pause .ptxt { font-size: clamp(34px,6vw,110px); font-weight:bold; color: var(--sun); animation: bob 2s ease-in-out infinite; }
+
+#toast {
+  position: fixed; z-index: 68; left:50%; bottom: 15%;
+  transform: translate(-50%, 30px); opacity:0;
+  background: var(--sun); color: var(--ink);
+  border:4px solid var(--ink); border-radius: 999px;
+  padding: 10px clamp(18px,2vw,40px); font-size: clamp(16px,1.8vw,32px); font-weight:bold;
+  box-shadow: 0 8px 0 rgba(0,0,0,.35); pointer-events:none; transition: all .3s ease;
+  max-width: 90vw; text-align:center;
+}
+#toast.show { opacity:1; transform: translate(-50%, 0); }
+
+/* ============================================================
+   10. FINAL SCREEN
+   ============================================================ */
+#screen-final { align-items:center; justify-content:center; text-align:center; overflow:auto; }
+.final-title {
+  font-size: clamp(28px,4.6vw,80px); font-weight:bold; color: var(--sun);
+  text-shadow: 0 5px 0 rgba(0,0,0,.4), 0 0 30px rgba(255,210,63,.55);
+  animation: bob 2.4s ease-in-out infinite;
+}
+.rank-list { display:flex; flex-direction:column; gap: clamp(5px,.9vh,12px); width: min(900px, 92vw); margin: clamp(10px,2vh,26px) auto; }
+.rank-row {
+  display:flex; align-items:center; gap: clamp(8px,1.2vw,20px);
+  background: rgba(255,255,255,.95); color: var(--ink);
+  border: 4px solid var(--ink); border-radius: var(--r-md);
+  padding: clamp(5px,.9vh,12px) clamp(10px,1.2vw,22px);
+  box-shadow: 0 6px 0 rgba(0,0,0,.35);
+  animation: rankIn .5s cubic-bezier(.2,.9,.3,1.4) both;
+  position: relative; overflow:hidden;
+}
+.rank-row::before { content:""; position:absolute; left:0; top:0; bottom:0; width:12px; background: var(--pc); }
+@keyframes rankIn { from{opacity:0; transform: translateX(-60px) scale(.9);} to{opacity:1;transform:none;} }
+.rank-row .medal { font-size: clamp(24px,2.6vw,48px); margin-left:8px; }
+.rank-row .rname { flex:1 1 auto; text-align:left; font-size: clamp(15px,1.8vw,34px); font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rank-row .rava { font-size: clamp(20px,2.2vw,40px); }
+.rank-row .rscore { font-size: clamp(20px,2.4vw,44px); font-weight:bold; color: var(--pc); }
+.rank-row.first { background: linear-gradient(90deg,#fff6d6,#ffe9a8); }
+
+/* ============================================================
+   11. UTILITIES
+   ============================================================ */
+.hidden { display:none !important; }
+.center { text-align:center; }
+.spacer { flex: 1 1 auto; }
+.row { display:flex; gap: clamp(8px,1vw,18px); align-items:center; justify-content:center; flex-wrap:wrap; }
+.clue-box {
+  background: #fff; color: var(--ink); border: 5px solid var(--ink);
+  border-radius: var(--r-lg); box-shadow: 0 8px 0 rgba(0,0,0,.35);
+  padding: clamp(8px,1.4vh,20px) clamp(16px,2vw,40px);
+  font-size: clamp(18px,2.2vw,40px); font-weight:bold; text-align:center;
+  animation: charIn .45s cubic-bezier(.2,.9,.3,1.5) both;
+}
+.clue-box .small { display:block; font-size: .55em; opacity:.65; }
+.mini-tag {
+  display:inline-block; background: var(--grape); color:#fff; border:3px solid var(--ink);
+  border-radius:999px; padding:2px 14px; font-size: clamp(11px,1vw,18px); font-weight:bold;
+}
+.speech {
+  position: relative; background:#fff; color: var(--ink);
+  border:4px solid var(--ink); border-radius: 22px;
+  padding: 8px 20px; font-size: clamp(15px,1.7vw,30px); font-weight:bold;
+  box-shadow: 0 6px 0 rgba(0,0,0,.3);
+}
+.speech::after {
+  content:""; position:absolute; left: 34px; bottom:-18px;
+  border: 10px solid transparent; border-top-color: var(--ink);
+}
+@media (max-width: 900px) {
+  .name-grid { grid-template-columns: repeat(2, 1fr); }
+  .round-body { flex-direction: column; }
+  .pane-left { flex: 1 1 auto; }
+  #playerBar { grid-template-columns: repeat(2, 1fr); }
+  .word-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="fx"></canvas>
+
+<div id="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header id="topbar" class="hidden">
+    <div class="brand"><span class="logo">🚀</span><span class="bt">UNIT 3 RESCUE</span></div>
+    <div id="roundPill">Round 1</div>
+    <div id="progressWrap"><div id="progressBar"></div><div id="progressLabel"></div></div>
+    <div id="timerBox"><span>⏱</span><span id="timerNum">--</span></div>
+    <button class="btn icon sky" id="btnSound" title="Sound on / off">🔊</button>
+    <button class="btn icon sun" id="btnTeacher" title="Teacher mode">⚙️</button>
+  </header>
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <section class="screen active" id="screen-setup">
+    <div class="setup-card">
+      <h1 class="title-big">🧑‍🚀 UNIT 3 BODY &amp; HAIR RESCUE 🦖</h1>
+      <p class="title-sub">Help the funny monsters — then blast off to Unit 4!</p>
+      <div class="hint-row">
+        <span class="hint">👧👦 5 players</span>
+        <span class="hint">🎮 7 mini-rounds</span>
+        <span class="hint">⏱ about 12 minutes</span>
+        <span class="hint">🗣️ Speak to win bonus points!</span>
+      </div>
+      <div class="name-grid" id="nameGrid"></div>
+      <div class="row">
+        <button class="btn big sun wiggle" id="btnStart">▶ START GAME</button>
+        <button class="btn ghost" id="btnHowTo">❓ How to play</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section class="screen" id="screen-game">
+    <main id="stage"></main>
+  </section>
+
+  <!-- ============ FINAL SCREEN ============ -->
+  <section class="screen" id="screen-final">
+    <div>
+      <h1 class="final-title">🎉 UNIT 3 HEROES! 🎉</h1>
+      <p class="title-sub" id="finalMsg">Great job everyone! You are all Unit 3 Heroes!</p>
+      <div class="rank-list" id="rankList"></div>
+      <div class="row">
+        <button class="btn big mint wiggle" id="btnUnit4">🚀 START UNIT 4</button>
+        <button class="btn ghost" id="btnPlayAgain">🔁 Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLAYER BAR ============ -->
+  <div id="playerBar" class="hidden"></div>
+</div>
+
+<!-- ============ TEACHER PANEL ============ -->
+<div id="scrim"></div>
+<aside id="teacher" aria-label="Teacher control panel">
+  <div class="tp-head"><span>⚙️ TEACHER MODE</span><button class="btn icon coral" id="tpClose">✕</button></div>
+  <div class="tp-body">
+    <div class="tp-sec">
+      <h3>Game flow</h3>
+      <div class="tp-grid">
+        <button class="btn mint wide" id="tpStart">▶ Start game</button>
+        <button class="btn sun" id="tpNext">⏭ Next round</button>
+        <button class="btn sky" id="tpRestartRound">🔄 Restart round</button>
+        <button class="btn grape" id="tpPause">⏸ Pause</button>
+        <button class="btn coral" id="tpReset">🗑 Reset game</button>
+        <button class="btn ghost wide" id="tpSkipQ">➡ Skip this question</button>
+      </div>
+    </div>
+    <div class="tp-sec">
+      <h3>Settings</h3>
+      <div class="tp-row"><span class="lbl">🔊 Sound</span><button class="toggle on" id="tpSound">ON</button></div>
+      <div class="tp-row"><span class="lbl">⏱ Timer</span><button class="toggle on" id="tpTimer">ON</button></div>
+      <div class="lbl" style="font-size:14px;margin:10px 0 6px">⏳ Time per question</div>
+      <div class="tp-row" style="justify-content:space-between">
+        <button class="toggle" id="tpTime10">10s</button>
+        <button class="toggle" id="tpTime15">15s</button>
+        <button class="toggle" id="tpTime20">20s</button>
+        <button class="toggle" id="tpTime30">30s</button>
+      </div>
+    </div>
+    <div class="tp-sec">
+      <h3>Points</h3>
+      <div id="tpPoints"></div>
+      <p class="tp-note">+10 = correct answer &nbsp;·&nbsp; +5 = great speaking &nbsp;·&nbsp; +20 = Final Boss</p>
+    </div>
+    <div class="tp-sec tp-names">
+      <h3>Student names</h3>
+      <div id="tpNames"></div>
+    </div>
+    <div class="tp-sec">
+      <h3>Keys</h3>
+      <p class="tp-note">
+        <b>T</b> teacher panel &nbsp;·&nbsp; <b>N</b> next &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp;
+        <b>S</b> sound &nbsp;·&nbsp; <b>1–5</b> give +10 to that player
+      </p>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="curtain">
+  <div class="ct-emoji" id="ctEmoji">🎉</div>
+  <div class="ct-title" id="ctTitle"></div>
+  <div class="ct-sub" id="ctSub"></div>
+  <button class="btn big sun wiggle" id="ctBtn">NEXT ▶</button>
+</div>
+
+<div id="pause">
+  <div class="ptxt">⏸ PAUSED</div>
+  <button class="btn big mint" id="pauseResume">▶ CONTINUE</button>
+</div>
+
+<div id="toast"></div>
+<script>
+"use strict";
+/* =================================================================
+   UNIT 3 BODY & HAIR RESCUE
+   A single-file, offline English review game (Starter–Movers, ages 6–9)
+
+   SECTIONS
+     1.  Helpers
+     2.  Game state
+     3.  Audio engine (Web Audio API — no external files)
+     4.  Player management
+     5.  Character builder (inline SVG)
+     6.  Vocabulary & grammar data
+     7.  Question banks (grammar-safe generators)
+     8.  Scoring
+     9.  Timer
+     10. Animations (confetti, toast, popups)
+     11. Round engine
+     12. Individual rounds 1–7
+     13. Final screen
+     14. Teacher controls
+     15. Boot
+   ================================================================= */
+
+
+/* =================================================================
+   1. HELPERS
+   ================================================================= */
+const $  = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+}
+function randInt(n) { return Math.floor(Math.random() * n); }
+function pick(arr) { return arr[randInt(arr.length)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+/** Pick n distinct items from arr (no repeats within one game round). */
+function sampleN(arr, n) { return shuffle(arr).slice(0, Math.min(n, arr.length)); }
+/** Pick n distinct items excluding anything in `not`. */
+function sampleExcept(arr, n, not) {
+  const banned = new Set(not);
+  return sampleN(arr.filter(x => !banned.has(x)), n);
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+
+/* =================================================================
+   2. GAME STATE
+   ================================================================= */
+const PLAYER_COLORS = ['#3b82f6', '#a855f7', '#22c55e', '#f97316', '#ef4444'];
+const PLAYER_AVATARS = ['🐻', '🦊', '🐼', '🦁', '🐸'];
+const PLAYER_SHAPES  = ['🔵', '🟣', '🟢', '🟠', '🔴'];
+
+const state = {
+  players: [],          // {id,name,color,avatar,score}
+  roundIndex: 0,        // which round we are in
+  questionIndex: 0,     // question inside current round
+  questions: [],        // questions of the current round
+  answered: false,      // has the current question been answered
+  turnOrder: [],        // shuffled player indices
+  turnPtr: 0,
+  started: false,
+  paused: false,
+  soundOn: true,
+  timerOn: true,
+  timePerQuestion: 15,
+  totalQuestions: 0,
+  doneQuestions: 0,
+  speakingClaimed: false,
+  /* who wears the ⭐ on the player bar:
+     null = whoever's turn it is · -1 = nobody (team round) · number = that player */
+  spotlight: null
+};
+
+/** Friendly praise & gentle "not yet" lines (Unit 3 story language). */
+const PRAISE = ['Great!', 'Well done!', 'Amazing!', 'Fantastic!', 'Good idea!', "You're a star!", 'Super!'];
+const ALMOST = ['Almost!', "Let's check!", 'Try again!', 'Nearly!'];
+
+
+/* =================================================================
+   3. AUDIO ENGINE  (Web Audio API only — works offline)
+   ================================================================= */
+const Sound = {
+  ctx: null,
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { this.ctx = new AC(); } catch (e) { return null; }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+
+  /** One synthesised note. */
+  note(freq, startIn, dur, type, vol) {
+    if (!state.soundOn) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + startIn;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    const peak = (vol === undefined ? 0.18 : vol);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  },
+
+  /** A note that slides from one pitch to another. */
+  slide(f1, f2, startIn, dur, type, vol) {
+    if (!state.soundOn) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + startIn;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(f1, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + dur);
+    const peak = (vol === undefined ? 0.18 : vol);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  },
+
+  click()   { this.note(880, 0, 0.07, 'triangle', 0.09); },
+  pop()     { this.slide(500, 900, 0, 0.12, 'sine', 0.12); },
+
+  correct() {                                   // bright cheerful arpeggio
+    [[784,0],[988,0.09],[1319,0.18]].forEach(([f,t]) => this.note(f, t, 0.22, 'triangle', 0.16));
+    this.note(1568, 0.26, 0.3, 'sine', 0.10);
+  },
+  wrong()   {                                   // soft funny "boop" (never harsh)
+    this.slide(400, 240, 0, 0.24, 'sine', 0.14);
+    this.note(200, 0.16, 0.16, 'triangle', 0.07);
+  },
+  tick()    { this.note(1200, 0, 0.05, 'square', 0.05); },
+  timeUp()  {
+    this.slide(700, 300, 0, 0.45, 'sawtooth', 0.11);
+    this.note(300, 0.3, 0.3, 'triangle', 0.09);
+  },
+  levelUp() {                                   // short celebratory melody
+    [[523,0],[659,0.11],[784,0.22],[1047,0.33]].forEach(([f,t]) => this.note(f, t, 0.26, 'triangle', 0.15));
+  },
+  win() {                                       // victory fanfare
+    const mel = [[523,0],[523,0.13],[523,0.26],[698,0.40],[880,0.62],[698,0.80],[880,0.94],[1175,1.12]];
+    mel.forEach(([f,t]) => { this.note(f, t, 0.3, 'triangle', 0.16); this.note(f/2, t, 0.3, 'sine', 0.07); });
+  },
+  whoosh()  { this.slide(180, 900, 0, 0.28, 'sine', 0.08); },
+  spotlight(){ [[659,0],[880,0.1],[1109,0.2]].forEach(([f,t]) => this.note(f,t,0.18,'square',0.09)); }
+};
+
+
+/* =================================================================
+   4. PLAYER MANAGEMENT
+   ================================================================= */
+function createPlayers() {
+  state.players = PLAYER_COLORS.map((color, i) => ({
+    id: i,
+    name: 'Player ' + (i + 1),
+    color: color,
+    avatar: PLAYER_AVATARS[i],
+    shape: PLAYER_SHAPES[i],
+    score: 0
+  }));
+}
+
+function renderSetupNames() {
+  const grid = $('#nameGrid');
+  grid.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const cell = el('div', 'name-cell');
+    cell.innerHTML =
+      '<div class="ava">' + p.avatar + '</div>' +
+      '<div class="tag" style="color:' + p.color + '">' + p.shape + ' PLAYER ' + (i + 1) + '</div>';
+    const input = el('input');
+    input.type = 'text';
+    input.maxLength = 14;
+    input.value = p.name;
+    input.setAttribute('aria-label', 'Name for player ' + (i + 1));
+    input.addEventListener('input', () => {
+      p.name = input.value.trim() || ('Player ' + (i + 1));
+      renderPlayers();
+      syncTeacherNames();
+    });
+    cell.appendChild(input);
+    grid.appendChild(cell);
+  });
+}
+
+function renderPlayers() {
+  const bar = $('#playerBar');
+  const cur = currentPlayer();
+  const starred = (state.spotlight === null || state.spotlight === undefined)
+    ? (cur ? cur.id : -1) : state.spotlight;
+  bar.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const card = el('div', 'pcard' + (state.started && starred === i ? ' turn' : ''));
+    card.style.setProperty('--pc', p.color);
+    card.id = 'pcard-' + i;
+    card.innerHTML =
+      '<div class="badge">' + p.avatar + '</div>' +
+      '<div class="meta"><div class="pname">' + escapeHTML(p.name) + '</div>' +
+      '<div class="pnum">' + p.shape + ' P' + (i + 1) + '</div></div>' +
+      '<div class="pscore" id="pscore-' + i + '">' + p.score + '</div>';
+    bar.appendChild(card);
+  });
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---- turn rotation: every student gets a fair share of questions ---- */
+function newTurnOrder() {
+  state.turnOrder = shuffle([0, 1, 2, 3, 4]);
+  state.turnPtr = 0;
+}
+function currentPlayer() {
+  if (!state.turnOrder.length) return null;
+  return state.players[state.turnOrder[state.turnPtr % state.turnOrder.length]];
+}
+function advanceTurn() {
+  state.turnPtr++;
+  if (state.turnPtr % state.turnOrder.length === 0) state.turnOrder = shuffle(state.turnOrder);
+  renderPlayers();
+}
+
+
+/* =================================================================
+   5. CHARACTER BUILDER — everything drawn as inline SVG (offline safe)
+   ================================================================= */
+const HAIR_HEX = {
+  black: '#26262e', brown: '#7b4a26', blond: '#f2c94c',
+  red:   '#e2502e', grey:  '#b9bcc4', green: '#37c98a'
+};
+const EYE_HEX  = { blue: '#2f80ed', brown: '#7b4a26', green: '#27ae60' };
+const SKIN_HEX = {
+  green: '#7ed957', blue: '#69c9ff', red: '#ff7a7a', yellow: '#ffe066',
+  grey:  '#c9ced8', purple: '#c39bff', orange: '#ffb35c', pink: '#ffb3d1',
+  peach: '#ffd3b0', tan: '#e0a97a', brown: '#c68642'
+};
+const FEET_HEX = {
+  yellow: '#ffd23f', green: '#7ed957', blue: '#69c9ff', red: '#ff6b6b',
+  brown: '#a9714b', black: '#3a3a44', grey: '#b9bcc4'
+};
+
+/** Fixed drawing geometry so highlight rings always line up with the art. */
+function geometry(c) {
+  const longArms = c.arms === 'long';
+  const hand = longArms ? { y: 262, dx: 78 } : { y: 206, dx: 62 };
+  const shoulderL = { x: 72, y: 168 }, shoulderR = { x: 148, y: 168 };
+  const handL = { x: 110 - hand.dx, y: hand.y }, handR = { x: 110 + hand.dx, y: hand.y };
+  return {
+    head:   { cx: 110, cy: 100, rx: 58, ry: 54 },
+    hair:   { cx: 110, cy: 88,  rx: 66, ry: 62 },
+    earL:   { cx: 50,  cy: 104, rx: 12, ry: 17 },
+    earR:   { cx: 170, cy: 104, rx: 12, ry: 17 },
+    eyeL:   { cx: 88,  cy: 94 },
+    eyeR:   { cx: 132, cy: 94 },
+    nose:   { cx: 110, cy: 116 },
+    mouth:  { cx: 110, cy: 142 },
+    body:   { x: 66, y: 156, w: 88, h: 78, r: 30 },
+    shoulderL, shoulderR, handL, handR,
+    elbowL: { x: (shoulderL.x + handL.x) / 2, y: (shoulderL.y + handL.y) / 2 },
+    elbowR: { x: (shoulderR.x + handR.x) / 2, y: (shoulderR.y + handR.y) / 2 },
+    legL:   { x: 92,  y1: 232, y2: 276 },
+    legR:   { x: 128, y1: 232, y2: 276 },
+    footL:  { cx: 86,  cy: 283, rx: 21, ry: 11 },
+    footR:  { cx: 134, cy: 283, rx: 21, ry: 11 },
+    belly:  { cx: 110, cy: 200 }
+  };
+}
+
+/** Ellipse rings used to point at one body part — one clear target only. */
+function partRings(c, part) {
+  const g = geometry(c);
+  const M = {
+    head:     [[110, 96, 76, 72]],
+    face:     [[110, 110, 50, 42]],
+    eye:      [[110, 94, 52, 27]],
+    eyes:     [[110, 94, 52, 27]],
+    ear:      [[g.earL.cx, g.earL.cy, 19, 24], [g.earR.cx, g.earR.cy, 19, 24]],
+    ears:     [[g.earL.cx, g.earL.cy, 19, 24], [g.earR.cx, g.earR.cy, 19, 24]],
+    nose:     [[g.nose.cx, g.nose.cy, 17, 15]],
+    mouth:    [[g.mouth.cx, g.mouth.cy, 32, 21]],
+    hand:     [[g.handL.x, g.handL.y, 22, 22], [g.handR.x, g.handR.y, 22, 22]],
+    hands:    [[g.handL.x, g.handL.y, 22, 22], [g.handR.x, g.handR.y, 22, 22]],
+    arm:      [[g.elbowL.x, g.elbowL.y, 30, 38], [g.elbowR.x, g.elbowR.y, 30, 38]],
+    arms:     [[g.elbowL.x, g.elbowL.y, 30, 38], [g.elbowR.x, g.elbowR.y, 30, 38]],
+    elbow:    [[g.elbowL.x, g.elbowL.y, 16, 16], [g.elbowR.x, g.elbowR.y, 16, 16]],
+    shoulder: [[g.shoulderL.x, g.shoulderL.y - 4, 21, 19], [g.shoulderR.x, g.shoulderR.y - 4, 21, 19]],
+    leg:      [[g.legL.x, 254, 21, 33], [g.legR.x, 254, 21, 33]],
+    legs:     [[g.legL.x, 254, 21, 33], [g.legR.x, 254, 21, 33]],
+    knee:     [[g.legL.x, 256, 15, 14], [g.legR.x, 256, 15, 14]],
+    foot:     [[g.footL.cx, g.footL.cy, 26, 17], [g.footR.cx, g.footR.cy, 26, 17]],
+    feet:     [[g.footL.cx, g.footL.cy, 26, 17], [g.footR.cx, g.footR.cy, 26, 17]],
+    belly:    [[g.belly.cx, g.belly.cy, 30, 24]]
+  };
+  return M[part] || [];
+}
+
+/** Random-but-safe character spec. */
+function makeCharacter(opts) {
+  opts = opts || {};
+  const kind = opts.kind || 'monster';
+  const spec = {
+    kind: kind,                                   // monster | boy | girl | lion | mouse
+    name: opts.name || '',
+    skin: opts.skin || (kind === 'monster' ? pick(MONSTER_SKINS)
+                        : kind === 'lion' ? 'orange' : kind === 'mouse' ? 'grey'
+                        : pick(['peach','tan','brown'])),
+    hairColor: opts.hairColor || pick(['black','brown','blond','red']),
+    hairLength: opts.hairLength || pick(['short','long']),
+    hairStyle: opts.hairStyle || pick(['straight','curly','wavy']),
+    eyeColor: opts.eyeColor || pick(['blue','brown','green']),
+    eyeSize: opts.eyeSize || pick(['big','small']),
+    mouth: opts.mouth || pick(['big','small']),
+    arms: opts.arms || pick(['short','long']),
+    feetColor: opts.feetColor || pick(['yellow','green','blue','red','brown']),
+    shirt: opts.shirt || pick(['#ff6bb5','#4cc9f0','#ffd23f','#3ddc97','#ff7b54','#a855f7']),
+    hasHair: opts.hasHair !== false
+  };
+  if (kind === 'lion' || kind === 'mouse') spec.hasHair = false;
+  return spec;
+}
+
+/** Unique ids so several characters can share one page safely. */
+let svgUID = 0;
+
+/**
+ * Build the full inline SVG for a character.
+ * `highlight` names ONE body part: everything else is dimmed with a spotlight
+ * mask so the target is unmistakable for a six-year-old.
+ */
+function characterSVG(c, highlight) {
+  const g = geometry(c);
+  const skin = SKIN_HEX[c.skin] || SKIN_HEX.green;
+  const hair = HAIR_HEX[c.hairColor] || HAIR_HEX.brown;
+  const eye  = EYE_HEX[c.eyeColor] || EYE_HEX.blue;
+  const feet = FEET_HEX[c.feetColor] || FEET_HEX.yellow;
+  const dark = '#2a1a4a';
+  const uid  = 'ch' + (++svgUID);
+  const S = [];
+  const stroke = 'stroke="' + dark + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  const VB = { x: -26, y: -16, w: 272, h: 348 };
+
+  S.push('<svg viewBox="' + VB.x + ' ' + VB.y + ' ' + VB.w + ' ' + VB.h +
+         '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="cartoon character">');
+  S.push('<defs><radialGradient id="' + uid + 'shine" cx="35%" cy="30%">' +
+         '<stop offset="0%" stop-color="#fff" stop-opacity=".45"/>' +
+         '<stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>');
+
+  /* ---- ground shadow ---- */
+  S.push('<ellipse cx="110" cy="298" rx="76" ry="12" fill="rgba(0,0,0,.13)"/>');
+
+  /* ---- hair BEHIND the head (long hair falls to the shoulders) ---- */
+  if (c.hasHair && c.hairLength === 'long') {
+    S.push('<rect x="38" y="80" width="30" height="140" rx="15" fill="' + hair + '" ' + stroke + '/>');
+    S.push('<rect x="152" y="80" width="30" height="140" rx="15" fill="' + hair + '" ' + stroke + '/>');
+    if (c.hairStyle === 'curly') {
+      [96, 124, 152, 180, 206].forEach(y => {
+        S.push('<circle cx="46" cy="' + y + '" r="15" fill="' + hair + '" ' + stroke + '/>');
+        S.push('<circle cx="174" cy="' + y + '" r="15" fill="' + hair + '" ' + stroke + '/>');
+      });
+    } else if (c.hairStyle === 'wavy') {
+      [104, 140, 176, 208].forEach((y, i) => {
+        const off = i % 2 === 0 ? -9 : 9;
+        S.push('<circle cx="' + (52 + off) + '" cy="' + y + '" r="13" fill="' + hair + '" ' + stroke + '/>');
+        S.push('<circle cx="' + (168 - off) + '" cy="' + y + '" r="13" fill="' + hair + '" ' + stroke + '/>');
+      });
+    }
+  }
+
+  /* ---- lion mane / mouse ears sit behind the head ---- */
+  if (c.kind === 'lion') {
+    S.push('<circle cx="110" cy="100" r="86" fill="#e8a33d" ' + stroke + '/>');
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      S.push('<circle cx="' + (110 + Math.cos(a) * 84).toFixed(1) + '" cy="' + (100 + Math.sin(a) * 84).toFixed(1) +
+             '" r="17" fill="#e8a33d" ' + stroke + '/>');
+    }
+  }
+  if (c.kind === 'mouse') {
+    S.push('<circle cx="52" cy="52" r="34" fill="#cfd3db" ' + stroke + '/>');
+    S.push('<circle cx="52" cy="52" r="19" fill="#ffc2d8"/>');
+    S.push('<circle cx="168" cy="52" r="34" fill="#cfd3db" ' + stroke + '/>');
+    S.push('<circle cx="168" cy="52" r="19" fill="#ffc2d8"/>');
+    S.push('<path d="M158 250 q56 8 44 -46" fill="none" ' + stroke + '/>');
+  }
+
+  /* ---- monster antennae ---- */
+  if (c.kind === 'monster') {
+    S.push('<path d="M84 46 q-10 -26 -22 -34" fill="none" ' + stroke + '/>');
+    S.push('<circle cx="60" cy="10" r="9" fill="' + feet + '" ' + stroke + '/>');
+    S.push('<path d="M136 46 q10 -26 22 -34" fill="none" ' + stroke + '/>');
+    S.push('<circle cx="160" cy="10" r="9" fill="' + feet + '" ' + stroke + '/>');
+  }
+
+  /* ---- legs & feet ---- */
+  S.push('<line x1="' + g.legL.x + '" y1="' + g.legL.y1 + '" x2="' + g.legL.x + '" y2="' + g.legL.y2 +
+         '" stroke="' + dark + '" stroke-width="26" stroke-linecap="round"/>');
+  S.push('<line x1="' + g.legR.x + '" y1="' + g.legR.y1 + '" x2="' + g.legR.x + '" y2="' + g.legR.y2 +
+         '" stroke="' + dark + '" stroke-width="26" stroke-linecap="round"/>');
+  S.push('<line x1="' + g.legL.x + '" y1="' + g.legL.y1 + '" x2="' + g.legL.x + '" y2="' + g.legL.y2 +
+         '" stroke="' + skin + '" stroke-width="18" stroke-linecap="round"/>');
+  S.push('<line x1="' + g.legR.x + '" y1="' + g.legR.y1 + '" x2="' + g.legR.x + '" y2="' + g.legR.y2 +
+         '" stroke="' + skin + '" stroke-width="18" stroke-linecap="round"/>');
+  S.push('<ellipse cx="' + g.footL.cx + '" cy="' + g.footL.cy + '" rx="' + g.footL.rx + '" ry="' + g.footL.ry + '" fill="' + feet + '" ' + stroke + '/>');
+  S.push('<ellipse cx="' + g.footR.cx + '" cy="' + g.footR.cy + '" rx="' + g.footR.rx + '" ry="' + g.footR.ry + '" fill="' + feet + '" ' + stroke + '/>');
+
+  /* ---- body ---- */
+  S.push('<rect x="' + g.body.x + '" y="' + g.body.y + '" width="' + g.body.w + '" height="' + g.body.h +
+         '" rx="' + g.body.r + '" fill="' + c.shirt + '" ' + stroke + '/>');
+  S.push('<ellipse cx="' + g.belly.cx + '" cy="' + g.belly.cy + '" rx="24" ry="19" fill="rgba(255,255,255,.4)"/>');
+
+  /* ---- arms & hands ---- */
+  [[g.shoulderL, g.handL], [g.shoulderR, g.handR]].forEach(pair => {
+    const sh = pair[0], h = pair[1];
+    S.push('<line x1="' + sh.x + '" y1="' + sh.y + '" x2="' + h.x + '" y2="' + h.y +
+           '" stroke="' + dark + '" stroke-width="25" stroke-linecap="round"/>');
+    S.push('<line x1="' + sh.x + '" y1="' + sh.y + '" x2="' + h.x + '" y2="' + h.y +
+           '" stroke="' + skin + '" stroke-width="17" stroke-linecap="round"/>');
+    S.push('<circle cx="' + h.x + '" cy="' + h.y + '" r="15" fill="' + skin + '" ' + stroke + '/>');
+  });
+
+  /* ---- hair band on top of the head ---- */
+  if (c.hasHair) {
+    S.push('<ellipse cx="' + g.hair.cx + '" cy="' + g.hair.cy + '" rx="' + g.hair.rx + '" ry="' + g.hair.ry + '" fill="' + hair + '" ' + stroke + '/>');
+    if (c.hairStyle === 'curly') {
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI + (i / 8) * Math.PI;
+        S.push('<circle cx="' + (110 + Math.cos(a) * 60).toFixed(1) + '" cy="' + (88 + Math.sin(a) * 56).toFixed(1) +
+               '" r="15" fill="' + hair + '" ' + stroke + '/>');
+      }
+    } else if (c.hairStyle === 'wavy') {
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI + 0.28 + (i / 3) * (Math.PI - 0.56);
+        S.push('<ellipse cx="' + (110 + Math.cos(a) * 56).toFixed(1) + '" cy="' + (86 + Math.sin(a) * 50).toFixed(1) +
+               '" rx="21" ry="15" fill="' + hair + '" ' + stroke + '/>');
+      }
+    }
+  }
+
+  /* ---- head / face ---- */
+  S.push('<ellipse cx="' + g.head.cx + '" cy="' + g.head.cy + '" rx="' + g.head.rx + '" ry="' + g.head.ry + '" fill="' + skin + '" ' + stroke + '/>');
+
+  /* ---- ears LAST of the head parts so they are always clearly visible ---- */
+  if (c.kind !== 'mouse') {
+    [g.earL, g.earR].forEach(e => {
+      S.push('<ellipse cx="' + e.cx + '" cy="' + e.cy + '" rx="' + e.rx + '" ry="' + e.ry + '" fill="' + skin + '" ' + stroke + '/>');
+      S.push('<ellipse cx="' + e.cx + '" cy="' + e.cy + '" rx="' + (e.rx - 5) + '" ry="' + (e.ry - 6) +
+             '" fill="rgba(0,0,0,.13)"/>');
+    });
+  }
+  S.push('<ellipse cx="' + g.head.cx + '" cy="' + g.head.cy + '" rx="' + g.head.rx + '" ry="' + g.head.ry +
+         '" fill="url(#' + uid + 'shine)"/>');
+
+  /* ---- a big bow marks the girls, so "He" / "She" is never a guess ---- */
+  if (c.kind === 'girl') {
+    S.push('<g transform="translate(158,50) rotate(-16)">' +
+           '<ellipse cx="-17" cy="0" rx="17" ry="13" fill="#ff3d6e" ' + stroke + '/>' +
+           '<ellipse cx="17" cy="0" rx="17" ry="13" fill="#ff3d6e" ' + stroke + '/>' +
+           '<circle cx="0" cy="0" r="8" fill="#ff8fb1" ' + stroke + '/></g>');
+  }
+
+  /* ---- eyes ---- */
+  const big = c.eyeSize === 'big';
+  const erx = big ? 21 : 10, ery = big ? 22 : 11;
+  [g.eyeL, g.eyeR].forEach(e => {
+    S.push('<ellipse cx="' + e.cx + '" cy="' + e.cy + '" rx="' + erx + '" ry="' + ery + '" fill="#fff" ' + stroke + '/>');
+    S.push('<circle cx="' + e.cx + '" cy="' + (e.cy + 1) + '" r="' + (big ? 13 : 6.5) + '" fill="' + eye + '"/>');
+    S.push('<circle cx="' + e.cx + '" cy="' + (e.cy + 1) + '" r="' + (big ? 6 : 3.2) + '" fill="#1a1a24"/>');
+    S.push('<circle cx="' + (e.cx - (big ? 6 : 2.8)) + '" cy="' + (e.cy - (big ? 7 : 3.6)) + '" r="' + (big ? 4 : 2.2) + '" fill="#fff"/>');
+  });
+
+  /* ---- nose ---- */
+  if (c.kind === 'mouse' || c.kind === 'lion') {
+    S.push('<ellipse cx="' + g.nose.cx + '" cy="' + g.nose.cy + '" rx="11" ry="8" fill="#ff8fb1" ' + stroke + '/>');
+    S.push('<line x1="60" y1="126" x2="92" y2="132" ' + stroke + ' stroke-width="3"/>');
+    S.push('<line x1="160" y1="126" x2="128" y2="132" ' + stroke + ' stroke-width="3"/>');
+  } else {
+    S.push('<ellipse cx="' + g.nose.cx + '" cy="' + g.nose.cy + '" rx="10" ry="8" fill="rgba(0,0,0,.22)" ' + stroke + ' stroke-width="3"/>');
+  }
+
+  /* ---- mouth ---- */
+  if (c.mouth === 'big') {
+    S.push('<path d="M78 132 q32 34 64 0 q-32 14 -64 0 Z" fill="#7a2140" ' + stroke + '/>');
+    S.push('<path d="M92 148 q18 12 36 0 q-18 10 -36 0 Z" fill="#ff8fb1"/>');
+  } else {
+    S.push('<path d="M97 140 q13 13 26 0" fill="none" ' + stroke + '/>');
+  }
+
+  /* ---- SPOTLIGHT: dim everything except the part we are asking about ---- */
+  const rings = highlight ? partRings(c, highlight) : [];
+  if (rings.length) {
+    S.push('<mask id="' + uid + 'spot">');
+    S.push('<rect x="' + VB.x + '" y="' + VB.y + '" width="' + VB.w + '" height="' + VB.h + '" fill="#fff"/>');
+    rings.forEach(r => S.push('<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="' + (r[2] + 2) +
+                              '" ry="' + (r[3] + 2) + '" fill="#000"/>'));
+    S.push('</mask>');
+    S.push('<rect x="' + VB.x + '" y="' + VB.y + '" width="' + VB.w + '" height="' + VB.h +
+           '" fill="#2a1a4a" opacity=".45" mask="url(#' + uid + 'spot)"/>');
+
+    rings.forEach(r => {
+      S.push('<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="' + r[2] + '" ry="' + r[3] +
+             '" fill="none" stroke="#ff3d6e" stroke-width="6" stroke-dasharray="13 9">' +
+             '<animate attributeName="stroke-dashoffset" from="0" to="44" dur="1.1s" repeatCount="indefinite"/>' +
+             '<animate attributeName="stroke-width" values="6;10;6" dur="1s" repeatCount="indefinite"/></ellipse>');
+    });
+
+    /* Paired parts (ears, hands, legs…) get arrows from the empty margin.
+       Single centred parts need none — the bright ring already stands alone. */
+    if (rings.length === 2) {
+      rings.forEach(r => {
+        const left = r[0] < 110;
+        const apex = left ? r[0] - r[2] - 7 : r[0] + r[2] + 7;
+        const base = left ? apex - 26 : apex + 26;
+        S.push('<polygon points="' + apex + ',' + r[1] + ' ' + base + ',' + (r[1] - 15) + ' ' + base + ',' + (r[1] + 15) +
+               '" fill="#ff3d6e" stroke="#fff" stroke-width="3">' +
+               '<animateTransform attributeName="transform" type="translate" values="' +
+               (left ? '-9 0; 2 0; -9 0' : '9 0; -2 0; 9 0') + '" dur="1s" repeatCount="indefinite"/></polygon>');
+      });
+    }
+  }
+
+  S.push('</svg>');
+  return S.join('');
+}
+
+
+/** A character card (optionally clickable). */
+function charCard(c, opts) {
+  opts = opts || {};
+  const wrap = el('div', 'char-card' + (opts.pick ? ' pick' : ''));
+  wrap.innerHTML = characterSVG(c, opts.highlight);
+  if (opts.label) {
+    const tag = el('div', 'char-name', opts.label);
+    wrap.appendChild(tag);
+  }
+  return wrap;
+}
+
+/* =================================================================
+   6. VOCABULARY & GRAMMAR DATA  (Unit 3 approved lists only)
+   ================================================================= */
+
+/** Monster face colours — only colour words the children have already met. */
+const MONSTER_SKINS = ['green', 'blue', 'yellow', 'red', 'brown', 'grey'];
+
+/** "a" or "an" — keeps every generated phrase grammatical. */
+function withArticle(word) {
+  return (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + word;
+}
+
+/** THE grammar gate: every have/has sentence in the game goes through here. */
+function gotForm(subject, positive) {
+  const first = (subject === 'I' || subject === 'i');
+  if (first) return positive ? 'have got' : "haven't got";
+  return positive ? 'has got' : "hasn't got";          // he / she / it / a name
+}
+/** Build a complete, grammar-checked sentence. */
+function gotSentence(subject, positive, phrase) {
+  return subject + ' ' + gotForm(subject, positive) + ' ' + phrase + '.';
+}
+/** Short answer: "Yes, it has." / "No, it hasn't." */
+function shortAnswer(subject, positive) {
+  const s = subject.toLowerCase();
+  if (s === 'i') return positive ? 'Yes, I have.' : "No, I haven't.";
+  return positive ? 'Yes, ' + s + ' has.' : 'No, ' + s + " hasn't.";
+}
+
+/** Body parts for Round 1. `bans` = words that must never be offered alongside. */
+const BODY_PARTS = [
+  { word: 'eyes',     bans: ['face', 'head'] },
+  { word: 'ears',     bans: ['face', 'head'] },
+  { word: 'nose',     bans: ['face', 'head'] },
+  { word: 'mouth',    bans: ['face', 'head'] },
+  { word: 'face',     bans: ['head', 'eyes', 'ears', 'nose', 'mouth'] },
+  { word: 'head',     bans: ['face', 'eyes', 'ears', 'nose', 'mouth'] },
+  { word: 'hands',    bans: ['arms'] },
+  { word: 'arms',     bans: ['hands', 'elbow', 'shoulder'] },
+  { word: 'elbow',    bans: ['arms'] },
+  { word: 'shoulder', bans: ['arms'] },
+  { word: 'legs',     bans: ['knee', 'feet'] },
+  { word: 'knee',     bans: ['legs'] },
+  { word: 'feet',     bans: ['legs'] },
+  { word: 'belly',    bans: [] }
+];
+const CORE_PARTS  = ['eyes', 'ears', 'nose', 'mouth', 'hands', 'feet', 'legs', 'arms', 'head', 'face'];
+/** Parts that need "a"/"an" in a sentence; the rest are plural. */
+const SINGULAR_PARTS = ['head', 'face', 'nose', 'mouth', 'knee', 'elbow', 'shoulder', 'belly'];
+const EXTRA_PARTS = ['knee', 'shoulder', 'elbow', 'belly'];
+
+/** Feature categories used to build have got / has got questions. */
+const FEATURES = {
+  feet:    { vals: ['yellow', 'green', 'blue', 'red', 'brown'], get: c => c.feetColor,  phrase: v => v + ' feet' },
+  face:    { vals: MONSTER_SKINS, get: c => c.skin, phrase: v => withArticle(v) + ' face' },
+  eyeCol:  { vals: ['blue', 'brown', 'green'], get: c => c.eyeColor,  phrase: v => v + ' eyes' },
+  eyeSize: { vals: ['big', 'small'],  get: c => c.eyeSize,   phrase: v => v + ' eyes' },
+  hairCol: { vals: ['black', 'brown', 'blond', 'red'], get: c => c.hairColor, phrase: v => v + ' hair', hair: true },
+  hairLen: { vals: ['long', 'short'], get: c => c.hairLength, phrase: v => v + ' hair', hair: true },
+  mouth:   { vals: ['big', 'small'],  get: c => c.mouth,     phrase: v => withArticle(v) + ' mouth' },
+  arms:    { vals: ['long', 'short'], get: c => c.arms,      phrase: v => v + ' arms' }
+};
+
+/** TPR commands (Unit 3 action language). */
+const COMMANDS = [
+  { text: 'Hands up!',          emoji: '🙌' },
+  { text: 'Hands down!',        emoji: '👐' },
+  { text: 'Legs up!',           emoji: '🦵' },
+  { text: 'Legs down!',         emoji: '🧍' },
+  { text: 'Hands in!',          emoji: '🤲' },
+  { text: 'Hands out!',         emoji: '✋' },
+  { text: 'Turn around!',       emoji: '🔄' },
+  { text: 'Move your hands!',   emoji: '👋' },
+  { text: 'Move your body!',    emoji: '🕺' },
+  { text: 'Move your legs!',    emoji: '🏃' },
+  { text: 'Wiggle your hands!', emoji: '🤟' },
+  { text: 'Wiggle your legs!',  emoji: '🦿' }
+];
+
+/** Phonics: /h/ words vs. clearly non-/h/ words the children already know. */
+const H_WORDS  = ['hand', 'head', 'hair', 'hello', 'hide', 'here', 'happy', 'hear'];
+const NO_H_WORDS = ['apple', 'orange', 'eye', 'ear', 'arm', 'leg', 'nose', 'mouth', 'foot', 'elbow'];
+
+const BOY_NAMES  = ['Ben', 'Tom', 'Sam', 'Max', 'Leo'];
+const GIRL_NAMES = ['Lucia', 'Anna', 'Emma', 'Mia', 'Zoe'];
+
+
+/* =================================================================
+   7. SCORING
+   ================================================================= */
+function animateNumber(node, from, to, dur) {
+  const t0 = performance.now();
+  function step(t) {
+    const k = Math.min(1, (t - t0) / dur);
+    node.textContent = Math.round(from + (to - from) * k);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function addScore(playerIndex, amount, silent) {
+  const p = state.players[playerIndex];
+  if (!p) return;
+  const before = p.score;
+  p.score = Math.max(0, p.score + amount);
+
+  const card = document.getElementById('pcard-' + playerIndex);
+  const num  = document.getElementById('pscore-' + playerIndex);
+  if (num) animateNumber(num, before, p.score, 500);
+  if (card) {
+    card.classList.remove('score-pop');
+    void card.offsetWidth;                        // restart the CSS animation
+    card.classList.add('score-pop');
+    const fl = el('div', 'float-pts' + (amount < 0 ? ' minus' : ''),
+                  (amount > 0 ? '+' + amount + ' ✨' : amount));
+    card.appendChild(fl);
+    setTimeout(() => fl.remove(), 1200);
+  }
+  if (!silent && amount > 0) Sound.pop();
+}
+
+function awardCurrent(amount) {
+  const p = currentPlayer();
+  if (!p) return;
+  addScore(p.id, amount, true);
+}
+
+function resetScores() {
+  state.players.forEach(p => { p.score = 0; });
+  renderPlayers();
+}
+
+
+/* =================================================================
+   8. TIMER
+   ================================================================= */
+const Timer = {
+  handle: null, remain: 0, total: 0, onEnd: null, running: false,
+
+  start(seconds, onEnd) {
+    this.stop();
+    if (!state.timerOn) { this.hide(); return; }
+    this.total = seconds; this.remain = seconds; this.onEnd = onEnd; this.running = true;
+    $('#timerBox').classList.remove('hidden', 'done', 'warn');
+    this.paint();
+    this.handle = setInterval(() => this.tick(), 1000);
+  },
+
+  tick() {
+    if (state.paused) return;
+    this.remain--;
+    if (this.remain <= 3 && this.remain > 0) { Sound.tick(); $('#timerBox').classList.add('warn'); }
+    this.paint();
+    if (this.remain <= 0) {
+      const cb = this.onEnd;
+      this.stop();
+      $('#timerBox').classList.add('done');
+      $('#timerNum').textContent = 'TIME!';
+      Sound.timeUp();
+      if (cb) cb();
+    }
+  },
+
+  paint() { $('#timerNum').textContent = this.remain; },
+
+  stop() {
+    if (this.handle) clearInterval(this.handle);
+    this.handle = null; this.running = false;
+    $('#timerBox').classList.remove('warn');
+  },
+
+  hide() { $('#timerBox').classList.add('hidden'); this.stop(); },
+  show() { $('#timerBox').classList.remove('hidden'); }
+};
+
+
+/* =================================================================
+   9. ANIMATIONS: confetti, toast, curtain
+   ================================================================= */
+const Confetti = {
+  canvas: null, ctx: null, parts: [], raf: null,
+
+  init() {
+    this.canvas = $('#fx');
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  },
+  resize() {
+    if (!this.canvas) return;
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+  },
+  burst(count, originY) {
+    const colors = ['#ffd23f', '#ff6bb5', '#3ddc97', '#4cc9f0', '#ff7b54', '#a855f7', '#ffffff'];
+    const w = this.canvas ? this.canvas.width : 1280;
+    const h = this.canvas ? this.canvas.height : 720;
+    for (let i = 0; i < count; i++) {
+      this.parts.push({
+        x: w * (0.2 + Math.random() * 0.6),
+        y: (originY === undefined ? h * 0.42 : originY),
+        vx: (Math.random() - 0.5) * 13,
+        vy: -6 - Math.random() * 11,
+        g: 0.32 + Math.random() * 0.16,
+        size: 6 + Math.random() * 10,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.4,
+        color: colors[randInt(colors.length)],
+        life: 110 + randInt(60)
+      });
+    }
+    if (!this.raf) this.loop();
+  },
+  loop() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.parts = this.parts.filter(p => p.life > 0 && p.y < this.canvas.height + 60);
+    this.parts.forEach(p => {
+      p.life--; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vx *= 0.995;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.62);
+      ctx.restore();
+    });
+    if (this.parts.length) { this.raf = requestAnimationFrame(() => this.loop()); }
+    else { ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); this.raf = null; }
+  }
+};
+
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 1500);
+}
+
+function curtain(emoji, title, sub, btnLabel, onClick) {
+  $('#ctEmoji').textContent = emoji;
+  $('#ctTitle').textContent = title;
+  $('#ctSub').innerHTML = sub;
+  const b = $('#ctBtn');
+  b.textContent = btnLabel;
+  b.onclick = () => { Sound.click(); $('#curtain').classList.remove('show'); if (onClick) onClick(); };
+  $('#curtain').classList.add('show');
+}
+
+/** Floating background stars. */
+function makeSky() {
+  const sky = $('#sky');
+  const glyphs = ['✦', '★', '✧', '⭐', '✩'];
+  for (let i = 0; i < 26; i++) {
+    const s = el('div', 'twinkle', glyphs[randInt(glyphs.length)]);
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = (100 + Math.random() * 40) + '%';
+    s.style.fontSize = (10 + Math.random() * 26) + 'px';
+    s.style.animationDuration = (11 + Math.random() * 16) + 's';
+    s.style.animationDelay = (-Math.random() * 22) + 's';
+    sky.appendChild(s);
+  }
+}
+
+
+/* =================================================================
+   10. ROUND DEFINITIONS
+   ================================================================= */
+const ROUNDS = [
+  { name: 'BODY PART BLAST',      emoji: '🦖', count: 5,
+    intro: 'Look at the monster! <b>What is this?</b> Say the word out loud!', build: buildRound1 },
+  { name: 'MONSTER MIX-UP',       emoji: '👾', count: 5,
+    intro: '<b>have got</b> or <b>haven\'t got</b>? Answer, then say the full sentence!', build: buildRound2 },
+  { name: 'HE / SHE DETECTIVE',   emoji: '🕵️', count: 5,
+    intro: 'Who is it? Remember: <b>He has got…</b> / <b>She has got…</b>', build: buildRound3 },
+  { name: 'HAIR SALON',           emoji: '💇', count: 4,
+    intro: 'Listen to the clue and find the right person!', build: buildRound4 },
+  { name: 'BODY COMMAND CHALLENGE', emoji: '🕺', count: 5, custom: 'tpr',
+    intro: 'Stand up! Do the action! One star player each time!' },
+  { name: '/h/ SOUND HUNT',       emoji: '🔤', count: 1, custom: 'phonics',
+    intro: 'Team challenge! Find all the <b>/h/</b> words before the time runs out!' },
+  { name: 'FINAL BOSS: HARRY',    emoji: '👹', count: 5, custom: 'boss',
+    intro: 'Harry the monster! Every answer is worth <b>+20 points</b>!', build: buildRound7 }
+];
+
+
+/* =================================================================
+   11. QUESTION BUILDERS  (all sentences pass through gotSentence)
+   ================================================================= */
+
+/* ---------- ROUND 1: Body Part Blast ---------- */
+function buildRound1(count) {
+  const pool = shuffle(CORE_PARTS).slice(0, Math.max(0, count - 1)).concat(sampleN(EXTRA_PARTS, 1));
+  const answers = shuffle(pool).slice(0, count);
+  const allWords = BODY_PARTS.map(b => b.word);
+
+  return answers.map(word => {
+    const info = BODY_PARTS.find(b => b.word === word);
+    const distractors = sampleExcept(allWords, 3, [word].concat(info.bans));
+    const opts = shuffle([word].concat(distractors)).map(w => ({ label: w, correct: w === word }));
+    const c = makeCharacter({ kind: 'monster' });
+    return {
+      prompt: 'What is this?',
+      sub: 'Point and say the word!',
+      layout: 'split',
+      visual: () => charCard(c, { highlight: word }),
+      options: opts,
+      cols: 2,
+      model: word === 'nose' ? 'I smell with my nose.'
+             : gotSentence('It', true, SINGULAR_PARTS.indexOf(word) !== -1 ? withArticle(word) : word),
+      cue: 'Say the word, then the sentence!',
+      points: 10
+    };
+  });
+}
+
+/* ---------- ROUND 2: have got / haven't got ---------- */
+function buildRound2(count) {
+  const questions = [];
+  const usedKeys = new Set();
+  /* two story friends from "The Lion and the Mouse" join the monsters */
+  const cast = shuffle([
+    makeCharacter({ kind: 'monster' }),
+    makeCharacter({ kind: 'monster' }),
+    makeCharacter({ kind: 'monster' }),
+    makeCharacter({ kind: 'lion',  skin: 'orange', eyeSize: 'big',   mouth: 'big',   name: 'the lion' }),
+    makeCharacter({ kind: 'mouse', skin: 'grey',   eyeSize: 'small', mouth: 'small', name: 'the mouse' })
+  ]);
+
+  /* balanced plans so answers are never predictable:
+     truths -> half the questions are true, half false
+     gaps   -> roughly half are gap-fill "I ___ got ..." questions          */
+  const truths = shuffle(Array.from({ length: count }, (_, k) => k % 2 === 0));
+  const gaps   = shuffle(Array.from({ length: count }, (_, k) => k % 2 === 1));
+
+  for (let i = 0; i < count; i++) {
+    const c = cast[i % cast.length];
+    const animal = (c.kind === 'lion' || c.kind === 'mouse');
+    let catNames = Object.keys(FEATURES).filter(k => {
+      if (FEATURES[k].hair && !c.hasHair) return false;
+      if (animal && (k === 'face' || k === 'feet')) return false;
+      return true;
+    });
+
+    /* choose a category/value pair that has not been used yet in this round */
+    let cat = null, value = null;
+    const wantTrue = truths[i];
+    for (let tries = 0; tries < 40; tries++) {
+      const name = pick(catNames);
+      const F = FEATURES[name];
+      const actual = F.get(c);
+      const v = wantTrue ? actual : pick(F.vals.filter(x => x !== actual));
+      if (v === undefined) continue;
+      const softKey = name + ':' + v;
+      if (usedKeys.has(softKey)) continue;
+      usedKeys.add(softKey);
+      cat = name; value = v;
+      break;
+    }
+    if (!cat) { cat = 'eyeSize'; value = FEATURES.eyeSize.get(c); }
+
+    const F = FEATURES[cat];
+    const phrase = F.phrase(value);
+    const isTrue = (F.get(c) === value);
+    const label = c.kind === 'lion' ? '🦁 the lion' : c.kind === 'mouse' ? '🐭 the mouse' : '👾 monster';
+
+    if (!gaps[i]) {
+      /* --- YES / NO question --- */
+      questions.push({
+        prompt: 'Has it got ' + phrase + '?',
+        sub: animal ? '📖 From the story: The Lion and the Mouse' : 'Look carefully!',
+        layout: 'split',
+        visual: () => charCard(c, { label: label }),
+        options: shuffle([
+          { label: '✅ YES', correct: isTrue },
+          { label: '❌ NO',  correct: !isTrue }
+        ]),
+        cols: 2,
+        model: shortAnswer('it', isTrue) + '  ' + gotSentence('It', isTrue, phrase),
+        cue: 'Now say the whole sentence!',
+        points: 10
+      });
+    } else {
+      /* --- gap fill: the monster talks about itself → I have / I haven't --- */
+      const correctWord = isTrue ? 'have' : "haven't";
+      const opts = shuffle([
+        { label: 'have',    correct: correctWord === 'have' },
+        { label: 'has',     correct: false },
+        { label: "haven't", correct: correctWord === "haven't" }
+      ]);
+      questions.push({
+        prompt: 'I ___ got ' + phrase + '.',
+        sub: 'The monster is talking. Which word is right?',
+        layout: 'split',
+        visual: () => {
+          const box = el('div');
+          box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;width:100%';
+          const card = charCard(c, { label: label });
+          card.style.flex = '1 1 auto';
+          card.style.minHeight = '0';
+          box.appendChild(card);
+          return box;
+        },
+        options: opts,
+        cols: 3,
+        model: gotSentence('I', isTrue, phrase),
+        cue: 'Be the monster — say it!',
+        points: 10
+      });
+    }
+  }
+  return questions;
+}
+
+/* ---------- ROUND 3: He / She Detective ---------- */
+function buildRound3(count) {
+  /* one boy + one girl, always different hair colour, length and eye colour */
+  const hairPair   = sampleN(['black', 'brown', 'blond', 'red', 'green'], 2);
+  const eyePair    = sampleN(['blue', 'brown', 'green'], 2);
+  const relations  = shuffle(['my brother', 'my dad', 'my friend']);
+  const shirts     = sampleN(['#ff6bb5', '#4cc9f0', '#ffd23f', '#3ddc97', '#ff7b54', '#a855f7'], 2);
+
+  const boy = makeCharacter({
+    kind: 'boy', skin: pick(['peach', 'tan', 'brown']),
+    hairColor: hairPair[0], hairLength: 'short', hairStyle: 'straight',
+    eyeColor: eyePair[0], eyeSize: 'big', mouth: 'small', arms: 'short',
+    shirt: shirts[0], name: pick(BOY_NAMES)
+  });
+  const girl = makeCharacter({
+    kind: 'girl', skin: pick(['peach', 'tan', 'brown']),
+    hairColor: hairPair[1], hairLength: 'long', hairStyle: pick(['straight', 'wavy', 'curly']),
+    eyeColor: eyePair[1], eyeSize: 'big', mouth: 'small', arms: 'short',
+    shirt: shirts[1], name: pick(GIRL_NAMES)
+  });
+  boy.relation  = relations[0];
+  girl.relation = 'my mum';
+
+  const boyLabel  = '👦 ' + boy.name;
+  const girlLabel = '👧 ' + girl.name;
+
+  /* facts that are true for exactly ONE of the two characters */
+  const facts = [
+    { phrase: boy.hairColor + ' hair',   who: 'boy'  },
+    { phrase: girl.hairColor + ' hair',  who: 'girl' },
+    { phrase: 'short hair',              who: 'boy'  },
+    { phrase: 'long hair',               who: 'girl' },
+    { phrase: boy.eyeColor + ' eyes',    who: 'boy'  },
+    { phrase: girl.eyeColor + ' eyes',   who: 'girl' }
+  ];
+
+  const questions = [];
+  const chosenFacts = sampleN(facts, Math.min(3, count));
+  chosenFacts.forEach(f => {
+    const target = f.who === 'boy' ? boy : girl;
+    const subject = f.who === 'boy' ? 'He' : 'She';
+    questions.push({
+      prompt: 'Who has got ' + f.phrase + '?',
+      sub: 'Click the right person!',
+      layout: 'chars',
+      options: shuffle([
+        { char: boy,  label: boyLabel,  correct: f.who === 'boy' },
+        { char: girl, label: girlLabel, correct: f.who === 'girl' }
+      ]),
+      model: gotSentence(subject, true, f.phrase),
+      cue: 'Say the full sentence!',
+      points: 10
+    });
+  });
+
+  /* sentence-completion questions: has got / hasn't got */
+  const rest = count - questions.length;
+  const gapPool = shuffle([
+    { c: boy,  subject: 'He',  phrase: boy.hairColor + ' hair',            truth: true },
+    { c: girl, subject: 'She', phrase: girl.hairColor + ' hair',           truth: true },
+    { c: boy,  subject: 'He',  phrase: girl.hairColor + ' hair',           truth: false },
+    { c: girl, subject: 'She', phrase: boy.hairColor + ' hair',            truth: false },
+    { c: boy,  subject: 'He',  phrase: 'long hair',                        truth: false },
+    { c: girl, subject: 'She', phrase: 'short hair',                       truth: false },
+    { c: boy,  subject: 'He',  phrase: boy.eyeColor + ' eyes',             truth: true },
+    { c: girl, subject: 'She', phrase: girl.eyeColor + ' eyes',            truth: true }
+  ]).slice(0, Math.max(0, rest));
+
+  gapPool.forEach(g => {
+    const label = (g.c === boy ? '👦 ' + boy.name : '👧 ' + girl.name) + ' — ' + g.c.relation;
+    questions.push({
+      prompt: g.subject + ' ___ ' + g.phrase + '.',
+      sub: 'Look at the picture. Choose the right words!',
+      layout: 'split',
+      visual: () => charCard(g.c, { label: label }),
+      options: shuffle([
+        { label: 'has got',    correct: g.truth },
+        { label: "hasn't got", correct: !g.truth }
+      ]),
+      cols: 2,
+      model: gotSentence(g.subject, g.truth, g.phrase),
+      cue: 'Read the whole sentence!',
+      points: 10
+    });
+  });
+
+  return shuffle(questions).slice(0, count);
+}
+
+/* ---------- ROUND 4: Hair Salon ---------- */
+/* Three clue shapes. For each one we list the attributes the clue actually
+   describes, then build the distractors from OTHER combinations of exactly
+   those attributes — so the clue can only ever match one character.        */
+function buildRound4(count) {
+  const COLORS  = ['black', 'brown', 'blond', 'red', 'grey'];
+  const LENGTHS = ['long', 'short'];
+  const STYLES  = ['curly', 'straight', 'wavy'];
+
+  const MODES = [
+    { id: 'length', keys: ['gender', 'color', 'length'],
+      phrase: t => t.length + ' ' + t.color + ' hair' },
+    /* only curly vs straight is described — "wavy" looks too close to "curly"
+       for a six-year-old to use it as the deciding clue                      */
+    { id: 'style',  keys: ['gender', 'color', 'style'], domain: ['curly', 'straight'],
+      phrase: t => t.style + ' ' + t.color + ' hair' },
+    { id: 'with',   keys: ['gender', 'color'], phrase: t => t.color + ' hair' }
+  ];
+
+  const questions = [];
+  const usedClues = new Set();
+  const modeOrder = shuffle(MODES.concat(MODES)).slice(0, count);
+  const boyNames = shuffle(BOY_NAMES), girlNames = shuffle(GIRL_NAMES);
+  let bn = 0, gn = 0;
+
+  for (let i = 0; i < count; i++) {
+    const mode = modeOrder[i];
+    const keyOf = t => mode.keys.map(k => t[k]).join('|');
+
+    /* every combination of the described attributes */
+    const combos = [];
+    ['boy', 'girl'].forEach(gender => COLORS.forEach(color => {
+      if (mode.keys.indexOf('length') !== -1) LENGTHS.forEach(length => combos.push({ gender, color, length }));
+      else if (mode.keys.indexOf('style') !== -1) mode.domain.forEach(style => combos.push({ gender, color, style }));
+      else combos.push({ gender, color });
+    }));
+
+    const target = pick(combos);
+    if (usedClues.has(mode.id + '#' + keyOf(target))) { i--; continue; }
+    usedClues.add(mode.id + '#' + keyOf(target));
+
+    const targetKey = keyOf(target);
+    const distractors = sampleN(combos.filter(t => keyOf(t) !== targetKey), 3);
+
+    /* fill in whatever the clue does not mention */
+    const build = t => makeCharacter({
+      kind: t.gender, skin: pick(['peach', 'tan', 'brown']),
+      hairColor: t.color,
+      hairLength: t.length || pick(LENGTHS),
+      hairStyle: t.style || pick(STYLES),
+      eyeColor: pick(['blue', 'brown', 'green']), eyeSize: 'big',
+      mouth: 'small', arms: 'short'
+    });
+
+    const cards = shuffle(
+      [{ t: target, correct: true }].concat(distractors.map(t => ({ t: t, correct: false })))
+    ).map(o => ({
+      char: build(o.t),
+      label: o.t.gender === 'boy' ? '👦 boy' : '👧 girl',
+      correct: o.correct
+    }));
+
+    const isBoy   = target.gender === 'boy';
+    const subject = isBoy ? 'He' : 'She';
+    const name    = isBoy ? boyNames[bn++ % boyNames.length] : girlNames[gn++ % girlNames.length];
+    const clue    = mode.id === 'with'
+      ? subject + "'s the " + (isBoy ? 'boy' : 'girl') + ' with ' + target.color + ' hair.'
+      : gotSentence(subject, true, mode.phrase(target));
+
+    questions.push({
+      prompt: 'Which is ' + name + '?',
+      sub: 'Listen and look — then click the right person!',
+      layout: 'chars',
+      clue: '💬 "' + clue + '"',
+      options: cards,
+      model: clue,
+      cue: 'Everybody say it together!',
+      points: 10
+    });
+  }
+  return questions;
+}
+
+/* ---------- ROUND 7: Final Boss "Harry" ---------- */
+function buildRound7(count) {
+  /* Harry is fixed: green face, big blue eyes, red hair, small mouth, long arms */
+  const harry = makeCharacter({
+    kind: 'monster', skin: 'green', hairColor: 'red', hairLength: 'short', hairStyle: 'straight',
+    eyeColor: 'blue', eyeSize: 'big', mouth: 'small', arms: 'long', feetColor: 'yellow',
+    shirt: '#4cc9f0', name: 'Harry'
+  });
+
+  const yesPool = [
+    'red hair', 'big blue eyes', 'a small mouth', 'long arms', 'a green face', 'yellow feet', 'short hair'
+  ];
+  const noPool = [
+    'blond hair', 'brown eyes', 'a big mouth', 'short arms', 'a blue face', 'green feet', 'long hair'
+  ];
+  const yes = sampleN(yesPool, Math.ceil(count / 2)).map(p => ({ phrase: p, truth: true }));
+  const no  = sampleN(noPool, count - yes.length).map(p => ({ phrase: p, truth: false }));
+
+  return shuffle(yes.concat(no)).map(item => ({
+    prompt: 'Has Harry got ' + item.phrase + '?',
+    sub: '⭐ FINAL BOSS — this one is worth +20!',
+    layout: 'split',
+    visual: () => charCard(harry, { label: '👹 Harry' }),
+    options: shuffle([
+      { label: '✅ YES', correct: item.truth },
+      { label: '❌ NO',  correct: !item.truth }
+    ]),
+    cols: 2,
+    model: shortAnswer('he', item.truth) + '  ' + gotSentence('Harry', item.truth, item.phrase),
+    cue: 'Big voices — say the whole sentence!',
+    points: 20
+  }));
+}
+
+
+/* =================================================================
+   12. ROUND ENGINE / UI RENDERING
+   ================================================================= */
+function setStage(node) {
+  const stage = $('#stage');
+  stage.innerHTML = '';
+  stage.appendChild(node);
+}
+
+function updateProgress() {
+  const pct = state.totalQuestions ? (state.doneQuestions / state.totalQuestions) * 100 : 0;
+  $('#progressBar').style.width = pct + '%';
+  $('#progressLabel').textContent = state.doneQuestions + ' / ' + state.totalQuestions;
+  $('#roundPill').textContent = 'Round ' + (state.roundIndex + 1) + ' · ' + ROUNDS[state.roundIndex].name;
+}
+
+function turnBanner() {
+  const p = currentPlayer();
+  const b = el('div', 'turn-banner');
+  b.innerHTML = '<span class="dot" style="background:' + p.color + '"></span>' +
+                '<span>' + p.avatar + ' ' + escapeHTML(p.name) + "'s turn!</span>";
+  return b;
+}
+
+/* ---------- generic quiz question ---------- */
+function renderQuestion() {
+  const q = state.questions[state.questionIndex];
+  if (!q) { endRound(); return; }
+  state.answered = false;
+  state.speakingClaimed = false;
+
+  state.spotlight = null;                      // the ⭐ follows the turn order here
+  const wrap = el('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;min-height:0';
+  wrap.appendChild(turnBanner());
+  wrap.appendChild(el('h2', 'q-text', escapeHTML(q.prompt)));
+  if (q.sub) wrap.appendChild(el('p', 'q-sub', q.sub));
+
+  const body = el('div', 'round-body');
+
+  if (q.layout === 'chars') {
+    const full = el('div', 'pane-full');
+    if (q.clue) full.appendChild(el('div', 'clue-box', escapeHTML(q.clue)));
+    const rowWrap = el('div');
+    rowWrap.style.cssText = 'flex:1 1 auto;min-height:0;width:100%;display:flex';
+    const row = el('div', 'char-row');
+    q.options.forEach((o, idx) => {
+      const card = charCard(o.char, { pick: true, label: o.label });
+      card.dataset.idx = String(idx);
+      card.addEventListener('click', () => chooseAnswer(idx));
+      row.appendChild(card);
+    });
+    rowWrap.appendChild(row);
+    full.appendChild(rowWrap);
+    body.appendChild(full);
+  } else {
+    const left = el('div', 'pane-left');
+    left.appendChild(q.visual());
+    const right = el('div', 'pane-right');
+    const answers = el('div', 'answers c' + (q.cols || 2));
+    q.options.forEach((o, idx) => {
+      const b = el('button', 'ans', escapeHTML(o.label));
+      b.dataset.idx = String(idx);
+      b.addEventListener('click', () => chooseAnswer(idx));
+      answers.appendChild(b);
+    });
+    right.appendChild(answers);
+    body.appendChild(left);
+    body.appendChild(right);
+  }
+
+  wrap.appendChild(body);
+  const revealSlot = el('div');
+  revealSlot.id = 'revealSlot';
+  wrap.appendChild(revealSlot);
+  setStage(wrap);
+  updateProgress();
+  renderPlayers();
+
+  Timer.start(state.timePerQuestion, () => { if (!state.answered) chooseAnswer(-1); });
+}
+
+function chooseAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  Timer.stop();
+
+  const q = state.questions[state.questionIndex];
+  const timedOut = (idx === -1);
+  const correct = !timedOut && !!q.options[idx].correct;
+
+  /* mark the options */
+  if (q.layout === 'chars') {
+    $$('#stage .char-card.pick').forEach(card => {
+      const i = Number(card.dataset.idx);
+      card.style.pointerEvents = 'none';
+      if (q.options[i].correct) card.classList.add('right');
+      else if (i === idx) card.classList.add('wrongpick');
+      else card.style.opacity = '.5';
+    });
+  } else {
+    $$('#stage .ans').forEach(btn => {
+      const i = Number(btn.dataset.idx);
+      btn.disabled = true;
+      if (q.options[i].correct) btn.classList.add('correct');
+      else if (i === idx) btn.classList.add('wrong');
+      else btn.classList.add('dim');
+    });
+  }
+
+  if (correct) {
+    Sound.correct();
+    awardCurrent(q.points || 10);
+    Confetti.burst(q.points >= 20 ? 90 : 46);
+  } else {
+    Sound.wrong();
+  }
+
+  showReveal(q, correct, timedOut);
+}
+
+function showReveal(q, correct, timedOut) {
+  const slot = $('#revealSlot');
+  if (!slot) return;
+  const box = el('div', 'reveal');
+
+  const fb = el('div', 'feedback ' + (correct ? 'good' : 'almost'),
+                correct ? '🌟 ' + pick(PRAISE) : (timedOut ? "⏰ Time! Let's check!" : '💛 ' + pick(ALMOST)));
+  box.appendChild(fb);
+
+  const say = el('div', 'say');
+  say.innerHTML = '🗣️ "' + escapeHTML(q.model) + '"<span class="cue">' + escapeHTML(q.cue || 'Say it!') + '</span>';
+  box.appendChild(say);
+
+  const bonus = el('button', 'btn mint', '🎤 Great speaking +5');
+  bonus.addEventListener('click', () => {
+    if (state.speakingClaimed) return;
+    state.speakingClaimed = true;
+    bonus.disabled = true;
+    bonus.textContent = '🎤 +5 given!';
+    awardCurrent(5);
+    Sound.levelUp();
+    Confetti.burst(24);
+  });
+  box.appendChild(bonus);
+
+  const next = el('button', 'btn sun wiggle', 'NEXT ▶');
+  next.addEventListener('click', () => { Sound.click(); nextQuestion(); });
+  box.appendChild(next);
+
+  slot.innerHTML = '';
+  slot.appendChild(box);
+}
+
+function nextQuestion() {
+  state.doneQuestions++;
+  state.questionIndex++;
+  advanceTurn();
+  if (state.questionIndex >= state.questions.length) { endRound(); return; }
+  renderQuestion();
+}
+
+
+/* =================================================================
+   13. CUSTOM ROUND: 5 — BODY COMMAND CHALLENGE (TPR)
+   ================================================================= */
+const tpr = { commands: [], players: [], step: 0, current: null, star: null };
+
+function startTPR() {
+  tpr.commands = sampleN(COMMANDS, ROUNDS[state.roundIndex].count);
+  tpr.players = shuffle([0, 1, 2, 3, 4]);
+  tpr.step = 0;
+  renderTPRWaiting();
+}
+
+function renderTPRWaiting() {
+  state.spotlight = -1;                        // nobody is chosen yet
+  renderPlayers();
+  const wrap = el('div', 'pane-full');
+  wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:100%';
+  wrap.appendChild(el('h2', 'q-text', '🕺 BODY COMMAND CHALLENGE'));
+  wrap.appendChild(el('p', 'q-sub', 'Everybody stand up! Action ' + (tpr.step + 1) + ' of ' + tpr.commands.length));
+  const btn = el('button', 'btn big pink wiggle', '▶ SHOW THE COMMAND');
+  btn.addEventListener('click', () => { Sound.whoosh(); showTPRCommand(); });
+  wrap.appendChild(btn);
+  setStage(wrap);
+  updateProgress();
+  Timer.hide();
+}
+
+function showTPRCommand() {
+  const cmd = tpr.commands[tpr.step];
+  const starIdx = tpr.players[tpr.step % tpr.players.length];
+  tpr.current = cmd;
+  tpr.star = starIdx;
+  state.spotlight = starIdx;                   // the ⭐ moves to the action champion
+  const star = state.players[starIdx];
+
+  const wrap = el('div', 'pane-full');
+  wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,24px);height:100%';
+  wrap.appendChild(el('div', 'command-box', cmd.emoji + ' ' + cmd.text));
+
+  const spot = el('div', 'spotlight');
+  spot.innerHTML = '<span>⭐</span><span style="color:' + star.color + '">' + star.avatar + ' ' +
+                   escapeHTML(star.name) + '</span><span>— GO!</span>';
+  wrap.appendChild(spot);
+
+  const row = el('div', 'row');
+  const ok = el('button', 'btn big mint', '✓ Correct +10');
+  ok.addEventListener('click', () => {
+    Sound.correct();
+    addScore(starIdx, 10, true);
+    Confetti.burst(40);
+    toast('🌟 ' + pick(PRAISE));
+    nextTPR();
+  });
+  const skip = el('button', 'btn ghost', '✗ Skip');
+  skip.addEventListener('click', () => { Sound.click(); toast("Let's try the next one!"); nextTPR(); });
+  row.appendChild(ok); row.appendChild(skip);
+  wrap.appendChild(row);
+  wrap.appendChild(el('p', 'q-sub', 'Teacher: watch the action, then give the point!'));
+
+  setStage(wrap);
+  Sound.spotlight();
+  renderPlayers();
+}
+
+function nextTPR() {
+  tpr.step++;
+  state.doneQuestions++;
+  updateProgress();
+  if (tpr.step >= tpr.commands.length) { endRound(); return; }
+  renderTPRWaiting();
+}
+
+
+/* =================================================================
+   14. CUSTOM ROUND: 6 — /h/ SOUND HUNT
+   ================================================================= */
+const hunt = { words: [], targets: [], found: 0, over: false };
+
+function startPhonics() {
+  hunt.targets = sampleN(H_WORDS, 4);
+  const others = sampleN(NO_H_WORDS, 4);
+  hunt.words = shuffle(hunt.targets.concat(others));
+  hunt.found = 0;
+  hunt.over = false;
+  renderPhonics();
+  Timer.start(20, () => finishPhonics(false));
+}
+
+function renderPhonics() {
+  state.spotlight = -1;                        // team round: nobody is singled out
+  renderPlayers();
+  const wrap = el('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;min-height:0;gap:8px';
+  wrap.appendChild(el('div', 'turn-banner', '<span>👫 TEAM CHALLENGE — everybody helps!</span>'));
+  wrap.appendChild(el('h2', 'q-text', 'Find the 4 /h/ words!'));
+  wrap.appendChild(el('p', 'q-sub', 'Say each word out loud: <b>/h/ … /h/ … hello!</b>'));
+
+  const full = el('div', 'pane-full');
+  const grid = el('div', 'word-grid');
+  hunt.words.forEach(w => {
+    const t = el('button', 'word-tile', w);
+    t.dataset.word = w;
+    t.addEventListener('click', () => pickWord(w, t));
+    grid.appendChild(t);
+  });
+  full.appendChild(grid);
+  wrap.appendChild(full);
+
+  const slot = el('div');
+  slot.id = 'revealSlot';
+  wrap.appendChild(slot);
+  setStage(wrap);
+  updateProgress();
+}
+
+function pickWord(word, tile) {
+  if (hunt.over || tile.disabled) return;
+  if (hunt.targets.indexOf(word) !== -1) {
+    tile.classList.add('found');
+    tile.disabled = true;
+    hunt.found++;
+    Sound.correct();
+    Confetti.burst(18);
+    if (hunt.found >= hunt.targets.length) finishPhonics(true);
+  } else {
+    tile.classList.add('nope');
+    Sound.wrong();
+    setTimeout(() => tile.classList.remove('nope'), 500);
+  }
+}
+
+function finishPhonics(won) {
+  if (hunt.over) return;
+  hunt.over = true;
+  Timer.stop();
+  $$('#stage .word-tile').forEach(t => {
+    t.disabled = true;
+    if (hunt.targets.indexOf(t.dataset.word) !== -1 && !t.classList.contains('found')) t.classList.add('miss');
+  });
+
+  const slot = $('#revealSlot');
+  const box = el('div', 'reveal');
+  if (won) {
+    Sound.levelUp();
+    Confetti.burst(110);
+    state.players.forEach(p => addScore(p.id, 10, true));
+    box.appendChild(el('div', 'feedback good', '🌟 Fantastic! Everybody gets +10!'));
+  } else {
+    box.appendChild(el('div', 'feedback almost', "⏰ Time! Let's check them together!"));
+    const give = el('button', 'btn mint', '🤝 Team +10 for everyone');
+    give.addEventListener('click', () => {
+      give.disabled = true;
+      state.players.forEach(p => addScore(p.id, 10, true));
+      Sound.levelUp();
+      Confetti.burst(80);
+    });
+    box.appendChild(give);
+  }
+  const say = el('div', 'say');
+  say.innerHTML = '🗣️ "' + hunt.targets.join(', ') + '"<span class="cue">Say each /h/ word together!</span>';
+  box.appendChild(say);
+
+  const next = el('button', 'btn sun wiggle', 'NEXT ▶');
+  next.addEventListener('click', () => { Sound.click(); state.doneQuestions++; endRound(); });
+  box.appendChild(next);
+
+  slot.innerHTML = '';
+  slot.appendChild(box);
+}
+
+
+/* =================================================================
+   15. GAME FLOW
+   ================================================================= */
+function startGame() {
+  Sound.ensure();
+  Sound.click();
+  state.started = true;
+  state.roundIndex = 0;
+  state.doneQuestions = 0;
+  state.totalQuestions = ROUNDS.reduce((s, r) => s + r.count, 0);
+  resetScores();
+  newTurnOrder();
+
+  showScreen('game');
+  $('#topbar').classList.remove('hidden');
+  $('#playerBar').classList.remove('hidden');
+  renderPlayers();
+  showRoundIntro();
+}
+
+function showRoundIntro() {
+  const r = ROUNDS[state.roundIndex];
+  updateProgress();
+  Timer.hide();
+  Sound.whoosh();
+  curtain(r.emoji, 'ROUND ' + (state.roundIndex + 1) + ' — ' + r.name, r.intro, 'LET’S PLAY ▶', beginRound);
+}
+
+function beginRound() {
+  const r = ROUNDS[state.roundIndex];
+  state.questionIndex = 0;
+  state.answered = false;
+  Timer.show();
+
+  if (r.custom === 'tpr') { startTPR(); return; }
+  if (r.custom === 'phonics') { startPhonics(); return; }
+
+  state.questions = r.build(r.count);
+  renderQuestion();
+}
+
+function endRound() {
+  Timer.hide();
+  Sound.levelUp();
+  Confetti.burst(70);
+  const r = ROUNDS[state.roundIndex];
+  const last = state.roundIndex >= ROUNDS.length - 1;
+  const top = state.players.slice().sort((a, b) => b.score - a.score)[0];
+  const sub = 'Round finished: <b>' + r.name + '</b><br>' +
+              '🌟 ' + pick(PRAISE) + ' Everybody is a Unit 3 Hero! ' +
+              '(Top score right now: ' + escapeHTML(top.name) + ' — ' + top.score + ')';
+  curtain('🎊', last ? 'ALL ROUNDS COMPLETE!' : 'ROUND COMPLETE!', sub,
+          last ? '🏆 SEE THE HEROES' : 'NEXT ROUND ▶', () => {
+    if (last) { showFinal(); return; }
+    state.roundIndex++;
+    showRoundIntro();
+  });
+}
+
+function showScreen(which) {
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#screen-' + which).classList.add('active');
+}
+
+/* ---------- FINAL SCREEN ---------- */
+function showFinal() {
+  Timer.hide();
+  showScreen('final');
+  $('#topbar').classList.add('hidden');
+  $('#playerBar').classList.add('hidden');
+
+  const sorted = state.players.slice().sort((a, b) => b.score - a.score);
+  const list = $('#rankList');
+  list.innerHTML = '';
+
+  let rank = 0, lastScore = null;
+  sorted.forEach((p, i) => {
+    if (p.score !== lastScore) { rank = rank + 1; lastScore = p.score; }
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '⭐';
+    const row = el('div', 'rank-row' + (rank === 1 ? ' first' : ''));
+    row.style.setProperty('--pc', p.color);
+    row.style.animationDelay = (i * 0.13) + 's';
+    row.innerHTML =
+      '<span class="medal">' + medal + '</span>' +
+      '<span class="rava">' + p.avatar + '</span>' +
+      '<span class="rname">' + escapeHTML(p.name) + '</span>' +
+      '<span class="rscore">' + p.score + '</span>';
+    list.appendChild(row);
+  });
+
+  $('#finalMsg').innerHTML = 'Great job everyone — you are <b>all</b> Unit 3 Heroes! 🌟';
+  Sound.win();
+  Confetti.burst(160, window.innerHeight * 0.25);
+  setTimeout(() => Confetti.burst(120, window.innerHeight * 0.3), 700);
+  setTimeout(() => Confetti.burst(120, window.innerHeight * 0.35), 1400);
+}
+
+function resetGame() {
+  Timer.hide();
+  Timer.stop();
+  state.started = false;
+  state.roundIndex = 0;
+  state.questionIndex = 0;
+  state.questions = [];
+  state.doneQuestions = 0;
+  state.paused = false;
+  state.spotlight = null;
+  $('#pause').classList.remove('show');
+  $('#curtain').classList.remove('show');
+  resetScores();
+  newTurnOrder();
+  $('#topbar').classList.add('hidden');
+  $('#playerBar').classList.add('hidden');
+  showScreen('setup');
+  renderSetupNames();
+}
+
+
+/* =================================================================
+   16. TEACHER CONTROLS
+   ================================================================= */
+function openTeacher(open) {
+  $('#teacher').classList.toggle('open', open);
+  $('#scrim').classList.toggle('show', open);
+}
+
+function renderTeacherPoints() {
+  const box = $('#tpPoints');
+  box.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const row = el('div', 'tp-points');
+    row.innerHTML = '<span class="who"><span class="swatch" style="background:' + p.color + '"></span>' +
+                    p.avatar + ' <span id="tpname-' + i + '">' + escapeHTML(p.name) + '</span></span>';
+    [['+10', 10, 'mint'], ['+5', 5, 'sun'], ['+20', 20, 'sky'], ['−10', -10, 'coral']].forEach(def => {
+      const b = el('button', 'btn ' + def[2], def[0]);
+      b.addEventListener('click', () => { addScore(i, def[1], true); Sound.pop(); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
+
+function renderTeacherNames() {
+  const box = $('#tpNames');
+  box.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const input = el('input');
+    input.type = 'text';
+    input.maxLength = 14;
+    input.value = p.name;
+    input.id = 'tpinput-' + i;
+    input.setAttribute('aria-label', 'Name for player ' + (i + 1));
+    input.addEventListener('input', () => {
+      p.name = input.value.trim() || ('Player ' + (i + 1));
+      const lbl = document.getElementById('tpname-' + i);
+      if (lbl) lbl.textContent = p.name;
+      renderPlayers();
+      const setupInput = $('#nameGrid').querySelectorAll('input')[i];
+      if (setupInput && setupInput.value !== input.value) setupInput.value = input.value;
+    });
+    box.appendChild(input);
+  });
+}
+
+function syncTeacherNames() {
+  state.players.forEach((p, i) => {
+    const input = document.getElementById('tpinput-' + i);
+    if (input && input.value !== p.name) input.value = p.name;
+    const lbl = document.getElementById('tpname-' + i);
+    if (lbl) lbl.textContent = p.name;
+  });
+}
+
+function setTimeButtons() {
+  [['#tpTime10', 10], ['#tpTime15', 15], ['#tpTime20', 20], ['#tpTime30', 30]].forEach(def => {
+    $(def[0]).classList.toggle('on', state.timePerQuestion === def[1]);
+    $(def[0]).classList.toggle('off', state.timePerQuestion !== def[1]);
+  });
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  $('#btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  $('#tpSound').textContent = state.soundOn ? 'ON' : 'OFF';
+  $('#tpSound').classList.toggle('on', state.soundOn);
+  $('#tpSound').classList.toggle('off', !state.soundOn);
+  if (state.soundOn) { Sound.ensure(); Sound.click(); }
+  toast(state.soundOn ? '🔊 Sound on' : '🔇 Sound off', 900);
+}
+
+function toggleTimer() {
+  state.timerOn = !state.timerOn;
+  $('#tpTimer').textContent = state.timerOn ? 'ON' : 'OFF';
+  $('#tpTimer').classList.toggle('on', state.timerOn);
+  $('#tpTimer').classList.toggle('off', !state.timerOn);
+  if (!state.timerOn) Timer.hide();
+  else if (state.started && !state.answered) Timer.show();
+  toast(state.timerOn ? '⏱ Timer on' : '⏱ Timer off', 900);
+}
+
+function togglePause() {
+  if (!state.started) return;
+  state.paused = !state.paused;
+  $('#pause').classList.toggle('show', state.paused);
+  Sound.click();
+}
+
+function teacherNextRound() {
+  if (!state.started) return;
+  Timer.stop();
+  $('#curtain').classList.remove('show');
+  /* count the questions we are skipping so the progress bar stays honest */
+  const r = ROUNDS[state.roundIndex];
+  let doneInRound;
+  if (r.custom === 'tpr') doneInRound = tpr.step;
+  else if (r.custom === 'phonics') doneInRound = hunt.over ? 1 : 0;
+  else doneInRound = state.questionIndex;
+  state.doneQuestions += Math.max(0, r.count - doneInRound);
+
+  if (state.roundIndex >= ROUNDS.length - 1) { showFinal(); return; }
+  state.roundIndex++;
+  showRoundIntro();
+}
+
+function teacherRestartRound() {
+  if (!state.started) return;
+  Timer.stop();
+  $('#curtain').classList.remove('show');
+  const r = ROUNDS[state.roundIndex];
+  let doneInRound;
+  if (r.custom === 'tpr') doneInRound = tpr.step;
+  else if (r.custom === 'phonics') doneInRound = hunt.over ? 1 : 0;
+  else doneInRound = state.questionIndex;
+  state.doneQuestions = Math.max(0, state.doneQuestions - doneInRound);
+  beginRound();
+  toast('🔄 Round restarted');
+}
+
+function teacherSkipQuestion() {
+  if (!state.started) return;
+  const r = ROUNDS[state.roundIndex];
+  if (r.custom === 'tpr') { nextTPR(); return; }
+  if (r.custom === 'phonics') { finishPhonics(false); return; }
+  if (!state.answered) { chooseAnswer(-1); return; }
+  nextQuestion();
+}
+
+
+/* =================================================================
+   17. BOOT
+   ================================================================= */
+function bindEvents() {
+  $('#btnStart').addEventListener('click', startGame);
+  $('#btnHowTo').addEventListener('click', () => {
+    Sound.click();
+    curtain('🎓', 'HOW TO PLAY',
+      '1. Type the students’ names (or keep Player 1–5).<br>' +
+      '2. Each question belongs to one player — look for the ⭐ card.<br>' +
+      '3. The student answers, then <b>says the full sentence</b>.<br>' +
+      '4. Tap <b>🎤 Great speaking +5</b> when they say it well.<br>' +
+      '5. Use <b>⚙️ Teacher Mode</b> for points, timer, sound and round control.',
+      'GOT IT ▶', null);
+  });
+  $('#btnSound').addEventListener('click', toggleSound);
+  $('#btnTeacher').addEventListener('click', () => { Sound.click(); openTeacher(true); });
+  $('#tpClose').addEventListener('click', () => { Sound.click(); openTeacher(false); });
+  $('#scrim').addEventListener('click', () => openTeacher(false));
+
+  $('#tpStart').addEventListener('click', () => { openTeacher(false); startGame(); });
+  $('#tpNext').addEventListener('click', () => { Sound.click(); openTeacher(false); teacherNextRound(); });
+  $('#tpRestartRound').addEventListener('click', () => { Sound.click(); openTeacher(false); teacherRestartRound(); });
+  $('#tpPause').addEventListener('click', () => { openTeacher(false); togglePause(); });
+  $('#tpReset').addEventListener('click', () => { Sound.click(); openTeacher(false); resetGame(); toast('🗑 Game reset'); });
+  $('#tpSkipQ').addEventListener('click', () => { Sound.click(); openTeacher(false); teacherSkipQuestion(); });
+  $('#tpSound').addEventListener('click', toggleSound);
+  $('#tpTimer').addEventListener('click', toggleTimer);
+  [['#tpTime10', 10], ['#tpTime15', 15], ['#tpTime20', 20], ['#tpTime30', 30]].forEach(def => {
+    $(def[0]).addEventListener('click', () => {
+      state.timePerQuestion = def[1];
+      setTimeButtons();
+      Sound.click();
+      toast('⏳ ' + def[1] + ' seconds per question', 900);
+    });
+  });
+
+  $('#pauseResume').addEventListener('click', togglePause);
+
+  $('#btnPlayAgain').addEventListener('click', () => { Sound.click(); resetGame(); });
+  $('#btnUnit4').addEventListener('click', () => {
+    Sound.win();
+    Confetti.burst(140, window.innerHeight * 0.3);
+    curtain('🚀', 'UNIT 4 — LESSON 1', 'Great job! Now open your books. Let’s start Unit 4!', 'OK ▶', null);
+  });
+
+  /* keyboard shortcuts for the teacher */
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key.toLowerCase();
+    if (k === 't') { openTeacher(!$('#teacher').classList.contains('open')); }
+    else if (k === 'p') { togglePause(); }
+    else if (k === 's') { toggleSound(); }
+    else if (k === 'n') {
+      if ($('#curtain').classList.contains('show')) $('#ctBtn').click();
+      else if (state.started) teacherSkipQuestion();
+    } else if (k >= '1' && k <= '5') {
+      const i = Number(k) - 1;
+      if (state.players[i]) { addScore(i, 10, true); Sound.pop(); }
+    }
+  });
+
+  /* unlock the audio context on the first interaction (Chrome autoplay policy) */
+  const unlock = () => { Sound.ensure(); document.removeEventListener('pointerdown', unlock); };
+  document.addEventListener('pointerdown', unlock);
+}
+
+function boot() {
+  makeSky();
+  Confetti.init();
+  createPlayers();
+  renderSetupNames();
+  renderPlayers();
+  renderTeacherPoints();
+  renderTeacherNames();
+  setTimeButtons();
+  bindEvents();
+  newTurnOrder();
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
