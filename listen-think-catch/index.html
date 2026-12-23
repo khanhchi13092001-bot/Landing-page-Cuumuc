@@ -183,6 +183,7 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
    - WORDS: tất cả từ xuất hiện trên màn hình.
    - QUESTIONS: câu máy đọc (say) và đáp án (answer).
      Đáp án phải viết giống hệt một từ trong WORDS.
+   - also (không bắt buộc): các từ khác cũng được tính là đúng.
    ===================================================================== */
 const WORDS = [
   // Group 1 – Places
@@ -196,12 +197,12 @@ const QUESTIONS = [
   { say: "You can get money here.",            answer: "bank" },
   { say: "You can catch a bus here.",          answer: "bus station" },
   { say: "You can park your car here.",        answer: "car park" },
-  { say: "There are many shops here.",         answer: "city centre" },
+  { say: "There are many shops here.",         answer: "city centre", also: ["shopping centre"] },
   { say: "You can see a doctor here.",         answer: "hospital" },
   { say: "You can read books here.",           answer: "library" },
-  { say: "You can buy fruit here.",            answer: "market" },
-  { say: "You can shop and eat here.",         answer: "shopping centre" },
-  { say: "You can buy food here.",             answer: "supermarket" },
+  { say: "You can buy fruit here.",            answer: "market", also: ["supermarket"] },
+  { say: "You can shop and eat here.",         answer: "shopping centre", also: ["city centre"] },
+  { say: "You can buy food here.",             answer: "supermarket", also: ["market", "shopping centre"] },
   { say: "You can catch a train here.",        answer: "train station" },
   { say: "It has brown skin and white flesh.", answer: "coconut" },
   { say: "You walk on this.",                  answer: "pavement" },
@@ -236,8 +237,9 @@ const shuffle = list => {
   }
   return a;
 };
-for (const q of QUESTIONS)
-  if (!WORDS.includes(q.answer)) console.error(`Answer "${q.answer}" is missing from WORDS`);
+const accepted = q => [q.answer, ...(q.also || [])];
+for (const q of QUESTIONS) for (const word of accepted(q))
+  if (!WORDS.includes(word)) console.error(`Answer "${word}" is missing from WORDS`);
 
 let soundOn = true, musicOn = true;
 let speaking = false, feedback = false;
@@ -629,7 +631,7 @@ async function answer(el) {
   state = "feedback"; feedback = true;
   $("field").classList.add("locked");
   stopSpeech();
-  const right = el.dataset.word === queue[index].answer;
+  const right = accepted(queue[index]).includes(el.dataset.word);
   if (right) { score += SETTINGS.pointsPerAnswer; correct++; }
   index++;
   showHud();
