@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Listen, Think & Catch!</title>
-<meta name="claude:search" content="A listening game for young English learners (Pre-A1 Starters). A British voice reads a clue and players catch the matching word or picture as it drifts over a cartoon town. One player, or a Blue versus Red team battle on a split screen. Teachers can edit words, pictures and clues, set the speed, and preview. Timer, score, music, fireworks. Also: ESL listening quiz, two-team vocabulary race.">
+<meta name="claude:search" content="A listening game for young English learners (Pre-A1 Starters). A British voice reads a clue and players catch the matching word or picture as it drifts over a snowy cartoon town at Christmas. One player, or a Blue versus Red team battle on a split screen. Teachers can edit words, pictures and clues, set the speed, and preview. Timer, score, music, fireworks. Also: ESL listening quiz, two-team vocabulary race.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* Baloo 2 (SIL Open Font License), embedded so the game also works offline */
@@ -23,6 +23,17 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 #sky{position:absolute;inset:0;width:100%;height:100%}
 #town{position:absolute;left:50%;bottom:0;height:var(--town);aspect-ratio:1600/340;transform:translateX(-50%);overflow:visible}
 #town text{font-family:inherit;font-weight:800;text-anchor:middle}
+
+/* Christmas version of the town, chosen by SETTINGS.background */
+/* variables, because shapes repeated with <use> only inherit; they do not see body.christmas */
+.xmas{display:var(--xmas,none)}.plain{display:var(--plain,inline)}
+body.christmas{--xmas:inline;--plain:none;--sky1:#13264d;--sky2:#4468a8;--hill1:#a9c3e6;--hill2:#dce9f8;--far:#33558f;--path:#fff;--kerb:#c5d7ec;--road:#56617d;--glass:#ffd978;--glow:#fff1bd;background:var(--sky1)}
+body.christmas :is(.theme,.steps,.voice span){color:#fff}
+body.christmas h1{-webkit-text-stroke-color:#c22f2f}
+body.christmas #game.two .team{background:color-mix(in srgb,color-mix(in srgb,var(--side) 12%,#fff) 84%,transparent)}
+body.christmas #preview{background:#dce9f8}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(var(--drift),105vh)}}
 
 /* ---------- Game layout ---------- */
 #game{position:fixed;inset:0;display:flex;flex-direction:column}
@@ -155,9 +166,9 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
  :root{--town:clamp(120px,22vh,210px)}#arena{margin:4px 8px;gap:8px}.cols{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:92px minmax(0,1fr) auto}.item .clue{grid-column:1/-1;grid-row:2}#editor{padding:0}.sheet{border-radius:0}
  .speed{font-size:13px}.toggle{font-size:14px}.toggle svg{display:none}#game.two .sign.red{order:1;margin:0}#game.two .sign.blue{margin:0}#game.two .toggles{order:2}#game.home .sign{display:none}#startScreen{top:64px}.team header{font-size:14px;padding-left:10px}.team header i{min-width:0;padding:1px 8px 0}.sheet footer .pill{flex:1 1 40%;padding-inline:8px;font-size:15px}#notice{top:130px}.steps{gap:6px 18px}.steps svg{width:34px;height:34px}
 }
-@media(max-width:600px){#game.two #arena{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}}
+@media(max-width:600px){.moon{display:none}#game.two #arena{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}}
 @media(max-width:1180px) and (min-width:761px){#hud{gap:8px;padding-inline:10px}.sign{min-width:0;padding-inline:12px}.toggle{padding-inline:10px;font-size:15px;gap:5px}.speed{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.word span,#replay .wave{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.word span,#replay .wave{animation:none!important}.flake{display:none}}
 </style>
 </head>
 <body>
@@ -165,20 +176,32 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 <!-- ================= BACKGROUND: MY LITTLE TOWN ================= -->
 <div id="scene" aria-hidden="true">
 <svg id="sky" preserveAspectRatio="xMaxYMin slice" viewBox="0 0 1600 800">
-  <circle cx="1490" cy="215" r="88" fill="#fff0ad" opacity=".55"/><circle cx="1490" cy="215" r="60" fill="#ffd34d"/>
-  <g fill="#fff"><path d="M40 210a34 34 0 0 1 36-34 50 50 0 0 1 94-10 40 40 0 0 1 60 44z"/><path d="M620 175a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".75"/><path d="M1130 430a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".6"/><path d="M190 480a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".6"/></g>
+  <g class="plain"><circle cx="1490" cy="215" r="88" fill="#fff0ad" opacity=".55"/><circle cx="1490" cy="215" r="60" fill="#ffd34d"/></g>
+  <g class="xmas">
+    <g fill="#fff"><circle cx="90" cy="150" r="3"/><circle cx="210" cy="330" r="2.5"/><circle cx="330" cy="130" r="2.5"/><circle cx="470" cy="260" r="3"/><circle cx="600" cy="420" r="2.5"/><circle cx="690" cy="120" r="3"/><circle cx="830" cy="300" r="2.5"/><circle cx="950" cy="140" r="2.5"/><circle cx="1060" cy="390" r="3"/><circle cx="1150" cy="200" r="2.5"/><circle cx="1290" cy="120" r="3"/><circle cx="1330" cy="420" r="2.5"/><circle cx="1550" cy="400" r="3"/><circle cx="60" cy="470" r="3"/></g>
+    <g class="moon"><circle cx="1470" cy="312" r="98" fill="#fff3c9" opacity=".18"/><circle cx="1470" cy="312" r="72" fill="#fff3c9"/><circle cx="1448" cy="292" r="12" fill="#f0dca0"/><circle cx="1492" cy="339" r="17" fill="#f0dca0"/><circle cx="1500" cy="283" r="7" fill="#f0dca0"/>
+    <g transform="translate(1235 352) rotate(-9)">
+      <path d="M118 6Q150-10 196-6M118 14Q150 4 244-8" fill="none" stroke="#e9c25a" stroke-width="3"/>
+      <path d="M0-14q-2 34 26 36h78q22 0 20-30-10 12-28 10l-18-1Q70-22 60-30q-8 20-32 14Q8-18 0-14z" fill="#d8352f"/><path d="M-4 36h118q18 0 20-14M22 22v14M92 22v14" fill="none" stroke="#e9c25a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M4-16q-6-34 18-34 20 2 16 32z" fill="#9a6238"/><rect x="10" y="-60" width="16" height="16" rx="2" fill="#2e9e62"/>
+      <path d="M52 0q-4-38 20-38t24 38z" fill="#d8352f"/><path d="M50-6h46v8H50z" fill="#fff"/><circle cx="74" cy="-48" r="13" fill="#ffd9bd"/><path d="M61-46q2 24 14 24t13-24q-6 7-13 7t-14-7z" fill="#fff"/><path d="M60-54q4-24 20-22-14 2-26 2 14-10 30 20z" fill="#d8352f"/><rect x="58" y="-58" width="32" height="7" rx="3.5" fill="#fff"/><circle cx="54" cy="-72" r="5" fill="#fff"/>
+      <g id="deer" fill="#a8683c"><path d="M186-18q22-10 42 0l10-18 14 4-8 26q-4 12-16 12h-28q-16 0-14-24z"/><path d="M194 2l-10 20M204 4l-2 20M226 4l10 18M234 0l18 14" stroke="#a8683c" stroke-width="5" stroke-linecap="round"/><path d="M234-34q0-14 18-14 16 2 18 12-4 8-18 6z"/><path d="M242-46l-8-16M236-56l-10-2M250-46l4-18M253-56l10-4" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/><circle cx="271" cy="-37" r="5" fill="#ff4a3d"/><circle cx="254" cy="-41" r="2" fill="#1c2a55"/></g>
+    </g></g>
+  </g>
+  <g class="plain" fill="#fff"><path d="M40 210a34 34 0 0 1 36-34 50 50 0 0 1 94-10 40 40 0 0 1 60 44z"/><path d="M620 175a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".75"/><path d="M1130 430a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".6"/><path d="M190 480a26 26 0 0 1 28-26 40 40 0 0 1 74-8 32 32 0 0 1 48 34z" opacity=".6"/></g>
 </svg>
+<div id="snow" class="xmas"></div>
 <svg id="town" viewBox="0 0 1600 340">
   <defs>
-    <g id="win"><rect width="24" height="28" rx="3" fill="#fff"/><rect x="3" y="3" width="18" height="22" fill="#8fd3ee"/><path d="M3 25V13L15 3h6z" fill="#c8ecf9"/></g>
-    <g id="tree"><path d="M-6 0h12l-2-50h-8z" fill="#9a6238"/><circle cy="-70" r="36" fill="#4fae5a"/><circle cx="-20" cy="-52" r="23" fill="#4fae5a"/><circle cx="22" cy="-50" r="22" fill="#3b9350"/><circle cx="-10" cy="-82" r="16" fill="#79c96b"/></g>
-    <g id="house"><rect x="0" y="-78" width="112" height="78" fill="var(--w,#ffe3a8)"/><rect x="90" y="-78" width="22" height="78" fill="#000" opacity=".08"/><rect x="78" y="-138" width="16" height="36" fill="#b5533f"/><path d="M-12-74 56-134l68 60z" fill="var(--r,#e8705a)"/><path d="M56-134l68 60H94z" fill="#000" opacity=".12"/><path d="M44 0v-38a12 12 0 0 1 24 0V0z" fill="#7a4a8c"/><use href="#win" x="11" y="-58"/><use href="#win" x="77" y="-58"/></g>
+    <g id="win"><rect width="24" height="28" rx="3" fill="#fff"/><rect x="3" y="3" width="18" height="22" fill="var(--glass,#8fd3ee)"/><path d="M3 25V13L15 3h6z" fill="var(--glow,#c8ecf9)"/></g>
+    <g id="tree"><path d="M-6 0h12l-2-50h-8z" fill="#9a6238"/><g class="plain"><circle cy="-70" r="36" fill="#4fae5a"/><circle cx="-20" cy="-52" r="23" fill="#4fae5a"/><circle cx="22" cy="-50" r="22" fill="#3b9350"/><circle cx="-10" cy="-82" r="16" fill="#79c96b"/></g><g class="xmas"><path d="M0-70 40-16h-80zM0-98 32-48h-64zM0-124 24-78h-48z" fill="#2b8a5a"/><path d="M0-70 40-16H10zM0-98 32-48H8zM0-124 24-78H6z" fill="#1f6f49"/><path d="M0-124 14-97q-7 7-14 0-7 7-14 0zM-32-48l10-15q8 9 14 1 8 8 15-1 8 7 14-1L32-48q-8 6-16 0-8 7-16 0-8 7-16 0-8 6-16 0zM-40-16l11-15q9 9 17 1 11 9 22 0 10 8 19-1L40-16q-10 7-20 0-10 7-20 0-10 7-20 0-10 7-20 0z" fill="#fff"/></g></g>
+    <g id="house"><rect x="0" y="-78" width="112" height="78" fill="var(--w,#ffe3a8)"/><rect x="90" y="-78" width="22" height="78" fill="#000" opacity=".08"/><rect x="78" y="-138" width="16" height="36" fill="#b5533f"/><path d="M-12-74 56-134l68 60z" fill="var(--r,#e8705a)"/><path d="M56-134l68 60H94z" fill="#000" opacity=".12"/><path class="xmas" d="M-14-72 56-136l70 64q-9 9-18 0-9 7-17-2L56-108 21-74q-8 9-17 2-9 9-18 0z" fill="#fff"/><path class="xmas" d="M76-140h20v9H76z" fill="#fff"/><path d="M44 0v-38a12 12 0 0 1 24 0V0z" fill="#7a4a8c"/><g class="xmas"><circle cx="56" cy="-32" r="7" fill="none" stroke="#2b8a5a" stroke-width="5"/><circle cx="56" cy="-25" r="3" fill="#ff4a3d"/></g><use href="#win" x="11" y="-58"/><use href="#win" x="77" y="-58"/></g>
     <g id="block"><use href="#house" x="0" style="--w:#ffd9d0;--r:#4a8fc0"/><use href="#tree" x="155"/><use href="#house" x="195" style="--w:#fff1c4;--r:#e8705a"/><use href="#tree" x="350"/><use href="#house" x="390" style="--w:#d8f0d6;--r:#c25b8a"/><use href="#tree" x="540"/></g>
   </defs>
   <!-- far skyline and hills -->
-  <path d="M-1500 250Q-1200 120-850 190T-300 160 250 130 800 150 1350 130 1900 160 2500 130 3100 250z" fill="#bfe6c0"/>
-  <path d="M250 250v-120h60v-30h50v60h50v-90h60v70h46v110zM980 250v-100h50v-60h56v40h60v-50h50v80h50v90z" fill="#b4ddef"/>
-  <path d="M-1500 250Q-900 180-300 215T700 205 1700 210 3100 250z" fill="#8fd18b"/>
+  <path d="M-1500 250Q-1200 120-850 190T-300 160 250 130 800 150 1350 130 1900 160 2500 130 3100 250z" fill="var(--hill1,#bfe6c0)"/>
+  <path d="M250 250v-120h60v-30h50v60h50v-90h60v70h46v110zM980 250v-100h50v-60h56v40h60v-50h50v80h50v90z" fill="var(--far,#b4ddef)"/>
+  <path d="M-1500 250Q-900 180-300 215T700 205 1700 210 3100 250z" fill="var(--hill2,#8fd18b)"/>
   <use href="#block" x="-1140" y="236"/><use href="#block" x="-570" y="236"/><use href="#block" x="1610" y="236"/><use href="#block" x="2180" y="236"/>
   <use href="#tree" x="20" y="236"/>
   <!-- train station -->
@@ -188,21 +211,38 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
   <g transform="translate(325 236)"><rect y="-112" width="180" height="112" fill="#c9a4dd"/><rect x="156" y="-112" width="24" height="112" fill="#000" opacity=".09"/><rect x="-8" y="-124" width="196" height="16" rx="4" fill="#7d559b"/><g transform="translate(90 -124)"><path d="M0 0Q-22-14-44-4v-28Q-22-42 0-28 22-42 44-32v28Q22-14 0 0z" fill="#fff" stroke="#7d559b" stroke-width="4"/><path d="M0-28V0" stroke="#7d559b" stroke-width="3"/></g><rect x="30" y="-102" width="120" height="25" rx="4" fill="#fff"/><text x="90" y="-83" font-size="20" fill="#5d3a7a">LIBRARY</text><use href="#win" x="20" y="-62"/><use href="#win" x="136" y="-62"/><path d="M66 0v-52h48V0z" fill="#5d3a7a"/><path d="M90 0v-52" stroke="#c9a4dd" stroke-width="3"/></g>
   <!-- hospital -->
   <g transform="translate(545 236)"><rect y="-150" width="190" height="150" fill="#fdfdfd"/><rect x="164" y="-150" width="26" height="150" fill="#d8e5ee"/><rect x="-6" y="-158" width="202" height="12" rx="4" fill="#e9574b"/><path d="M88-142h14v11h11v14h-11v11H88v-11H77v-14h11z" fill="#e9574b"/><use href="#win" x="18" y="-138"/><use href="#win" x="148" y="-138"/><rect x="22" y="-98" width="146" height="27" rx="4" fill="#e9574b"/><text x="95" y="-78" font-size="21" fill="#fff">HOSPITAL</text><use href="#win" x="18" y="-56"/><use href="#win" x="148" y="-56"/><path d="M60 0v-56h70V0z" fill="#58b5d8"/><path d="M95 0v-56" stroke="#fff" stroke-width="4"/></g>
-  <use href="#tree" x="768" y="236"/>
+  <use class="plain" href="#tree" x="768" y="236"/>
   <!-- bank -->
   <g transform="translate(805 236)"><rect y="-92" width="176" height="92" fill="#ffe9b5"/><path d="M-12-92 88-148l100 56z" fill="#e8b84a"/><circle cx="88" cy="-113" r="17" fill="#fff6d8"/><text x="88" y="-105" font-size="24" fill="#8a6410">£</text><rect x="-4" y="-94" width="184" height="24" fill="#c7942c"/><text x="88" y="-75" font-size="21" fill="#fff">BANK</text><path d="M10 0v-70h18V0zM46 0v-70h18V0zM112 0v-70h18V0zM148 0v-70h18V0z" fill="#fffaf0"/><path d="M72 0v-54h32V0z" fill="#8a6410"/><rect x="-10" y="-9" width="196" height="9" fill="#e8d093"/></g>
   <!-- supermarket -->
   <g transform="translate(1025 236)"><rect y="-116" width="250" height="116" fill="#8fd6c4"/><rect x="-6" y="-124" width="262" height="36" rx="6" fill="#1f8a6c"/><text x="125" y="-98" font-size="25" fill="#fff">SUPERMARKET</text><rect x="14" y="-54" width="86" height="54" fill="#dff6ff"/><rect x="150" y="-54" width="86" height="42" fill="#dff6ff"/><g><circle cx="168" cy="-22" r="9" fill="#e9574b"/><circle cx="186" cy="-22" r="9" fill="#ffb02e"/><circle cx="204" cy="-22" r="9" fill="#6cb84f"/><circle cx="221" cy="-22" r="9" fill="#e9574b"/></g><path d="M57 0v-54" stroke="#1f8a6c" stroke-width="4"/><path d="M0-84h250l8 24H-8z" fill="#fff"/><path d="M0-84h31l-2 24H-8zM62-84h31v24H60zM125-84h31l2 24h-33zM187-84h31l5 24h-34z" fill="#e9574b"/></g>
   <use href="#tree" x="1312" y="236"/>
   <use href="#house" x="1350" y="236" style="--w:#ffd9d0;--r:#4a8fc0"/><use href="#house" x="1478" y="236" style="--w:#fff1c4;--r:#c25b8a"/>
+  <g class="xmas">
+    <path d="M38 148 148 106l110 42q-12 11-24 0-12 10-24-1l-62-22-62 22q-12 11-24 1-12 11-24 0z" fill="#fff"/><path d="M114 70 148 32l34 38q-9 8-17 0-9 8-17 0-8 8-17 0-8 8-17 0z" fill="#fff"/>
+    <path d="M315 108h200v9q-13 13-25 0-13 11-25 0-13 13-25 0-12 11-25 0-12 13-25 0-13 11-25 0-12 13-25 0-13 11-25 0z" fill="#fff"/>
+    <path d="M537 74h206v9q-13 13-26 0-13 11-26 0-12 13-25 0-13 11-26 0-13 13-26 0-13 11-26 0-12 13-25 0-13 11-26 0z" fill="#fff"/>
+    <path d="M791 146 893 86l102 60q-12 10-24-1-11 9-22-2l-56-32-56 32q-11 11-22 2-12 11-24 1z" fill="#fff"/>
+    <path transform="translate(0 -11)" d="M1017 108h266v9q-14 13-27 0-13 11-26 0-14 13-27 0-13 11-27 0-13 13-26 0-14 11-27 0-13 13-27 0-13 11-26 0-14 13-27 0-13 11-26 0z" fill="#fff"/>
+    <path d="M52 184q49 10 98 0t98 0" fill="none" stroke="#ff4a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-6"/><path d="M52 184q49 10 98 0t98 0" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-18"/><path d="M52 184q49 10 98 0t98 0" fill="none" stroke="#4fd08a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-30"/><path d="M52 184q49 10 98 0t98 0" fill="none" stroke="#5fb4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-42"/><path d="M326 172q45 16 90 0t90 0" fill="none" stroke="#ff4a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-6"/><path d="M326 172q45 16 90 0t90 0" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-18"/><path d="M326 172q45 16 90 0t90 0" fill="none" stroke="#4fd08a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-30"/><path d="M326 172q45 16 90 0t90 0" fill="none" stroke="#5fb4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-42"/><path d="M546 128q47 9 95 0t95 0" fill="none" stroke="#ff4a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-6"/><path d="M546 128q47 9 95 0t95 0" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-18"/><path d="M546 128q47 9 95 0t95 0" fill="none" stroke="#4fd08a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-30"/><path d="M546 128q47 9 95 0t95 0" fill="none" stroke="#5fb4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-42"/><path d="M806 176q43 14 87 0t87 0" fill="none" stroke="#ff4a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-6"/><path d="M806 176q43 14 87 0t87 0" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-18"/><path d="M806 176q43 14 87 0t87 0" fill="none" stroke="#4fd08a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-30"/><path d="M806 176q43 14 87 0t87 0" fill="none" stroke="#5fb4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-42"/><path d="M1026 184q62 13 125 0t125 0" fill="none" stroke="#ff4a3d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-6"/><path d="M1026 184q62 13 125 0t125 0" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-18"/><path d="M1026 184q62 13 125 0t125 0" fill="none" stroke="#4fd08a" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-30"/><path d="M1026 184q62 13 125 0t125 0" fill="none" stroke="#5fb4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 48" stroke-dashoffset="-42"/>
+    <!-- the big Christmas tree -->
+    <g transform="translate(770 240) scale(.8)"><path d="M-9 0h18v-24H-9z" fill="#7a4a2a"/><path d="M0-112 66-20H-66zM0-158 53-74H-53zM0-198 39-122h-78z" fill="#249058"/><path d="M0-112 66-20H18zM0-158 53-74H14zM0-198 39-122H10z" fill="#1a7046"/>
+      <path d="M-30-124Q4-108 34-132M-44-78Q4-56 48-86M-56-28Q4-6 60-38" fill="none" stroke="#ffd34d" stroke-width="4"/>
+      <g fill="#ff4a3d"><circle cx="-14" cy="-136" r="6"/><circle cx="24" cy="-94" r="6"/><circle cx="-30" cy="-44" r="7"/><circle cx="34" cy="-34" r="7"/></g><g fill="#7cc4ff"><circle cx="12" cy="-150" r="5"/><circle cx="-24" cy="-88" r="6"/><circle cx="8" cy="-50" r="6"/></g><g fill="#fff"><circle cx="2" cy="-112" r="5"/><circle cx="-6" cy="-24" r="5"/><circle cx="46" cy="-26" r="4"/></g>
+      <path d="M0-222l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffd34d"/>
+      <rect x="-62" y="-20" width="26" height="20" fill="#d8352f"/><path d="M-52-20h6v20h-6z" fill="#fff"/><rect x="36" y="-26" width="30" height="26" fill="#5b7fe0"/><path d="M48-26h6v26h-6zM36-16h30v5H36z" fill="#ffd34d"/></g>
+    <!-- snowmen -->
+    <g id="snowman" transform="translate(290 244)"><circle cy="-20" r="24" fill="#fff"/><circle cy="-56" r="17" fill="#fff"/><path d="M8-42a24 24 0 0 1-8 44 24 24 0 0 0 8-44z" fill="#d3e2f3"/><path d="M-16-45q16 9 32 0v8q-16 9-32 0z" fill="#d8352f"/><path d="M6-38l10 20h-9L0-36z" fill="#d8352f"/><circle cx="-6" cy="-60" r="2.5" fill="#1c2a55"/><circle cx="6" cy="-60" r="2.5" fill="#1c2a55"/><path d="M0-56l16 4-16 2z" fill="#ff9a3c"/><path d="M-20-70h40v5h-40zM-12-92h24v24h-24z" fill="#1c2a55"/><path d="M-12-76h24v5h-24z" fill="#d8352f"/><circle cy="-24" r="2.5" fill="#1c2a55"/><circle cy="-12" r="2.5" fill="#1c2a55"/><path d="M-22-28l-20-14M22-28l20-14" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/></g>
+    <use href="#snowman" x="1030"/>
+  </g>
   <!-- pavement and road -->
-  <rect x="-1500" y="234" width="4600" height="20" fill="#e9dfd0"/><rect x="-1500" y="250" width="4600" height="6" fill="#bdb1a0"/>
-  <rect x="-1500" y="256" width="4600" height="90" fill="#68738c"/><path d="M-1500 300h4600" stroke="#fff" stroke-width="5" stroke-dasharray="46 34"/>
+  <rect x="-1500" y="234" width="4600" height="20" fill="var(--path,#e9dfd0)"/><rect x="-1500" y="250" width="4600" height="6" fill="var(--kerb,#bdb1a0)"/>
+  <rect x="-1500" y="256" width="4600" height="90" fill="var(--road,#68738c)"/><path d="M-1500 300h4600" stroke="#fff" stroke-width="5" stroke-dasharray="46 34"/>
   <path d="M1040 260h84M1040 276h84M1040 292h84M1040 308h84M1040 324h84" stroke="#fff" stroke-width="9"/>
   <!-- bus -->
-  <g transform="translate(330 300)"><rect y="-84" width="190" height="78" rx="12" fill="#e2392f"/><rect y="-30" width="190" height="10" fill="#fff" opacity=".85"/><path d="M12-72h34v32H12zM52-72h34v32H52zM92-72h34v32H92z" fill="#cdeefa"/><path d="M134-72h50v44h-50z" fill="#cdeefa"/><circle cx="42" cy="-4" r="16" fill="#27304d"/><circle cx="42" cy="-4" r="7" fill="#cfd6e4"/><circle cx="150" cy="-4" r="16" fill="#27304d"/><circle cx="150" cy="-4" r="7" fill="#cfd6e4"/></g>
+  <g transform="translate(330 300)"><rect y="-84" width="190" height="78" rx="12" fill="#e2392f"/><rect y="-30" width="190" height="10" fill="#fff" opacity=".85"/><path d="M12-72h34v32H12zM52-72h34v32H52zM92-72h34v32H92z" fill="#cdeefa"/><path d="M134-72h50v44h-50z" fill="#cdeefa"/><path class="xmas" d="M4-84h182q4-9-6-10-30-5-84-3-54-4-88 2-8 3-4 11z" fill="#fff"/><circle cx="42" cy="-4" r="16" fill="#27304d"/><circle cx="42" cy="-4" r="7" fill="#cfd6e4"/><circle cx="150" cy="-4" r="16" fill="#27304d"/><circle cx="150" cy="-4" r="7" fill="#cfd6e4"/></g>
   <!-- car -->
-  <g transform="translate(1170 318)"><path d="M0-10v-22q0-10 14-12l18-24q5-7 14-7h42q9 0 15 8l16 23q22 2 22 16v18z" fill="#ffc53a"/><path d="M36-46l12-18h16v18zM70-46v-18h16l13 18z" fill="#cdeefa"/><circle cx="32" cy="-8" r="14" fill="#27304d"/><circle cx="32" cy="-8" r="6" fill="#cfd6e4"/><circle cx="110" cy="-8" r="14" fill="#27304d"/><circle cx="110" cy="-8" r="6" fill="#cfd6e4"/></g>
+  <g transform="translate(1170 318)"><g class="xmas" transform="translate(70 -72) rotate(90) scale(.62)"><use href="#tree" y="52"/></g><path d="M0-10v-22q0-10 14-12l18-24q5-7 14-7h42q9 0 15 8l16 23q22 2 22 16v18z" fill="#ffc53a"/><path d="M36-46l12-18h16v18zM70-46v-18h16l13 18z" fill="#cdeefa"/><circle cx="32" cy="-8" r="14" fill="#27304d"/><circle cx="32" cy="-8" r="6" fill="#cfd6e4"/><circle cx="110" cy="-8" r="14" fill="#27304d"/><circle cx="110" cy="-8" r="6" fill="#cfd6e4"/></g>
   <!-- crossing sign -->
   <g transform="translate(1012 254)"><rect x="-3" y="-70" width="6" height="70" fill="#7b859c"/><rect x="-20" y="-106" width="40" height="40" rx="5" fill="#2463b5"/><path d="M0-102 16-72h-32z" fill="#fff"/><circle cy="-91" r="3" fill="#1c2a55"/><path d="M0-88v8l-5 6M0-80l5 6" stroke="#1c2a55" stroke-width="2.6" fill="none"/></g>
 </svg>
@@ -372,6 +412,7 @@ const SETTINGS = {
   speedLevels: [0.4, 0.7, 1, 1.5, 2.1], // hệ số của 5 mức SPEED
   maxWordsOnScreen: 14,     // nhiều hơn số này thì mỗi câu chọn ngẫu nhiên
   maxWithPictures: 10,      // giới hạn khi có ảnh, để ảnh đủ lớn
+  background: "christmas",  // "christmas" = Giáng sinh, "town" = My Little Town ban ngày
   voiceVolume: 1.3,         // độ lớn của giọng thu sẵn
   speechRate: 0.88, speechPitch: 1.0, speechVolume: 1.0,
   musicVolume: 0.18,        // nhạc nền bình thường (18%)
@@ -398,6 +439,15 @@ const readStore = key => { try { return JSON.parse(localStorage.getItem("listen-
 const writeStore = (key, value) => { try { localStorage.setItem("listen-think-catch:" + key, JSON.stringify(value)); return true; } catch { return false; } };
 for (const q of QUESTIONS) for (const word of accepted(q))
   if (!WORDS.includes(word)) console.error(`Answer "${word}" is missing from WORDS`);
+
+const christmas = SETTINGS.background === "christmas";
+document.body.classList.toggle("christmas", christmas);
+if (christmas) for (let i = 0; i < 36; i++) {      // light snow, behind the words
+  const f = document.createElement("i"), size = 4 + Math.random() * 6, time = 11 + Math.random() * 10;
+  f.className = "flake";
+  f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${.45 + Math.random() * .4};--drift:${Math.random() * 120 - 60}px;animation-duration:${time}s;animation-delay:${-Math.random() * time}s`;
+  document.getElementById("snow").append(f);
+}
 
 let soundOn = true, musicOn = true;
 let speaking = false, feedback = 0;   // feedback = effects now playing
@@ -1042,7 +1092,8 @@ function startFireworks() {
   const cv = $("fireworks"), g = cv.getContext("2d");
   cv.hidden = false;
   const W = cv.width = innerWidth, H = cv.height = innerHeight;
-  const colours = ["#e2392f", "#ffb300", "#1f8a8c", "#8b4fc9", "#e0408a", "#2463b5"];
+  const colours = christmas ? ["#ff5a50", "#ffc940", "#4fe0a8", "#c99bff", "#ff8ac8", "#8cc4ff"]
+    : ["#e2392f", "#ffb300", "#1f8a8c", "#8b4fc9", "#e0408a", "#2463b5"];
   let sparks = [], bursts = 0, last = performance.now();
   const begin = last;
   const tick = now => {
