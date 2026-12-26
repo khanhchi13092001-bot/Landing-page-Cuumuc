@@ -356,12 +356,16 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
           <button class="pill" id="addClues">Thêm các câu này</button></section>
         <section><h4><label for="showAs">Đáp án có cả từ và ảnh sẽ hiện</label></h4>
           <select id="showAs"><option value="both">Cả từ và ảnh</option><option value="picture">Chỉ ảnh</option><option value="word">Chỉ từ</option></select></section>
+        <section><h4>Nhạc nền</h4>
+          <p id="songName">Đang dùng nhạc có sẵn của game.</p>
+          <button class="pill" id="pickSong">Chọn file nhạc</button> <button class="pill" id="playSong" aria-pressed="false">Nghe thử</button> <button class="pill" id="dropSong" hidden>Dùng nhạc có sẵn</button>
+          <p>File MP3 hoặc M4A, tối đa 20 MB và 10 phút. Nhạc chỉ lưu trong trình duyệt này, người mở link không nghe thấy.</p></section>
         <section><h4>Xem trước</h4><div id="preview"></div></section>
       </div>
     </div>
     <footer><div id="editStatus" role="status"></div>
       <button class="pill dark" id="saveContent">SAVE CONTENT</button><button class="pill" id="previewGame">PREVIEW GAME</button><button class="pill" id="resetContent">RESET DEFAULT</button><button class="pill" id="clearContent">CLEAR ALL</button><button class="pill" id="undoContent" hidden>Hoàn tác</button></footer>
-    <input type="file" id="onePicture" accept="image/*" hidden><input type="file" id="manyPictures" accept="image/*" multiple hidden>
+    <input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden><input type="file" id="onePicture" accept="image/*" hidden><input type="file" id="manyPictures" accept="image/*" multiple hidden>
   </div>
 </div>
 
@@ -782,7 +786,38 @@ function renderTetMusic() {
   return makeLoop(ac, loop, tail);
 }
 const renderMusic = SETTINGS.music === "tet" ? renderTetMusic : renderTownMusic;
-const musicReady = Promise.resolve().then(renderMusic).catch(e => (console.error("Music could not be made", e), null));
+const makeMusic = () => Promise.resolve().then(renderMusic).catch(e => (console.error("Music could not be made", e), null));
+
+// The teacher's own song: kept in this browser only (IndexedDB), never sent anywhere.
+const songStore = (mode, use) => new Promise((done, fail) => {
+  const open = indexedDB.open("listen-think-catch", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("files");
+  open.onerror = () => fail(open.error);
+  open.onsuccess = () => {
+    const db = open.result, deal = db.transaction("files", mode), ask = use(deal.objectStore("files"));
+    deal.oncomplete = () => { db.close(); done(ask.result); };
+    deal.onerror = deal.onabort = () => { db.close(); fail(deal.error); };
+  };
+});
+let songName = "";
+async function decodeSong(bytes) {
+  const b = await new OfflineAudioContext(2, 1, 24000).decodeAudioData(bytes.slice(0));
+  if (b.duration > 601) throw new RangeError("song too long");
+  // bring every song to the same gentle loudness, so the voice stays clear
+  let sum = 0, peak = 0, n = 0;
+  for (let c = 0; c < b.numberOfChannels; c++) for (const v of b.getChannelData(c)) { sum += v * v; n++; if (v > peak) peak = v; else if (-v > peak) peak = -v; }
+  if (!peak) throw new Error("silent song");
+  const k = Math.min(.11 / Math.sqrt(sum / n), .95 / peak);
+  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; }
+  return b;
+}
+let musicReady = (async () => {
+  try {
+    const kept = await songStore("readonly", s => s.get("song"));
+    if (kept) { const b = await decodeSong(kept.bytes); songName = kept.name; return b; }
+  } catch (e) { console.warn("No saved song", e); }
+  return makeMusic();
+})();
 let music = null, musicRun = 0;       // never more than one source
 
 function stopMusic(fade) {
@@ -1321,6 +1356,52 @@ let draft = copy(content), undo = null, pictureFor = null;
 const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const isSaved = () => JSON.stringify([cleanItems(draft.items), draft.show]) === JSON.stringify([cleanItems(content.items), content.show]);
 
+// ---- background music chosen by the teacher
+function showSong() {
+  $("songName").textContent = songName ? "Đang dùng: " + songName : "Đang dùng nhạc có sẵn của game.";
+  $("dropSong").hidden = !songName;
+}
+function trySong(on) {
+  if (on) { openAudio(); stopSpeech(); startMusic(); } else stopMusic(.2);
+  $("playSong").textContent = on ? "Dừng nghe" : "Nghe thử";
+  $("playSong").setAttribute("aria-pressed", on);
+}
+$("playSong").onclick = () => trySong($("playSong").getAttribute("aria-pressed") !== "true");
+$("pickSong").onclick = () => $("songFile").click();
+$("songFile").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) return status("File nhạc quá lớn. Hãy chọn file dưới 20 MB.", true);
+  trySong(false);
+  status("Đang mở file nhạc…");
+  $("pickSong").disabled = true;
+  try {
+    const bytes = await file.arrayBuffer(), b = await decodeSong(bytes);
+    musicReady = Promise.resolve(b);
+    songName = file.name;
+    showSong();
+    try {
+      await songStore("readwrite", s => s.put({ name: file.name, bytes }, "song"));
+      status("Đã đổi nhạc nền và lưu trong trình duyệt này.");
+    } catch (err) {
+      console.warn("Song not saved", err);
+      status("Đã đổi nhạc nền, nhưng trình duyệt không lưu được. Lần sau mở game cần chọn lại.", true);
+    }
+  } catch (err) {
+    console.warn("Song not opened", err);
+    status(err instanceof RangeError ? "Bài nhạc quá dài. Hãy chọn bài dưới 10 phút." : "Không mở được file nhạc này. Hãy thử file MP3 khác.", true);
+  }
+  $("pickSong").disabled = false;
+};
+$("dropSong").onclick = async () => {
+  trySong(false);
+  songName = "";
+  musicReady = makeMusic();
+  showSong();
+  try { await songStore("readwrite", s => s.delete("song")); } catch (err) { console.warn(err); }
+  status("Đã dùng lại nhạc có sẵn của game.");
+};
 function status(text, bad) { $("editStatus").textContent = text; $("editStatus").classList.toggle("bad", !!bad); }
 
 // Refreshes everything except the boxes being typed in.
@@ -1457,12 +1538,14 @@ $("undoContent").onclick = () => { draft = undo; undo = null; $("showAs").value 
 function openEditor() {
   goHome();
   stopMusic(.3);                      // quiet while the teacher is editing
+  trySong(false);
+  musicReady.then(showSong);
   $("showAs").value = draft.show;
   $("editor").hidden = false;
   change();
 }
 $("openEditor").onclick = $("endEdit").onclick = $("backToEdit").onclick = openEditor;
-$("closeEditor").onclick = () => { stopSpeech(); $("editor").hidden = true; startMusic(); };
+$("closeEditor").onclick = () => { stopSpeech(); trySong(false); $("editor").hidden = true; startMusic(); };
 // keeps unsaved edits if a new version of the page loads while it is open
 window.claude?.hot?.snapshot?.(() => isSaved() ? {} : { draft });
 window.claude?.hot?.ready?.(d => { if (Array.isArray(d?.draft?.items)) draft = d.draft; });
