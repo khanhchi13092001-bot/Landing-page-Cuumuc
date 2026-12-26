@@ -131,6 +131,9 @@ h1{font-size:clamp(38px,min(8vw,13vh),104px);padding-top:.15em}
 .pill.dark{background:var(--ink);color:#fff}
 .endButtons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
 #end[data-win=blue] h2{color:#6db8ff}#end[data-win=red] h2{color:#ff8377}
+#restart{position:fixed;right:16px;bottom:14px;z-index:9;display:flex;align-items:center;gap:8px;min-height:50px}
+#restart svg{width:24px;height:24px}
+#restart.sure{background:#ffd34d}
 #backToEdit{position:fixed;left:16px;bottom:14px;z-index:9}
 
 /* ---------- EDIT CONTENT (teacher) ---------- */
@@ -171,7 +174,7 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
  :root{--town:clamp(120px,22vh,210px)}#arena{margin:4px 8px;gap:8px}.cols{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:92px minmax(0,1fr) auto}.item .clue{grid-column:1/-1;grid-row:2}#editor{padding:0}.sheet{border-radius:0}
  .speed{font-size:13px}.toggle{font-size:14px}.toggle svg{display:none}#game.two .sign.red{order:1;margin:0}#game.two .sign.blue{margin:0}#game.two .toggles{order:2}#game.home .sign{display:none}#startScreen{top:64px}.team header{font-size:14px;padding-left:10px}.team header i{min-width:0;padding:1px 8px 0}.sheet footer .pill{flex:1 1 40%;padding-inline:8px;font-size:15px}#notice{top:130px}.steps{gap:6px 18px}.steps svg{width:34px;height:34px}
 }
-@media(max-width:600px){.moon,.branch{display:none}#game.two #arena{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}}
+@media(max-width:600px){.moon,.branch{display:none}#restart{right:8px;padding-inline:12px}#restart:not(.sure) span{display:none}#restart.sure svg{display:none}#backToEdit{left:8px;bottom:76px}#game.two #arena{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}}
 @media(max-width:1180px) and (min-width:761px){#hud{gap:8px;padding-inline:10px}.sign{min-width:0;padding-inline:12px}.toggle{padding-inline:10px;font-size:15px;gap:5px}.speed{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.word span,#replay .wave{animation:none!important}.flake{display:none}}
 </style>
@@ -328,6 +331,7 @@ dd{margin:0;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
   </div>
 </section>
 
+<button class="pill" id="restart" aria-label="Restart" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 3v5h5"/></svg><span>RESTART</span></button>
 <button class="pill dark" id="backToEdit" hidden>BACK TO EDIT</button>
 
 <!-- ================= EDIT CONTENT (teacher) ================= -->
@@ -1072,7 +1076,8 @@ function startGame() {
   for (const t of teams) { t.score = 0; t.bubbles = []; t.field.textContent = ""; t.field.classList.remove("over"); }
   $("startScreen").hidden = $("end").hidden = true;
   $("game").classList.remove("home");
-  $("replay").hidden = false;
+  $("replay").hidden = $("restart").hidden = false;
+  askRestart(false);
   $("backToEdit").hidden = !preview;
   showHud(); updateMusicLevel();
   if (!music) startMusic();           // already playing on the start screen: just carry on
@@ -1180,7 +1185,7 @@ function stopGame() {                 // everything that runs during a game
   moving = false;
   stopSpeech();
   stopMusic(SETTINGS.musicFadeOut);
-  $("replay").hidden = true;
+  $("replay").hidden = $("restart").hidden = true;
 }
 
 function endGame() {
@@ -1277,6 +1282,22 @@ setSpeed(Number.isInteger(readStore("speed")) ? readStore("speed") : 3);
 $("replay").onclick = () => {
   if (state === "asking") speak(queue[index].say);
   if (state === "listening") speak(queue[index].say, openRound);
+};
+// RESTART needs a second press within 3 seconds, so a stray tap cannot end a game.
+let restartTimer = 0;
+function askRestart(on) {
+  clearTimeout(restartTimer);
+  $("restart").classList.toggle("sure", on);
+  $("restart").querySelector("span").textContent = on ? "SURE?" : "RESTART";
+  if (on) restartTimer = setTimeout(askRestart, 3000, false);
+}
+$("restart").onclick = () => {
+  if (!busy()) return;
+  if (!$("restart").classList.contains("sure")) return askRestart(true);
+  gameRun++;                          // the old round can no longer continue
+  clearTimeout(judgeTimer);
+  state = "idle";
+  startGame();                        // new questions, scores and timer; the music carries on
 };
 $("testVoice").onclick = () => { openAudio(); speak("Hello! Welcome to my little town."); };
 $("noticeClose").onclick = hideNotice;
