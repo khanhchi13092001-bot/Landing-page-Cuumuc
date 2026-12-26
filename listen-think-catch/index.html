@@ -550,7 +550,7 @@ function makeTile(tile, show, colour) {
    ===================================================================== */
 let ctx, effectsBus, voiceBus, musicSwitch, musicLevel;
 
-function openAudio() {               // only ever called from a click
+function openAudio() {               // before the first click Chrome keeps this silent
   if (!ctx) {
     ctx = new AudioContext();
     effectsBus = ctx.createGain();
@@ -1075,7 +1075,7 @@ function startGame() {
   $("replay").hidden = false;
   $("backToEdit").hidden = !preview;
   showHud(); updateMusicLevel();
-  startMusic();
+  if (!music) startMusic();           // already playing on the start screen: just carry on
   startMoving();
   startedAt = performance.now();
   $("timer").textContent = "0 s";
@@ -1209,6 +1209,7 @@ function goHome() {
   $("timer").textContent = "0 s";
   $("end").hidden = $("backToEdit").hidden = true;
   $("startScreen").hidden = false;
+  startMusic();
   $("game").classList.add("home");
   showHud();
 }
@@ -1434,17 +1435,28 @@ $("undoContent").onclick = () => { draft = undo; undo = null; $("showAs").value 
 
 function openEditor() {
   goHome();
+  stopMusic(.3);                      // quiet while the teacher is editing
   $("showAs").value = draft.show;
   $("editor").hidden = false;
   change();
 }
 $("openEditor").onclick = $("endEdit").onclick = $("backToEdit").onclick = openEditor;
-$("closeEditor").onclick = () => { stopSpeech(); $("editor").hidden = true; };
+$("closeEditor").onclick = () => { stopSpeech(); $("editor").hidden = true; startMusic(); };
 // keeps unsaved edits if a new version of the page loads while it is open
 window.claude?.hot?.snapshot?.(() => isSaved() ? {} : { draft });
 window.claude?.hot?.ready?.(d => { if (Array.isArray(d?.draft?.items)) draft = d.draft; });
 
 useMode(+document.querySelector("[name=mode]:checked").value);
+
+// Music on the start screen: at once if the browser allows it, otherwise from
+// the first click, tap or key anywhere on the page.
+openAudio();
+startMusic();
+const wake = () => { if (ctx.state !== "running" && !document.hidden) ctx.resume(); };
+for (const type of ["pointerdown", "pointerup", "click", "keydown"]) addEventListener(type, wake, true);
+document.addEventListener("visibilitychange", () => {   // no music from a hidden tab between games
+  if (document.hidden && !busy()) ctx.suspend(); else wake();
+});
 addEventListener("pagehide", () => synth && synth.cancel());
 }
 </script>
