@@ -536,9 +536,9 @@ const IC={next:ic('<path d="M8 24h30M26 10l14 14-14 14"/>'),back:ic('<path d="M4
 
 /* ---------- state ---------- */
 const FRESH=()=>({started:false,unlocked:[true,false,false,false],done:[false,false,false,false],mission:0});
-let S={...FRESH(),mode:'practice',teams:false,count:4,names:{},active:0,roles:{},secretBy:'benny',muted:false,music:true,slow:false};
+let S={...FRESH(),mode:'practice',teams:false,count:4,names:{},active:0,roles:{},secretBy:'alice',muted:false,music:true,slow:false};
 let view='map', pos={sc:0,st:0}, shown=true, paused=false, comeBack=false, justOpened=-1, busy=false;
-const KEY='the-surprise-game';
+const KEY='the-surprise-game-2';
 /* progress survives an accidental page refresh; a new tab starts a new game */
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{const o=JSON.parse(sessionStorage.getItem(KEY));if(o&&Array.isArray(o.unlocked))S={...S,...o}}catch(e){}
