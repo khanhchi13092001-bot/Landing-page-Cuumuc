@@ -44,6 +44,15 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        input: {
+          // Trang giới thiệu Cửu Mục (/) và Preconception Planner (/planner/)
+          main: path.resolve(__dirname, 'index.html'),
+          planner: path.resolve(__dirname, 'planner/index.html'),
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.

@@ -18,3 +18,7 @@ View your app in AI Studio: https://ai.studio/apps/41626334-bf4c-4ad0-8a52-d9966
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Preconception Planner 2027
+
+Ứng dụng riêng tại `/planner/`. Xem [hướng dẫn chạy, sử dụng và sao lưu](planner/README.md).
