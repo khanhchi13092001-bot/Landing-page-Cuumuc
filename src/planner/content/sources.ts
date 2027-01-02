@@ -1,6 +1,7 @@
 /**
  * Danh mục nguồn. Mọi URL dưới đây lấy từ kết quả tìm kiếm giới hạn trong tên miền của chính tổ chức
  * (không suy đoán đường dẫn). `date` chỉ ghi khi xác định được; '' = chưa xác định.
+ * Hai PDF của Bộ Y tế nằm trên máy chủ tệp mà trang vnpa.moh.gov.vn dẫn tới; đã mở và đọc toàn văn.
  * Khi hướng dẫn thay đổi: sửa nội dung ở content/*.ts rồi cập nhật CHECKED.
  */
 export const CHECKED = '2027-01-02';
@@ -13,8 +14,8 @@ const ODS = 'NIH Office of Dietary Supplements';
 const ods = (title: string, slug: string) => s(7, ODS, `${title} – Fact Sheet for Health Professionals`, `https://ods.od.nih.gov/factsheets/${slug}-HealthProfessional/`);
 
 export const SOURCES = {
-  moh1139: s(1, 'Bộ Y tế Việt Nam', 'Quyết định 1139/QĐ-BYT – Hướng dẫn quốc gia các dịch vụ chăm sóc SKSS: Chăm sóc trước khi có thai và trước khi sinh', 'https://vnpa.moh.gov.vn/wp-content/uploads/2026/05/QD-1139-Tai-lieu-huong-dan-cham-soc-SKSS.pdf', '04/2026', 'Văn bản trong nước, ưu tiên khi có khác biệt với nguồn nước ngoài.'),
-  moh2818: s(1, 'Bộ Y tế Việt Nam', 'Quyết định 2818/QĐ-BYT – Hướng dẫn chuyên môn kỹ thuật sàng lọc, chẩn đoán, điều trị trước sinh và sơ sinh', 'https://vnpa.moh.gov.vn/wp-content/uploads/2026/09/Quyet-dinh-2818.pdf', '07/09/2026', 'Thay thế Quyết định 1807/QĐ-BYT (2020).'),
+  moh1139: s(1, 'Bộ Y tế Việt Nam', 'Quyết định 1139/QĐ-BYT – Hướng dẫn quốc gia các dịch vụ chăm sóc SKSS: Chăm sóc trước khi có thai và trước khi sinh', 'https://i2.ex-cdn.com/vnpa.moh.gov.vn/files/f1/2026/05/QD-1139-Tai-lieu-huong-dan-cham-soc-SKSS.pdf', '23/04/2026', 'Đã đọc toàn văn bản ký. Văn bản trong nước, ưu tiên khi có khác biệt với nguồn nước ngoài.'),
+  moh2818: s(1, 'Bộ Y tế Việt Nam', 'Quyết định 2818/QĐ-BYT – Hướng dẫn chuyên môn kỹ thuật sàng lọc, chẩn đoán, điều trị trước sinh và sơ sinh', 'https://i2.ex-cdn.com/vnpa.moh.gov.vn/files/f1/2026/09/Quyet-dinh-2818.pdf', '07/09/2026', 'Đã đọc toàn văn bản ký. Thay thế Quyết định 1807/QĐ-BYT (2020).'),
   cdcPregVax: s(2, 'CDC', 'Guidelines for Vaccinating Pregnant Women', 'https://www.cdc.gov/vaccines-pregnancy/hcp/vaccination-guidelines/index.html'),
   cdcAdult: s(2, 'CDC', 'Adult Immunization Schedule by Age', 'https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-age.html', 'Phụ lục cập nhật 02/07/2025'),
   cdcSpacing: s(2, 'CDC', 'Timing and Spacing of Immunobiologics', 'https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html'),

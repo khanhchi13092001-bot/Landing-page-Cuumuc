@@ -5,7 +5,7 @@ import { addDays, fmt, today } from '../lib/dates';
 import { newId } from '../lib/normalize';
 import { update, useStore } from '../lib/store';
 import { VAX_LABEL } from '../lib/text';
-import { checkDoses, checkLiveSpacing, doseDate, dosesOf, isGiven, liveWindow, suggestHpv, ttcCheck } from '../lib/vaccineRules';
+import { checkDoses, checkLiveSpacing, doseDate, dosesOf, isGiven, liveWindow, suggestHpv, ttcCheck, hpvTtcCheck } from '../lib/vaccineRules';
 import type { AppState, Person, Task, VaccineId, VaccineState } from '../types';
 import { blankTask, removeTask, StatusSelect, TaskEditor } from '../components/tasks';
 import { H2, Modal, Note, notify, Page, PriorityBadge, SourceList } from '../components/ui';
@@ -91,17 +91,18 @@ function PersonTable({ person, state }: { person: Person; state: AppState }) {
 
 export default function VaccineTracker() {
   const s = useStore();
-  const w = liveWindow(s.tasks), ttc = ttcCheck(s);
+  const w = liveWindow(s.tasks), ttc = ttcCheck(s), hpv = s.pregnancy ? null : hpvTtcCheck(s);
   const names = (live: boolean) => (['hpv', 'mmr', 'varicella', 'hepb', 'flu', 'covid'] as VaccineId[]).map(vaccine).filter((v) => v.live === live).map((v) => v.name).join(', ');
   return (
     <Page title="Tiêm chủng" en="Vaccination tracker" lead="Ghi tình trạng và lịch của từng người. Ngày trong lịch là dự kiến; cơ sở tiêm chủng xác nhận trước mỗi mũi.">
       {s.pregnancy && <div className="mb-3"><Note kind="error"><b>Đã có thai: không tiêm MMR và thủy đậu, hoãn các mũi HPV còn lại.</b> Cúm bất hoạt và vaccine khác theo tư vấn của bác sĩ.</Note></div>}
       <div className="grid gap-3 md:grid-cols-2">
         <div className="rounded-2xl bg-coral-50 p-4"><h2 className="flex items-center gap-2 font-bold text-coral-800"><ShieldAlert size={18} aria-hidden />Vaccine sống</h2><p className="mt-1 text-sm leading-relaxed"><b>{names(true)}.</b> Không tiêm khi mang thai. Người vợ tránh thai ít nhất 1 tháng sau mũi cuối (CDC), có loại đến 3 tháng (Bộ Y tế, theo nhà sản xuất).</p></div>
-        <div className="rounded-2xl bg-sage-100 p-4"><h2 className="font-bold text-sage-700">Không phải vaccine sống</h2><p className="mt-1 text-sm leading-relaxed"><b>{names(false)}.</b> Không có khoảng chờ mang thai bắt buộc theo CDC. Riêng HPV không khuyến nghị tiêm khi đang mang thai.</p></div>
+        <div className="rounded-2xl bg-sage-100 p-4"><h2 className="font-bold text-sage-700">Không phải vaccine sống</h2><p className="mt-1 text-sm leading-relaxed"><b>{names(false)}.</b> CDC không nêu khoảng chờ mang thai, nhưng Bộ Y tế (QĐ 1139) khuyên phụ nữ tiêm HPV, cúm, viêm gan B trước khi có thai 1–3 tháng theo nhà sản xuất. Không tiêm HPV khi đang mang thai.</p></div>
       </div>
       <div className="mt-3 space-y-2.5">
         {w && <Note kind="warn"><b>Khoảng tránh thai sau {w.name} {w.given ? 'đã tiêm' : 'dự kiến'} ngày {fmt(w.last)}:</b> ít nhất đến {fmt(w.min)}; nếu nhà sản xuất yêu cầu 3 tháng thì đến {fmt(w.max)}. Cần cơ sở tiêm xác nhận.</Note>}
+        {hpv && <Note kind="warn">{hpv.text}</Note>}
         {ttc && <Note kind={ttc.level === 'error' ? 'error' : 'warn'}>{ttc.text}</Note>}
       </div>
       <PersonTable person="wife" state={s} /><PersonTable person="husband" state={s} />

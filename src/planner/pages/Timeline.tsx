@@ -4,7 +4,7 @@ import { MONTHS } from '../content/timeline';
 import { addMonths, fmtMonth, monthOf, monthRange, today } from '../lib/dates';
 import { progressOf } from '../lib/progress';
 import { update, useStore } from '../lib/store';
-import { ttcCheck } from '../lib/vaccineRules';
+import { hpvTtcCheck, ttcCheck } from '../lib/vaccineRules';
 import type { Task, Who } from '../types';
 import { blankTask, TaskEditor, TaskRow } from '../components/tasks';
 import { Confirm, DraftInput, Note, notify, Page, ProgressBar, SourceList } from '../components/ui';
@@ -19,7 +19,7 @@ export default function Timeline() {
   const [shift, setShift] = useState(false);
   const [n, setN] = useState(1);
   const movable = s.tasks.filter((t) => t.status !== 'completed' && t.due);
-  const ttc = ttcCheck(s);
+  const ttc = ttcCheck(s), hpv = s.pregnancy ? null : hpvTtcCheck(s);
   const early = s.tasks.filter((t) => t.due && monthOf(t.due) < s.profile.startMonth);
   const doShift = () => {
     const before = { tasks: s.tasks, ttc: s.profile.ttcMonth };
@@ -33,6 +33,7 @@ export default function Timeline() {
         <label><span className="label">Tháng dự kiến có thể thả bầu</span><input type="month" className="field" value={s.profile.ttcMonth} min={s.profile.startMonth} onChange={(e) => { const v = e.target.value; if (v && v >= s.profile.startMonth) update((x) => { x.profile.ttcMonth = v; }); }} /></label>
         <p className="text-sm text-ink-2 sm:col-span-2">Mốc này là kế hoạch, không phải chỉ định. Checklist chưa xong không có nghĩa phải hoãn, và checklist xong không có nghĩa đã đủ điều kiện.</p>
       </div>
+      {hpv && <div className="mt-3"><Note kind="warn">{hpv.text}</Note></div>}
       {ttc && <div className="mt-3"><Note kind={ttc.level === 'error' ? 'error' : 'warn'}>{ttc.text}</Note></div>}
       {early.length > 0 && <div className="mt-3"><Note>{early.length} nhiệm vụ có ngày trước tháng bắt đầu nên không hiện ở đây. <a className="link" href="#/checklist">Xem trong Checklist</a></Note></div>}
       <ol className="relative mt-6 space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[19px] before:w-0.5 before:bg-line sm:before:left-[27px]">

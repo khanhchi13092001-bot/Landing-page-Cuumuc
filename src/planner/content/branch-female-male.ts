@@ -37,7 +37,7 @@ export const female: KNode = k('b1', 'Sức khỏe người vợ', 'wife', 'esse
   ]),
   k('b1.vax', 'Tiêm chủng người vợ', 'wife', 'essential', { en: 'Her vaccinations', explain: ['MMR và thủy đậu là vaccine sống giảm độc lực: phải hoàn thành trước khi mang thai và tuân thủ thời gian tránh thai sau tiêm.', 'HPV, viêm gan B, cúm bất hoạt và COVID-19 không phải vaccine sống.'], alert: true, src: ['moh1139', 'cdcPregVax'] }, [
     ...VACCINES.map((v) => vaccineNode(v, 'wife', 'b1.vax')),
-    k('b1.vax.other', 'Vaccine cần cân nhắc khác', 'wife', 'conditional', { en: 'Other vaccines', explain: ['Ho gà – bạch hầu – uốn ván (Tdap): tiêm trong mỗi thai kỳ, thường ở tuần 27–36 theo ACOG; lịch uốn ván tại Việt Nam do cơ sở khám thai hướng dẫn.', 'RSV: ACOG khuyến nghị ở tuần 32–36 theo mùa. Hướng dẫn 1139 của Bộ Y tế đã đưa tư vấn phòng RSV vào chăm sóc thai kỳ.', 'Viêm gan A, não mô cầu, phế cầu: chỉ khi có nguy cơ riêng.'], why: 'Kháng thể của mẹ truyền qua nhau thai bảo vệ trẻ trong những tháng đầu.', when: 'Trong thai kỳ, theo lịch của bác sĩ.', steps: ['Ghi chú để hỏi khi bắt đầu khám thai'], src: ['acogImm', 'acogResp', 'moh1139'] }),
+    k('b1.vax.other', 'Vaccine cần cân nhắc khác', 'wife', 'conditional', { en: 'Other vaccines', explain: ['Ho gà – bạch hầu – uốn ván (Tdap): một liều trong mỗi thai kỳ, tuần 26–36 theo Bộ Y tế (27–36 theo ACOG). Uốn ván theo lịch tiêm chủng mở rộng, cả trước khi có thai.', 'RSV: Bộ Y tế nêu tuần 28–36, ACOG nêu tuần 32–36 theo mùa.', 'Viêm gan A, não mô cầu, phế cầu: chỉ khi có nguy cơ riêng.'], why: 'Kháng thể của mẹ truyền qua nhau thai bảo vệ trẻ trong những tháng đầu.', when: 'Trong thai kỳ, theo lịch của bác sĩ.', steps: ['Ghi chú để hỏi khi bắt đầu khám thai'], src: ['acogImm', 'acogResp', 'moh1139'] }),
   ]),
 ]);
 

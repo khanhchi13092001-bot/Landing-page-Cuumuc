@@ -20,6 +20,8 @@ export const LIVE_WAIT = {
   /** Bộ Y tế VN 2026: 1–3 tháng tùy vaccine, theo nhà sản xuất. */
   maxMonths: 3,
 };
+/** QĐ 1139/2026 (tr. 3): HPV nằm trong nhóm nên tiêm trước khi có thai 1–3 tháng; CDC không nêu khoảng chờ. Chỉ cảnh báo, không chặn. */
+export const HPV_MOH_WAIT = { minMonths: 1, maxMonths: 3 };
 /** Hai vaccine sống khác ngày phải cách nhau ít nhất 28 ngày (CDC). */
 export const LIVE_SPACING_DAYS = 28;
 /** HPV: mũi 1→3 tối thiểu 5 tháng (CDC). */
@@ -37,10 +39,10 @@ export const VACCINES: VaccineInfo[] = [
     interval: 'Lịch 0 – 2 – 6 tháng (CDC chấp nhận 0, 1–2, 6 tháng). Tối thiểu: mũi 1→2 là 4 tuần, mũi 2→3 là 12 tuần, mũi 1→3 là 5 tháng. Trễ lịch thì tiêm tiếp, không tiêm lại từ đầu.',
     immunity: 'Không cần xét nghiệm HPV, Pap hay kháng thể trước khi tiêm.',
     inPregnancy: 'Không khuyến nghị tiêm khi đang mang thai. Nếu có thai giữa chừng: hoãn các mũi còn lại đến sau sinh; lỡ tiêm khi chưa biết có thai thì không cần can thiệp, báo cho bác sĩ.',
-    wait: 'Không có khoảng chờ bắt buộc trước khi mang thai theo CDC. Đây không phải vaccine sống. Không tự cộng thêm 3–6 tháng.',
+    wait: 'CDC không nêu khoảng chờ sau mũi cuối vì đây không phải vaccine sống. Tuy nhiên QĐ 1139/2026 của Bộ Y tế liệt kê HPV trong nhóm nên tiêm trước khi có thai 1–3 tháng, theo hướng dẫn của nhà sản xuất. Hỏi cơ sở tiêm và bác sĩ mốc áp dụng cho bạn.',
     note: 'Vaccine phòng nhiễm mới, không điều trị nhiễm HPV đang có; người vợ vẫn cần tầm soát ung thư cổ tử cung.',
     priority: { wife: 'recommended', husband: 'recommended' },
-    src: ['cdcHpv', 'cdcAdult', 'cdcHpvAdult', 'nciHpv', 'cdcPregVax'],
+    src: ['moh1139', 'cdcHpv', 'cdcAdult', 'cdcHpvAdult', 'nciHpv', 'cdcPregVax'],
   },
   {
     id: 'mmr', name: 'MMR (Sởi – Quai bị – Rubella)', en: 'Measles, mumps, rubella', live: true, doses: 2, minGap: [28],
@@ -51,7 +53,7 @@ export const VACCINES: VaccineInfo[] = [
     immunity: 'Có thể xem giấy tờ tiêm chủng hoặc làm Rubella IgG. Không có giấy tờ thì bác sĩ có thể chỉ định tiêm mà không cần xét nghiệm.',
     inPregnancy: 'KHÔNG – chống chỉ định khi mang thai.',
     wait: LIVE_WAIT_TEXT,
-    note: 'Không tiêm khi suy giảm miễn dịch nặng hoặc dị ứng nặng với thành phần vaccine (gelatin, neomycin). Mới truyền máu hoặc dùng globulin miễn dịch: phải báo bác sĩ vì cần giãn lịch. Nếu lỡ có thai trong thời gian chờ: liên hệ bác sĩ; CDC nêu đây không phải lý do để chấm dứt thai kỳ.',
+    note: 'Không tiêm khi suy giảm miễn dịch nặng hoặc dị ứng nặng với thành phần vaccine (gelatin, neomycin). Mới truyền máu hoặc dùng globulin miễn dịch: phải báo bác sĩ vì cần giãn lịch. Nếu lỡ có thai trong thời gian chờ: liên hệ bác sĩ; CDC và Bộ Y tế đều nêu đây không phải lý do để chấm dứt thai kỳ.',
     priority: { wife: 'medical', husband: 'medical' },
     src: ['moh1139', 'cdcRubella', 'cdcPregVax', 'cdcAdult', 'cdcSpacing'],
   },
@@ -61,7 +63,7 @@ export const VACCINES: VaccineInfo[] = [
     who: 'Người lớn chưa có bằng chứng miễn dịch (chưa đủ 2 mũi, không có xác nhận y tế đã mắc bệnh, không có kháng thể).',
     schedule: '2 mũi ở người lớn chưa có miễn dịch.',
     interval: 'Cách nhau 4–8 tuần (tối thiểu 4 tuần).',
-    immunity: 'Theo CDC, tiền sử thủy đậu được tính là bằng chứng miễn dịch khi do nhân viên y tế xác nhận; nếu không chắc có thể làm Varicella IgG.',
+    immunity: 'Theo CDC, tiền sử thủy đậu được tính là bằng chứng miễn dịch khi do nhân viên y tế xác nhận; nếu không chắc có thể làm Varicella IgG. QĐ 1139 của Bộ Y tế chỉ định tiêm cho người chưa từng tiêm hoặc chưa từng mắc; bác sĩ quyết định lời kể của bạn đã đủ tin cậy chưa.',
     inPregnancy: 'KHÔNG – chống chỉ định khi mang thai.',
     wait: LIVE_WAIT_TEXT + ' Với lịch 2 mũi, CDC yêu cầu tránh thai 1 tháng sau MỖI mũi.',
     note: 'Không tiêm khi suy giảm miễn dịch nặng hoặc dị ứng nặng với thành phần vaccine. Báo bác sĩ nếu mới truyền máu, dùng globulin miễn dịch.',
@@ -76,7 +78,7 @@ export const VACCINES: VaccineInfo[] = [
     interval: 'Không áp dụng.',
     immunity: 'CDC không khuyến nghị xét nghiệm kháng thể hay tiêm nhắc thường quy cho người miễn dịch bình thường đã tiêm đủ. Kiểm tra anti-HBs khi bác sĩ thấy cần (ví dụ nhân viên y tế, lọc máu, bạn tình nhiễm HBV).',
     inPregnancy: 'Không phải vaccine sống; có thể tiêm trong thai kỳ khi có chỉ định.',
-    wait: 'Không có khoảng chờ.',
+    wait: 'CDC không nêu khoảng chờ. QĐ 1139/2026 của Bộ Y tế khuyên phụ nữ tiêm trước khi có thai 1–3 tháng theo nhà sản xuất, với người cần tiêm.',
     note: 'Đã tiêm đủ không thay thế xét nghiệm HBsAg: khi mang thai vẫn cần sàng lọc HBsAg trong mỗi thai kỳ.',
     priority: { wife: 'conditional', husband: 'conditional' },
     src: ['cdcHepB', 'cdcHepBTest', 'cdcPregVax', 'cdcPregScreen'],
@@ -89,7 +91,7 @@ export const VACCINES: VaccineInfo[] = [
     interval: 'Nhắc lại hằng năm.',
     immunity: 'Không cần xét nghiệm.',
     inPregnancy: 'CÓ – vaccine cúm bất hoạt tiêm được ở mọi tam cá nguyệt. Không dùng dạng xịt mũi sống khi mang thai.',
-    wait: 'Không có khoảng chờ với dạng tiêm bất hoạt.',
+    wait: 'CDC không nêu khoảng chờ với dạng tiêm bất hoạt. QĐ 1139/2026 của Bộ Y tế khuyên phụ nữ tiêm trước khi có thai 1–3 tháng theo nhà sản xuất, nhưng cũng nêu cúm bất hoạt tiêm được ở mọi thời điểm trong thai kỳ.',
     note: 'Bộ Y tế nêu có thể tiêm bất kỳ thời điểm nào trong năm. Hoãn khi đang sốt hoặc nhiễm trùng cấp.',
     priority: { wife: 'recommended', husband: 'recommended' },
     src: ['moh1139', 'acogResp', 'cdcPregVax'],

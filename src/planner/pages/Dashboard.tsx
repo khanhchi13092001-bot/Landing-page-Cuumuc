@@ -4,7 +4,7 @@ import { addDays, diffDays, fmt, fmtMonth, today } from '../lib/dates';
 import { byWho, dosesGiven, examsDone, progressOf } from '../lib/progress';
 import { useStore } from '../lib/store';
 import { VAX_LABEL } from '../lib/text';
-import { checkDoses, checkLiveSpacing, liveWindow, ttcCheck } from '../lib/vaccineRules';
+import { checkDoses, checkLiveSpacing, liveWindow, ttcCheck, hpvTtcCheck } from '../lib/vaccineRules';
 import { VACCINES } from '../content/vaccines';
 import type { Person, Status, Task } from '../types';
 import { TaskRow } from '../components/tasks';
@@ -23,7 +23,7 @@ export default function Dashboard() {
   const late = open.filter((t) => t.due < now), soon = open.filter((t) => t.due >= now && t.due <= addDays(now, 30));
   const review = s.tasks.filter((t) => t.status === 'medical_review');
   const [allSoon, setAllSoon] = useState(false);
-  const w = liveWindow(s.tasks), ttc = ttcCheck(s);
+  const w = liveWindow(s.tasks), ttc = ttcCheck(s), hpv = s.pregnancy ? null : hpvTtcCheck(s);
   const issues = (['wife', 'husband'] as Person[]).flatMap((x) => [...VACCINES.flatMap((v) => checkDoses(s.tasks, x, v.id, now)), ...checkLiveSpacing(s.tasks, x)]);
   const sinceBackup = s.lastBackup ? diffDays(s.lastBackup, now) : null;
   const doses = s.tasks.filter((t) => t.dose), exams = s.tasks.filter((t) => t.category === 'exam');
@@ -67,6 +67,7 @@ export default function Dashboard() {
 
       <div className="mt-4 space-y-2.5">
         {w && <Note kind="warn"><b>Thời gian tránh thai sau {w.name} {w.given ? '(đã tiêm' : '(dự kiến'} {fmt(w.last)}).</b> Ít nhất đến {fmt(w.min)} theo CDC; có loại cần đến {fmt(w.max)} theo hướng dẫn của Bộ Y tế và nhà sản xuất. Hỏi cơ sở tiêm mốc chính xác.</Note>}
+        {hpv && <Note kind="warn">{hpv.text}</Note>}
         {ttc && <Note kind={ttc.level === 'error' ? 'error' : 'warn'}>{ttc.text}</Note>}
         {issues.map((i) => <Note key={i.text} kind={i.level === 'error' ? 'error' : 'warn'}>{i.text} <a className="link" href="#/tiem-chung">Kiểm tra lịch</a></Note>)}
         {(sinceBackup === null ? p.counts.completed > 0 : sinceBackup > 30) && <Note>{sinceBackup === null ? 'Bạn chưa sao lưu lần nào.' : `Bản sao lưu gần nhất cách đây ${sinceBackup} ngày.`} Dữ liệu chỉ nằm trên trình duyệt này. <a className="link" href="#/cai-dat">Sao lưu ngay</a></Note>}

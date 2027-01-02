@@ -1,5 +1,5 @@
 import type { AppState, Person, Task, VaccineId } from '../types';
-import { HPV_D1_D3_MONTHS, LIVE_SPACING_DAYS, LIVE_WAIT, vaccine, VACCINES } from '../content/vaccines';
+import { HPV_D1_D3_MONTHS, HPV_MOH_WAIT, LIVE_SPACING_DAYS, LIVE_WAIT, vaccine, VACCINES } from '../content/vaccines';
 import { addDays, addMonths, diffDays, fmt, isDate } from './dates';
 
 /** Ngày dùng để tính: ngày tiêm thực tế nếu có, nếu không là ngày dự kiến. */
@@ -66,6 +66,16 @@ export function ttcCheck(state: Pick<AppState, 'tasks' | 'profile'>): Issue | nu
   if (ttc < w.min) return { level: 'error', text: `Mốc dự kiến thả bầu sớm hơn 1 tháng sau mũi ${w.name} (${fmt(w.last)}). Cần lùi ít nhất đến ${fmt(w.min)} và hỏi bác sĩ.` };
   if (ttc < w.max) return { level: 'warn', text: `Mốc dự kiến thả bầu cách mũi ${w.name} trên 1 tháng nhưng chưa đủ 3 tháng (${fmt(w.max)}). Hỏi cơ sở tiêm thời gian áp dụng cho loại vaccine đã tiêm.` };
   return null;
+}
+
+/** HPV của người vợ: CDC không nêu khoảng chờ, Bộ Y tế nêu 1–3 tháng. Luôn chỉ là cảnh báo để hỏi bác sĩ. */
+export function hpvTtcCheck(state: Pick<AppState, 'tasks' | 'profile'>): Issue | null {
+  const last = dosesOf(state.tasks, 'wife', 'hpv').map(doseDate).filter(isDate).sort().at(-1);
+  const ttc = `${state.profile.ttcMonth}-01`;
+  if (!last || !isDate(ttc)) return null;
+  const min = addMonths(last, HPV_MOH_WAIT.minMonths), max = addMonths(last, HPV_MOH_WAIT.maxMonths);
+  if (ttc >= max) return null;
+  return { level: 'warn', text: `Mũi HPV cuối của người vợ (${fmt(last)}) cách mốc dự kiến thả bầu chưa đủ ${ttc < min ? '1 tháng' : '3 tháng'}. Bộ Y tế (QĐ 1139/2026) khuyên tiêm HPV trước khi có thai 1–3 tháng theo nhà sản xuất, tức ${fmt(min)} – ${fmt(max)}; CDC không nêu khoảng chờ. Hỏi bác sĩ hoặc cơ sở tiêm nên theo mốc nào.` };
 }
 
 /** Ngày dự kiến các mũi HPV còn lại theo lịch 0–2–6, không sớm hơn khoảng tối thiểu từ mũi trước. */

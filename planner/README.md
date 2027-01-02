@@ -44,4 +44,4 @@ Sửa bản ghi, đổi `CHECKED`, rồi chạy `npm test`: bộ kiểm thử xe
 
 ## Giới hạn
 
-Nội dung được đối chiếu với trích đoạn từ trang gốc qua công cụ tìm kiếm, chưa đọc toàn văn từng tài liệu và chưa được bác sĩ duyệt. Ứng dụng không chẩn đoán, kê đơn hay chỉ định.
+QĐ 1139 và QĐ 2818 của Bộ Y tế đã được đọc toàn văn. Các nguồn khác (CDC, NIH, ACOG, ASRM, NHS, WHO…) mới được đối chiếu qua trích đoạn từ công cụ tìm kiếm. Nội dung chưa được bác sĩ duyệt. Ứng dụng không chẩn đoán, kê đơn hay chỉ định.

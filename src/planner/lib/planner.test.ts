@@ -11,7 +11,7 @@ import { addDays, addMonths, isDate, monthRange, weekStart } from './dates';
 import { defaultState } from './defaults';
 import { normalize } from './normalize';
 import { nodeTasks, progressOf, rollup, withExam, withStatus } from './progress';
-import { checkDoses, checkLiveSpacing, dosesOf, liveWindow, suggestHpv, ttcCheck } from './vaccineRules';
+import { checkDoses, checkLiveSpacing, dosesOf, liveWindow, suggestHpv, ttcCheck, hpvTtcCheck } from './vaccineRules';
 
 const NOW = '2027-01-02';
 const dose = (vaccine: VaccineId, n: number, due: string, who: Task['who'] = 'wife', done = false): Task => ({ id: `${who}${vaccine}${n}`, title: 'x', desc: '', who, category: 'vaccine', status: done ? 'completed' : 'not_started', due, doneDate: done ? due : '', note: '', files: [], dose: { vaccine, n } });
@@ -72,6 +72,13 @@ describe('lịch vaccine', () => {
   it('hai vaccine sống: cùng ngày hoặc ≥ 28 ngày', () => {
     const f = (d: string) => checkLiveSpacing([dose('mmr', 1, '2027-02-01'), dose('varicella', 1, d)], 'wife').length;
     expect([f('2027-02-01'), f('2027-02-15'), f('2027-02-28'), f('2027-03-01')]).toEqual([0, 1, 1, 0]);
+  });
+  it('HPV: cảnh báo mốc 1–3 tháng của Bộ Y tế, không bao giờ chặn', () => {
+    const at = (ttcMonth: string) => hpvTtcCheck({ tasks: [dose('hpv', 3, '2027-07-15')], profile: { ...defaultState().profile, ttcMonth } });
+    expect(at('2027-08')).toMatchObject({ level: 'warn' });
+    expect(at('2027-08')!.text).toContain('chưa đủ 1 tháng');
+    expect(at('2027-09')!.text).toContain('chưa đủ 3 tháng');
+    expect(at('2027-11')).toBeNull();
   });
   it('đề xuất lại lịch HPV theo ngày thực tế, tôn trọng khoảng tối thiểu', () => {
     const d = [dose('hpv', 1, '2027-02-20', 'wife', true), dose('hpv', 2, '2027-03-15'), dose('hpv', 3, '2027-07-15')];

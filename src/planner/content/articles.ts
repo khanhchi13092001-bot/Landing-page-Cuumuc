@@ -13,19 +13,19 @@ export const ARTICLES: Article[] = [
     'Chăm sóc trước khi mang thai là tìm và xử trí những yếu tố có thể thay đổi được, trước khi chúng ảnh hưởng đến thai.', [
       ['Vì sao phải làm trước', ['Phần lớn cơ quan của thai bắt đầu hình thành trong vài tuần đầu (organogenesis), thường trước lần khám thai đầu tiên. Bệnh nền chưa kiểm soát, thuốc không phù hợp, thiếu folate hay chưa miễn dịch rubella đều dễ xử trí hơn khi chưa có thai.', 'Ý kiến đồng thuận 762 của ACOG và ASRM khuyên tư vấn cho mọi người có ý định mang thai và lặp lại theo thời gian, vì sức khỏe thay đổi.']],
       ['Buổi khám gồm những gì', ['Tiền sử bệnh, sản khoa, gia đình; thuốc và thực phẩm chức năng; tiêm chủng; nhiễm trùng lây qua đường tình dục; dinh dưỡng, cân nặng; thuốc lá, rượu, chất kích thích; sức khỏe tâm thần và an toàn trong gia đình.', 'Hướng dẫn quốc gia 2026 của Bộ Y tế (QĐ 1139) có phần riêng về chăm sóc trước khi có thai, trong đó có công thức máu để tầm soát thiếu máu, thiếu sắt và thalassemia, cùng bổ sung sắt và axit folic trước khi có thai.']],
-      ['Điều nên mang về sau buổi khám', ['Một danh sách ngắn: cần tiêm gì, uống gì, xét nghiệm gì, và khi nào có thể ngừng tránh thai. Không có bài kiểm tra nào “chứng nhận” đủ điều kiện mang thai; bác sĩ đánh giá tổng thể.']],
+      ['Điều nên mang về sau buổi khám', ['Một danh sách ngắn: cần tiêm gì, uống gì, xét nghiệm gì, và khi nào có thể ngừng tránh thai. Bộ Y tế còn nêu: giữ BMI 18,5–24, dùng muối i-ốt, tẩy giun 1–2 lần mỗi năm, tiêm phòng uốn ván và khám phụ khoa hằng năm. Không có bài kiểm tra nào “chứng nhận” đủ điều kiện mang thai; bác sĩ đánh giá tổng thể.']],
     ]),
   a('folic-acid', 'Axit folic', 'Folic acid', 'Vi chất', 'guideline', 'b1.nutri.folic', ['cdcFolic', 'moh1139', 'odsFolate', 'acogPre', 'nhsPlan'],
     '400 mcg mỗi ngày, bắt đầu trước khi có thai, là việc bổ sung có bằng chứng mạnh nhất trong toàn bộ kế hoạch.', [
       ['Cơ chế', ['Folate (vitamin B9) cần cho tổng hợp DNA. Ống thần kinh (neural tube), tiền thân của não và tủy sống, đóng trong khoảng 4 tuần đầu sau thụ thai. Thiếu folate giai đoạn này làm tăng nguy cơ nứt đốt sống (spina bifida) và vô sọ (anencephaly).']],
-      ['Dùng như thế nào', ['CDC: 400 mcg mỗi ngày cho mọi người có khả năng mang thai, ít nhất 1 tháng trước khi có thai. Bộ Y tế Việt Nam 2026: ít nhất 3 tháng trước khi có thai. NHS: tiếp tục đến hết tuần 12.', 'Hai mốc 1 tháng và 3 tháng không mâu thuẫn. Bắt đầu từ tháng 01/2027 đáp ứng cả hai.']],
-      ['Khi nào cần liều khác', ['Từng mang thai bị dị tật ống thần kinh: CDC khuyến nghị 4.000 mcg/ngày theo chỉ định bác sĩ. NHS dùng liều 5 mg cho một số nhóm nguy cơ cao như béo phì, đái tháo đường, thalassemia hoặc dùng thuốc chống động kinh. Bằng chứng cho liều cao ở các nhóm này mỏng hơn nhiều so với liều 400 mcg, nên phải do bác sĩ quyết định.']],
+      ['Dùng như thế nào', ['CDC: 400 mcg mỗi ngày cho mọi người có khả năng mang thai, ít nhất 1 tháng trước khi có thai. Bộ Y tế Việt Nam 2026: 400–800 mcg/ngày, ít nhất 3 tháng trước khi có thai. NHS: tiếp tục đến hết tuần 12.', 'Hai mốc 1 tháng và 3 tháng không mâu thuẫn. Bắt đầu từ tháng 01/2027 đáp ứng cả hai.']],
+      ['Khi nào cần liều khác', ['Từng mang thai bị dị tật ống thần kinh: CDC và Bộ Y tế nêu 4.000 mcg (4 mg)/ngày, theo chỉ định bác sĩ. NHS dùng liều 5 mg cho một số nhóm nguy cơ cao như béo phì, đái tháo đường, thalassemia hoặc dùng thuốc chống động kinh. Bằng chứng cho liều cao ở các nhóm này mỏng hơn nhiều so với liều 400 mcg, nên phải do bác sĩ quyết định.']],
       ['An toàn', ['Mức dung nạp tối đa từ viên bổ sung là 1.000 mcg/ngày cho người lớn khi không có chỉ định. Liều cao có thể che lấp thiếu máu do thiếu vitamin B12.']],
     ]),
   a('iron-deficiency', 'Thiếu sắt', 'Iron deficiency', 'Vi chất', 'guideline', 'b1.nutri.iron', ['moh1139', 'odsIron', 'whoIron', 'moh2818'],
     'Thiếu sắt và thiếu máu là hai khái niệm khác nhau, và tại Việt Nam cần nhớ thêm thalassemia.', [
       ['Ba tình huống dễ nhầm', ['Thiếu sắt chưa thiếu máu (iron deficiency without anemia): ferritin thấp, hemoglobin còn bình thường.', 'Thiếu máu thiếu sắt (iron deficiency anemia): cả hai cùng thấp, hồng cầu nhỏ nhược sắc.', 'Mang gen thalassemia: hồng cầu cũng nhỏ nhưng không do thiếu sắt. Uống sắt không giải quyết được nguyên nhân và có thể gây thừa nếu dùng kéo dài không kiểm soát.']],
-      ['Khuyến nghị có gì', ['Bộ Y tế 2026 khuyến nghị bổ sung sắt cùng axit folic ít nhất 3 tháng trước khi có thai, hoặc viên đa vi chất có cả hai. Trong thai kỳ, WHO khuyến nghị 30–60 mg sắt nguyên tố cùng 400 mcg axit folic mỗi ngày.', 'Vì bạn chưa làm công thức máu, ứng dụng để mục sắt ở trạng thái “cần bác sĩ đánh giá” thay vì gợi ý một liều cụ thể.']],
+      ['Khuyến nghị có gì', ['Bộ Y tế 2026 khuyến nghị sắt 30–60 mg/ngày cùng axit folic ít nhất 3 tháng trước khi có thai, hoặc viên đa vi chất có cả hai. Trong thai kỳ, WHO khuyến nghị 30–60 mg sắt nguyên tố cùng 400 mcg axit folic mỗi ngày.', 'Vì bạn chưa làm công thức máu, ứng dụng để mục sắt ở trạng thái “cần bác sĩ đánh giá” để liều được chọn theo kết quả của bạn.']],
       ['Hấp thu tốt hơn', ['Uống cùng vitamin C, cách xa trà, cà phê, sữa và viên canxi. Phân sẫm màu và táo bón là tác dụng phụ thường gặp. Viên sắt là một nguyên nhân ngộ độc nặng ở trẻ nhỏ, phải cất kỹ.']],
     ]),
   a('vitamin-d', 'Vitamin D', 'Vitamin D', 'Vi chất', 'moderate', 'b1.nutri.vitd', ['odsVitD', 'odsPreg'],
@@ -58,11 +58,11 @@ export const ARTICLES: Article[] = [
       ['Chuẩn bị lấy mẫu', ['Kiêng xuất tinh 2–7 ngày (một số phòng xét nghiệm yêu cầu hẹp hơn), không dùng gel bôi trơn, lấy trọn mẫu, giữ mẫu gần thân nhiệt và giao đúng giờ. Báo nếu gần đây bị sốt.']],
       ['Nếu kết quả bất thường', ['Thường cần làm lại vì dao động lớn giữa các lần. Khám nam khoa (andrology) thay vì tự mua thực phẩm chức năng.']],
     ]),
-  a('hpv-vaccine', 'Vaccine HPV', 'HPV vaccine', 'Vaccine', 'guideline', 'b3.hpv', ['cdcHpv', 'cdcAdult', 'cdcHpvAdult', 'nciHpv', 'cdcPregVax'],
-    'Ba mũi trong 6 tháng, không phải vaccine sống, không có thời gian chờ mang thai bắt buộc.', [
+  a('hpv-vaccine', 'Vaccine HPV', 'HPV vaccine', 'Vaccine', 'guideline', 'b3.hpv', ['moh1139', 'cdcHpv', 'cdcAdult', 'cdcHpvAdult', 'nciHpv', 'cdcPregVax'],
+    'Ba mũi trong 6 tháng, không phải vaccine sống, nhưng thời điểm mang thai sau mũi cuối vẫn nên hỏi bác sĩ.', [
       ['Gardasil 9 bảo vệ gì', ['Bảy type nguy cơ cao (16, 18, 31, 33, 45, 52, 58) và hai type gây mụn cóc sinh dục (6, 11). Có lợi cho cả nam và nữ. Không điều trị nhiễm đang có, và không thay thế tầm soát cổ tử cung.']],
       ['Lịch và khoảng cách', ['Người bắt đầu từ 15 tuổi: 3 mũi theo lịch 0, 1–2, 6 tháng. Tối thiểu 4 tuần giữa mũi 1 và 2, 12 tuần giữa mũi 2 và 3, 5 tháng giữa mũi 1 và 3. Trễ lịch thì tiêm tiếp.', 'CDC khuyến nghị thường quy đến hết 26 tuổi; từ 27 đến 45 tuổi là quyết định chung với bác sĩ (shared clinical decision-making). Nhóm tuổi 25–29 của hai bạn nằm ở cả hai phía ranh giới này.']],
-      ['Liên quan đến mang thai', ['Không khuyến nghị tiêm trong thai kỳ. Có thai giữa chừng: hoãn mũi còn lại đến sau sinh. Lỡ tiêm khi chưa biết có thai: không cần can thiệp. CDC không đưa ra khoảng chờ sau mũi cuối.']],
+      ['Liên quan đến mang thai', ['Không khuyến nghị tiêm trong thai kỳ. Có thai giữa chừng: hoãn mũi còn lại đến sau sinh. Lỡ tiêm khi chưa biết có thai: không cần can thiệp. CDC không đưa ra khoảng chờ sau mũi cuối.', 'Bộ Y tế Việt Nam có khuyến cáo khác: QĐ 1139/2026 xếp HPV vào nhóm nên tiêm trước khi có thai 1–3 tháng theo nhà sản xuất. Với mũi 3 giữa tháng 7, mốc thả bầu tháng 8 chưa đủ 1 tháng, nên cần hỏi bác sĩ.']],
     ]),
   a('mmr-vaccine', 'Vaccine MMR', 'MMR vaccine', 'Vaccine', 'guideline', 'b3.mmr', ['moh1139', 'cdcRubella', 'cdcPregVax', 'cdcAdult', 'cdcSpacing'],
     'Vaccine sống: phải xong trước khi mang thai và cần thời gian tránh thai sau tiêm.', [
@@ -97,7 +97,7 @@ export const ARTICLES: Article[] = [
   a('first-trimester', 'Ba tháng đầu thai kỳ', 'First trimester', 'Thụ thai & thai kỳ', 'guideline', 'b9.tri', ['moh1139', 'moh2818', 'whoAnc', 'cdcWarning', 'cdcPregScreen'],
     'Khám sớm, không bỏ lỡ mốc 11 tuần – 13 tuần 6 ngày, và nhớ dấu hiệu phải đi cấp cứu.', [
       ['Lịch khám', ['Hướng dẫn 2026 của Bộ Y tế: lần đầu sau trễ kinh 2–3 tuần, lần hai ở 11 tuần – 13 tuần 6 ngày, khuyến cáo 6–8 lần khám trong thai kỳ, tối thiểu 4. WHO khuyến nghị 8 lần tiếp xúc, lần đầu trong 12 tuần đầu.']],
-      ['Sàng lọc', ['QĐ 2818 (09/2026): công thức máu trước tuần 14; sàng lọc thalassemia càng sớm càng tốt, trước 21 tuần, và xét nghiệm người chồng khi vợ có nguy cơ cao; siêu âm đo khoảng sáng sau gáy (nuchal translucency) và xét nghiệm sinh hóa ở 11 tuần – 13 tuần 6 ngày; NIPT từ khoảng tuần 10.', 'Kết quả sàng lọc nguy cơ cao chưa phải chẩn đoán. Cần tư vấn và xét nghiệm chẩn đoán như sinh thiết gai nhau hoặc chọc ối.']],
+      ['Sàng lọc', ['QĐ 2818 (09/2026): sàng lọc thalassemia bằng công thức máu, càng sớm càng tốt và trước 21 tuần, và xét nghiệm người chồng khi vợ có nguy cơ cao; siêu âm đo khoảng sáng sau gáy (nuchal translucency) và xét nghiệm sinh hóa ở 11 tuần – 13 tuần 6 ngày; NIPT từ khoảng tuần 10.', 'Kết quả sàng lọc nguy cơ cao chưa phải chẩn đoán. Cần tư vấn và xét nghiệm chẩn đoán như sinh thiết gai nhau hoặc chọc ối.']],
       ['Khi nào đi cấp cứu', ['Ra máu, đau bụng dữ dội, ngất, sốt từ 38°C, đau đầu dữ dội, khó thở, đau ngực, nôn không ăn uống được, sưng đau một chân, ý nghĩ tự làm hại bản thân. Gọi 115 hoặc đến bệnh viện gần nhất.']],
     ]),
 ];
