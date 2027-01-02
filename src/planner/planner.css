@@ -1,0 +1,62 @@
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "tailwindcss" source("./");
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Be Vietnam Pro", "Inter Variable", sans-serif;
+  --color-teal-950: #0a3336; --color-teal-900: #0e4549; --color-teal-800: #12555a; --color-teal-700: #1b6a70; --color-teal-500: #3f9198; --color-teal-100: #d5e8e8; --color-teal-50: #ebf4f3;
+  --color-sage-700: #4c6b50; --color-sage-400: #8fac90; --color-sage-100: #e2ebe0;
+  --color-lav-800: #594a82; --color-lav-500: #9482c0; --color-lav-100: #ebe6f5;
+  --color-sky-800: #33597b; --color-sky-500: #6f98bd; --color-sky-100: #e1ebf4;
+  --color-coral-800: #96391f; --color-coral-600: #c8553d; --color-coral-100: #fae5de; --color-coral-50: #fdf3ef;
+  --color-amber-800: #7a5410; --color-amber-100: #f8ecd0;
+  --color-paper: #f7f3ec; --color-paper-2: #efe8dc; --color-card: #fffdfa; --color-line: #e2d9ca;
+  --color-ink: #1d2b2c; --color-ink-2: #546163; 
+  --color-done: #1f8a5b; --color-doing: #2a78b8; --color-review: #c8553d; --color-todo: #aaa698;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased; overflow-x: hidden; }
+  h1, h2, h3, h4 { font-family: var(--font-head); text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  button, summary, [role="button"], select, input[type="checkbox"], label:has(input[type="checkbox"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  :focus-visible { outline: 2px solid var(--color-teal-700); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+  @media (min-width: 1024px) { input, select, textarea { font-size: 14px; } }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-teal-800); }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-card; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors; }
+  .btn-main { @apply bg-teal-800 text-white hover:bg-teal-900; }
+  .btn-soft { @apply border border-line bg-card text-teal-900 hover:bg-teal-50; }
+  .btn-danger { @apply border border-coral-600/40 bg-card text-coral-800 hover:bg-coral-100; }
+  .icon-btn { @apply inline-grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 transition-colors hover:bg-teal-50 hover:text-teal-900; }
+  .field { @apply block w-full min-w-0 rounded-xl border border-line bg-white px-3 py-2 text-ink; }
+  .label { @apply mb-1 block text-sm font-medium text-ink-2; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap; }
+  .link { @apply font-medium text-teal-700 underline decoration-teal-500/40 underline-offset-2 hover:decoration-teal-700; }
+}
+
+/* Mindmap */
+/* React Flow tắt con trỏ trên node không kéo được; node ở đây là nút bấm. */
+.react-flow__node { pointer-events: all !important; transition: transform .32s cubic-bezier(.2, .7, .2, 1); }
+.react-flow__node.enter > div { animation: pop .28s ease-out; }
+.react-flow__edge-path { transition: d .32s cubic-bezier(.2, .7, .2, 1); }
+.react-flow__attribution { background: transparent !important; }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+
+dialog::backdrop { background: rgb(10 51 54 / .45); }
+dialog.modal { @apply m-auto max-h-[92dvh] w-[min(40rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-line bg-card p-0 text-ink; }
+dialog.sheet { margin: auto 0 0; width: 100%; max-width: none; max-height: 82dvh; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 1.25rem 1.25rem 0 0; padding: 0; background: var(--color-card); color: var(--color-ink); }
+dialog.sheet[open] { animation: rise .26s ease-out; }
+@keyframes rise { from { transform: translateY(24%); opacity: .4; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media print { .no-print { display: none !important; } body { background: #fff; } }
